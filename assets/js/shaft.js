@@ -58,7 +58,7 @@ export function mountShaft(root,notify){
  renderRows();
  renderModel();
  root.addEventListener('click',e=>{
-  if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=fmt(num($('#shL',root).value)*factor,3);$('#shD',root).value=fmt(num($('#shD',root).value)*factor,3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();}}
+  if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=fmt(num($('#shL',root).value)*factor,3);$('#shD',root).value=fmt(num($('#shD',root).value)*factor,3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();$('#shaftResults',root).innerHTML='';}}
   if(e.target.id==='addSupport'){state.supports.push(750);renderRows()}
   if(e.target.id==='addLoad'){state.loads.push({x:500,fy:0,fz:0,torque:0,axial:0});renderRows()}
   if(e.target.dataset.rsupport!==undefined){state.supports.splice(+e.target.dataset.rsupport,1);renderRows()}
