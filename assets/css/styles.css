@@ -75,3 +75,18 @@
 .bearing-errors{color:#ffb09c;font-size:11px;line-height:1.7}
 @media(max-width:1100px){.bearing-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:680px){.bearing-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.bearing-checks{display:grid;grid-template-columns:1fr}}
+
+
+/* Feedback táctil y visual para acciones de cálculo */
+.primary-btn{position:relative;isolation:isolate;overflow:hidden;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+.primary-btn:hover{filter:brightness(1.08);box-shadow:0 5px 18px #f0783233}
+.primary-btn:active{transform:translateY(2px) scale(.975);filter:brightness(.92);box-shadow:0 1px 5px #0005}
+.primary-btn:focus-visible{outline:2px solid var(--orange2);outline-offset:3px}
+.primary-btn.is-pressed{animation:calculate-button-feedback .48s ease-out}
+@keyframes calculate-button-feedback{
+  0%{transform:scale(1);box-shadow:0 0 0 0 #ffad7970;filter:brightness(1)}
+  28%{transform:scale(.965);box-shadow:0 0 0 7px #ffad7925;filter:brightness(1.18)}
+  65%{transform:scale(1.025);box-shadow:0 0 0 3px #ffad7918;filter:brightness(1.1)}
+  100%{transform:scale(1);box-shadow:0 0 0 0 transparent;filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){.primary-btn,.primary-btn.is-pressed{transition:none;animation:none}}
