@@ -35,9 +35,9 @@ function beam(length,E,d,supports,loads,axis){
   ids.forEach((r,i)=>ids.forEach((c,j)=>K[r][c]+=ke[i][j]));
  }
  loads.forEach(l=>{const i=xs.findIndex(x=>Math.abs(x-l.x)<1e-6);F[2*i]+=l[axis];});
- const fixed=supports.map(s=>2*xs.findIndex(x=>Math.abs(x-s.x)<1e-6)), free=Array.from({length:nd},(_,i)=>i).filter(i=>!fixed.includes(i));
+ const fixed=[];supports.forEach(s=>{const node=xs.findIndex(x=>Math.abs(x-s.x)<1e-6);fixed.push(2*node);if(s.type==='fixed')fixed.push(2*node+1);});const free=Array.from({length:nd},(_,i)=>i).filter(i=>!fixed.includes(i));
  const u=Array(nd).fill(0), uf=solve(free.map(i=>free.map(j=>K[i][j])),free.map(i=>F[i]));free.forEach((id,i)=>u[id]=uf[i]);
- const reactions= fixed.map(id=>({x:xs[Math.floor(id/2)],r:K[id].reduce((v,k,j)=>v+k*u[j],0)-F[id]}));
+ const reactions=supports.map(s=>{const node=xs.findIndex(x=>Math.abs(x-s.x)<1e-6),vId=2*node,mId=vId+1;return {x:s.x,r:K[vId].reduce((v,k,j)=>v+k*u[j],0)-F[vId],m:s.type==='fixed'?K[mId].reduce((v,k,j)=>v+k*u[j],0)-F[mId]:0,type:s.type};});
  let maxDef=0,maxMoment=0;
  for(let i=0;i<n;i++)maxDef=Math.max(maxDef,Math.abs(u[2*i]));
  // Recover the bending-moment diagram from equilibrium. The FE end-force
@@ -46,7 +46,7 @@ function beam(length,E,d,supports,loads,axis){
  const axisLoad=axis;
  xs.forEach(x=>{
   let moment=0;
-  reactions.forEach(r=>{if(r.x<=x+1e-8)moment+=r.r*(x-r.x);});
+  reactions.forEach(r=>{if(r.x<=x+1e-8)moment+=r.r*(x-r.x)+r.m;});
   loads.forEach(l=>{if(l.x<=x+1e-8)moment+=l[axisLoad]*(x-l.x);});
   maxMoment=Math.max(maxMoment,Math.abs(moment));
  });
@@ -77,19 +77,19 @@ export function mountShaft(root,notify){
  <label>Fluencia Sy <span>MPa</span><input id="shSy" type="number" min="1" value="" placeholder="Selecciona material"></label>
  <label>Factor de seguridad objetivo <span>—</span><input id="shN" type="number" min="1" step=".1" value="" placeholder="Ej. 2"></label>
  </div><p class="hint">La versión inicial considera sección circular maciza y diámetro constante. El módulo elástico se usa para la deformación.</p></section>
- <section class="panel"><h2>02 · Apoyos / rodamientos</h2><p class="hint">Posición medida desde el extremo izquierdo (<span class="unit-label">mm</span>). Se permiten dos o más apoyos.</p><div id="supportRows"></div><button class="subtle-btn" id="addSupport">＋ Agregar apoyo</button></section>
+ <section class="panel"><h2>02 · Apoyos / rodamientos</h2><p class="hint">Posición medida desde el extremo izquierdo (<span class="unit-label">mm</span>). Puedes usar apoyos simples o empotramientos; un voladizo requiere al menos un empotramiento.</p><div id="supportRows"></div><button class="subtle-btn" id="addSupport">＋ Agregar apoyo</button></section>
  <section class="panel"><h2>03 · Cargas aplicadas</h2><p class="hint">Fuerzas Fy y Fz en N; torque en N·m; fuerza axial en N. Convención de signos: positiva hacia +Y, +Z y +X.</p><div class="table-wrap"><table class="shaft-table"><thead><tr><th>X (<span class="unit-label">mm</span>)</th><th>Fy (N)</th><th>Fz (N)</th><th>T (N·m)</th><th>Fx (N)</th><th></th></tr></thead><tbody id="loadRows"></tbody></table></div><button class="subtle-btn" id="addLoad">＋ Agregar carga</button></section>
- <section class="panel shaft-action"><div><b>Modelo de análisis</b><p>Viga Euler–Bernoulli en dos planos independientes. Los apoyos restringen desplazamiento radial y permiten giro.</p></div><button class="primary-btn" id="runShaft">CALCULAR Y VERIFICAR ↗</button></section>
+ <section class="panel shaft-action"><div><b>Modelo de análisis</b><p>Viga Euler–Bernoulli en dos planos independientes. Los apoyos simples restringen desplazamiento y permiten giro; los empotramientos restringen ambos.</p></div><button class="primary-btn" id="runShaft">CALCULAR Y VERIFICAR ↗</button></section>
  </div><section class="panel shaft-visual-panel"><div class="visual-heading"><div><div class="eyebrow">VISTA DINÁMICA DEL MODELO</div><h2>Representación del eje</h2><p class="hint">La geometría, los apoyos, las cotas y las cargas se actualizan al modificar los datos.</p></div><span class="visual-live"><i></i> EN VIVO</span></div><div id="shaftDrawing" class="shaft-drawing" role="img" aria-label="Diagrama técnico del eje con apoyos, cotas y cargas"></div><div class="visual-legend"><span><i class="legend-support"></i> Apoyos</span><span><i class="legend-force"></i> Fuerza Fy</span><span><i class="legend-force-z"></i> Fuerza Fz</span><span><i class="legend-torque"></i> Torque</span></div></section><div id="shaftResults"></div>`;
  const renderRows=()=>{
-  $('#supportRows',root).innerHTML=state.supports.map((x,i)=>`<div class="row-input"><label>Apoyo ${i+1} · X (${unitLabel()})<input type="number" min="0" step="any" data-support="${i}" value="${Number.isFinite(x)?fmt(fromMM(x),3):''}" placeholder="Posición"></label><button class="remove-btn" data-rsupport="${i}" aria-label="Eliminar apoyo">×</button></div>`).join('');
+  $('#supportRows',root).innerHTML=state.supports.map((support,i)=>`<div class="row-input"><label>Apoyo ${i+1} · X (${unitLabel()})<input type="number" min="0" step="any" data-support="${i}" value="${Number.isFinite(support.x)?fmt(fromMM(support.x),3):''}" placeholder="Posición"></label><label>Tipo<select data-support-type="${i}"><option value="simple" ${support.type==='simple'?'selected':''}>Simple (giro libre)</option><option value="fixed" ${support.type==='fixed'?'selected':''}>Empotramiento (giro restringido)</option></select></label><button class="remove-btn" data-rsupport="${i}" aria-label="Eliminar apoyo">×</button></div>`).join('');
   $('#loadRows',root).innerHTML=state.loads.map((l,i)=>`<tr><td><input type="number" min="0" data-load="${i}" data-key="x" value="${Number.isFinite(l.x)?fmt(fromMM(l.x),3):''}" placeholder="X"></td><td><input type="number" data-load="${i}" data-key="fy" value="${l.fy??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="fz" value="${l.fz??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="torque" value="${l.torque??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="axial" value="${l.axial??''}" placeholder="0"></td><td><button class="remove-btn" data-rload="${i}">×</button></td></tr>`).join('');
  };
  renderRows();
  renderModel();
  root.addEventListener('click',e=>{
   if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=fmt(num($('#shL',root).value)*factor,3);$('#shD',root).value=fmt(num($('#shD',root).value)*factor,3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();$('#shaftResults',root).innerHTML='';}}
-  if(e.target.id==='addSupport'){state.supports.push(0);renderRows();invalidateResults()}
+  if(e.target.id==='addSupport'){state.supports.push({x:0,type:'simple'});renderRows();invalidateResults()}
   if(e.target.id==='addLoad'){state.loads.push({x:0,fy:0,fz:0,torque:0,axial:0});renderRows();invalidateResults()}
   if(e.target.dataset.rsupport!==undefined){state.supports.splice(+e.target.dataset.rsupport,1);renderRows();invalidateResults()}
   if(e.target.dataset.rload!==undefined){state.loads.splice(+e.target.dataset.rload,1);renderRows();invalidateResults()}
@@ -102,7 +102,8 @@ export function mountShaft(root,notify){
    if(material){$('#shE',root).value=material.E;$('#shSy',root).value=material.Sy;}else{$('#shE',root).value='';$('#shSy',root).value='';}
    $('#shaftResults',root).innerHTML='';
   }
-  if(e.target.dataset.support!==undefined)state.supports[+e.target.dataset.support]=e.target.value===''?NaN:toMM(num(e.target.value));
+  if(e.target.dataset.support!==undefined)state.supports[+e.target.dataset.support].x=e.target.value===''?NaN:toMM(num(e.target.value));
+  if(e.target.dataset.supportType!==undefined)state.supports[+e.target.dataset.supportType].type=e.target.value;
   if(e.target.dataset.load!==undefined)state.loads[+e.target.dataset.load][e.target.dataset.key]=e.target.value===''?(e.target.dataset.key==='x'?NaN:''):e.target.dataset.key==='x'?toMM(num(e.target.value)):num(e.target.value);
   renderModel();invalidateResults();
  });
@@ -114,7 +115,7 @@ export function mountShaft(root,notify){
   const dim=(x1,x2,y,label)=>'<line class="dim-line" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/><path class="dim-tick" d="M '+x1+' '+(y-5)+' l 0 10 M '+x2+' '+(y-5)+' l 0 10"/><text class="dim-text" x="'+((x1+x2)/2)+'" y="'+(y-8)+'" text-anchor="middle">'+label+'</text>';
   let svg='<svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg" aria-label="Eje con cotas, apoyos y fuerzas"><defs><marker id="shaftArrowY" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#ff985d"/></marker><marker id="shaftArrowZ" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#59c6d8"/></marker></defs>';
   svg+='<text class="axis-label" x="92" y="35">VISTA LATERAL · EJE X</text><line class="shaft-center" x1="'+left+'" y1="'+cy+'" x2="'+right+'" y2="'+cy+'"/><rect class="shaft-body" x="'+left+'" y="'+(cy-d/2)+'" width="'+span+'" height="'+Math.max(9,d/2)+'" rx="5"/><line class="shaft-highlight" x1="'+left+'" y1="'+(cy-d/2+3)+'" x2="'+right+'" y2="'+(cy-d/2+3)+'"/>';
-  state.supports.forEach((x,i)=>{const p=px(x);svg+='<g><rect class="bearing" x="'+(p-17)+'" y="'+(cy+Math.max(9,d/2)+2)+'" width="34" height="18" rx="3"/><path class="bearing-base" d="M '+(p-23)+' '+(cy+Math.max(9,d/2)+22)+' L '+(p+23)+' '+(cy+Math.max(9,d/2)+22)+' L '+p+' '+(cy+Math.max(9,d/2)+40)+' Z"/><text class="diagram-label" x="'+p+'" y="'+(cy+Math.max(9,d/2)+55)+'" text-anchor="middle">A'+(i+1)+' · '+fmt(fromMM(x),3)+' '+unitLabel()+'</text></g>';});
+  state.supports.forEach((support,i)=>{const x=support.x,p=px(x);svg+='<g><rect class="bearing" x="'+(p-17)+'" y="'+(cy+Math.max(9,d/2)+2)+'" width="34" height="18" rx="3"/><path class="bearing-base" d="M '+(p-23)+' '+(cy+Math.max(9,d/2)+22)+' L '+(p+23)+' '+(cy+Math.max(9,d/2)+22)+' L '+p+' '+(cy+Math.max(9,d/2)+40)+' Z"/><text class="diagram-label" x="'+p+'" y="'+(cy+Math.max(9,d/2)+55)+'" text-anchor="middle">A'+(i+1)+' · '+fmt(fromMM(x),3)+' '+unitLabel()+'</text></g>';});
   state.loads.forEach((l,i)=>{const p=px(l.x),base=cy-5;if(l.fy){const up=l.fy>0;svg+='<line class="force-y" x1="'+p+'" y1="'+(up?base-7:base+7)+'" x2="'+p+'" y2="'+(up?65:225)+'" marker-end="url(#shaftArrowY)"/><text class="force-label-y" x="'+(p+8)+'" y="'+(up?58:242)+'">Fy'+(i+1)+' '+fmt(l.fy,0)+' N</text>';}if(l.fz){svg+='<line class="force-z" x1="'+(p+5)+'" y1="'+(cy+4)+'" x2="'+(p+48)+'" y2="'+(cy+4)+'" marker-end="url(#shaftArrowZ)"/><text class="force-label-z" x="'+(p+48)+'" y="'+(cy-10)+'">Fz '+fmt(l.fz,0)+' N</text>';}if(l.torque){svg+='<path class="torque-arc" d="M '+(p-13)+' '+(cy-25)+' A 27 27 0 1 1 '+(p+16)+' '+(cy-26)+'"/><text class="torque-label" x="'+(p+27)+'" y="'+(cy-42)+'">T '+fmt(l.torque,1)+' N·m</text>';}if(l.axial){const dir=l.axial>0?1:-1, sx=dir>0?p-38:p+38, ex=dir>0?p-8:p+8;svg+='<line class="force-x" x1="'+sx+'" y1="'+(cy+27)+'" x2="'+ex+'" y2="'+(cy+27)+'" marker-end="url(#shaftArrowY)"/><text class="force-label-y" x="'+p+'" y="'+(cy+43)+'" text-anchor="middle">Fx '+fmt(l.axial,0)+' N</text>';}});
   svg+=dim(left,right,290,'L = '+fmt(fromMM(L),3)+' '+unitLabel());
   const points=[...new Set([0,L,...state.supports,...state.loads.map(l=>l.x)].map(x=>Math.max(0,Math.min(L,x))))].sort((a,b)=>a-b);
@@ -130,16 +131,17 @@ export function mountShaft(root,notify){
    root.querySelectorAll('[data-load]').forEach(el=>{const i=Number(el.dataset.load),k=el.dataset.key;if(!loadRows.has(i))loadRows.set(i,{});loadRows.get(i)[k]=el.value;});
    root.querySelectorAll('[data-support]').forEach(el=>supportRows.set(Number(el.dataset.support),el.value));
    if(loadRows.size)state.loads=[...loadRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>({x:v.x===''?NaN:toMM(num(v.x)),fy:v.fy===''?0:num(v.fy),fz:v.fz===''?0:num(v.fz),torque:v.torque===''?0:num(v.torque),axial:v.axial===''?0:num(v.axial)}));
-   if(supportRows.size)state.supports=[...supportRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>v===''?0:toMM(num(v)));
+   if(supportRows.size)state.supports=[...supportRows.entries()].sort((a,b)=>a[0]-b[0]).map(([i,v])=>({x:v===''?0:toMM(num(v)),type:root.querySelector(`[data-support-type="${i}"]`)?.value||state.supports[i]?.type||'simple'}));
    const L=toMM(num($('#shL',root).value)),d=toMM(num($('#shD',root).value)),E=num($('#shE',root).value)*1000,Sy=num($('#shSy',root).value),N=num($('#shN',root).value);
    if(!$('#shMaterial',root).value)throw Error('Selecciona un material o elige Personalizado.');
    if(!(L>0&&d>0&&E>0&&Sy>0&&N>0))throw Error('Completa longitud, diámetro, E, Sy y factor de seguridad con valores mayores que cero.');
-   if(state.supports.length<2||!state.supports.every(Number.isFinite))throw Error('Agrega al menos dos apoyos e indica la posición de cada uno.');
+   if(!state.supports.length||!state.supports.every(s=>Number.isFinite(s.x)))throw Error('Agrega al menos un apoyo e indica su posición.');
+   if(!state.supports.some(s=>s.type==='fixed')&&state.supports.length<2)throw Error('Un modelo con un solo apoyo necesita ser tipo Empotramiento. Para apoyos simples agrega al menos dos.');
    if(!state.loads.length||!state.loads.every(l=>Number.isFinite(l.x)&&['fy','fz','torque','axial'].every(k=>l[k]!==''&&Number.isFinite(Number(l[k])))))throw Error('Agrega al menos una carga e indica su posición y componentes. Usa cero en las componentes que no apliquen.');
    const validX=x=>x>=0&&x<=L;
-   if(!state.supports.every(s=>validX(s))||!state.loads.every(l=>validX(l.x)))throw Error('Todas las posiciones X deben estar entre 0 y la longitud del eje.');
-   if(new Set(state.supports).size!==state.supports.length)throw Error('Hay apoyos en posiciones duplicadas.');
-   const sup=state.supports.map(x=>({x})), loads=state.loads.map(l=>({x:l.x,fy:l.fy,fz:l.fz}));
+   if(!state.supports.every(s=>validX(s.x))||!state.loads.every(l=>validX(l.x)))throw Error('Todas las posiciones X deben estar entre 0 y la longitud del eje.');
+   if(new Set(state.supports.map(s=>s.x)).size!==state.supports.length)throw Error('Hay apoyos en posiciones duplicadas.');
+   const sup=state.supports.map(s=>({x:s.x,type:s.type})), loads=state.loads.map(l=>({x:l.x,fy:l.fy,fz:l.fz}));
    const y=beam(L,E,d,sup,loads.map((l,i)=>({...l,fy:state.loads[i].fy})).map(l=>({...l,fy:l.fy})), 'fy');
    const z=beam(L,E,d,sup,loads.map(l=>({...l,fz:l.fz})), 'fz');
    const M=Math.hypot(y.maxMoment,z.maxMoment), T=Math.max(0,...state.loads.map(l=>Math.abs(l.torque)))*1000, Ax=Math.max(0,...state.loads.map(l=>Math.abs(l.axial)));
@@ -147,11 +149,11 @@ export function mountShaft(root,notify){
    const sigmaB=32*moment/(Math.PI*mm**3),tau=16*torque/(Math.PI*mm**3),sigmaA=Ax/area,vm=Math.sqrt((sigmaB+sigmaA)**2+3*tau*tau),fos=Sy/vm;
    const allowable=Sy/N, status=vm<=allowable?'CUMPLE':'NO CUMPLE';
    const def=Math.max(y.maxDef,z.maxDef);
-   const reactionRows=[...y.reactions.map((r,i)=>({name:'Apoyo '+(i+1),x:r.x,fy:r.r,fz:z.reactions[i]?.r||0}))];
+   const reactionRows=[...y.reactions.map((r,i)=>({name:'Apoyo '+(i+1),type:r.type,x:r.x,fy:r.r,fz:z.reactions[i]?.r||0,my:r.m,mz:z.reactions[i]?.m||0}))];
    $('#shaftResults',root).innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación</h2><p class="hint">Material: ${$('#shMaterial',root).selectedOptions[0]?.textContent||'Personalizado'} · E = ${fmt(num($('#shE',root).value),1)} GPa · Sy = ${fmt(num($('#shSy',root).value),1)} MPa</p></div><span class="result-status ${status==='CUMPLE'?'ok':'bad'}">${status}</span></div>
    <div class="result-metrics"><div><small>Esfuerzo equivalente von Mises</small><b>${fmt(vm)} MPa</b></div><div><small>Factor de seguridad estático</small><b>${fmt(fos)}</b></div><div><small>Deflexión radial máxima</small><b>${fmt(state.unit==='in'?def/25.4:def,4)} ${unitLabel()}</b></div><div><small>Momento flector resultante máx.</small><b>${fmt(M/1000)} N·m</b></div></div>
    <h3>Desglose de esfuerzos nominales</h3><div class="result-lines"><span>Flexión: <b>${fmt(sigmaB)} MPa</b></span><span>Torsión: <b>${fmt(tau)} MPa</b></span><span>Axial: <b>${fmt(sigmaA)} MPa</b></span><span>Esfuerzo admisible Sy / n: <b>${fmt(allowable)} MPa</b></span></div>
-   <h3>Reacciones en apoyos</h3><div class="table-wrap"><table class="shaft-table"><thead><tr><th>Apoyo</th><th>X (${unitLabel()})</th><th>Ry (N)</th><th>Rz (N)</th></tr></thead><tbody>${reactionRows.map(r=>`<tr><td>${r.name}</td><td>${fmt(fromMM(r.x),3)}</td><td>${fmt(r.fy)}</td><td>${fmt(r.fz)}</td></tr>`).join('')}</tbody></table></div>
+   <h3>Reacciones en apoyos</h3><div class="table-wrap"><table class="shaft-table"><thead><tr><th>Apoyo</th><th>X (${unitLabel()})</th><th>Ry (N)</th><th>Rz (N)</th><th>Momento Y (N·m)</th><th>Momento Z (N·m)</th></tr></thead><tbody>${reactionRows.map(r=>`<tr><td>${r.name} · ${r.type==='fixed'?'Empotrado':'Simple'}</td><td>${fmt(fromMM(r.x),3)}</td><td>${fmt(r.fy)}</td><td>${fmt(r.fz)}</td><td>${fmt(r.my/1000)}</td><td>${fmt(r.mz/1000)}</td></tr>`).join('')}</tbody></table></div>
    <p class="hint">Conclusión limitada al esfuerzo estático nominal y a la deflexión elástica del modelo. No incluye concentraciones de esfuerzo, chaveteros, hombros, fatiga, velocidad crítica, deformación por cortante ni verificación de rodamientos.</p></section>`;
    $('#shaftResults',root).scrollIntoView({behavior:'smooth',block:'start'});
   }catch(err){notify(err.message)}
