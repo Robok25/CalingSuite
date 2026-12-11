@@ -186,7 +186,7 @@ export function mountShaft(root,notify){
    const sup=state.supports.map(s=>({x:s.x,type:s.type})), loads=state.loads.map(l=>({x:l.x,fy:l.fy,fz:l.fz}));
    const y=beam(L,E,d,sup,loads.map((l,i)=>({...l,fy:state.loads[i].fy})).map(l=>({...l,fy:l.fy})), 'fy');
    const z=beam(L,E,d,sup,loads.map(l=>({...l,fz:l.fz})), 'fz');
-   const M=Math.max(0,...y.xs.map((x,i)=>Math.hypot(y.moments[i]||0,z.moments[i]||0))), T=Math.max(0,...state.loads.map(l=>Math.abs(l.torque)))*1000, Ax=Math.max(0,...state.loads.map(l=>Math.abs(l.axial)));
+   const peakCumulative=key=>{const grouped=new Map();state.loads.forEach(l=>grouped.set(l.x,(grouped.get(l.x)||0)+l[key]));let total=0,peak=0;[...grouped.entries()].sort((a,b)=>a[0]-b[0]).forEach(([,v])=>{total+=v;peak=Math.max(peak,Math.abs(total));});return peak;};const M=Math.max(0,...y.xs.map((x,i)=>Math.hypot(y.moments[i]||0,z.moments[i]||0))), T=peakCumulative('torque')*1000, Ax=peakCumulative('axial');
    const mm=d, moment=M, torque=T, area=Math.PI*mm*mm/4, I=Math.PI*mm**4/64, J=Math.PI*mm**4/32;
    const sigmaB=32*moment/(Math.PI*mm**3),tau=16*torque/(Math.PI*mm**3),sigmaA=Ax/area,vm=Math.sqrt((sigmaB+sigmaA)**2+3*tau*tau),fos=Sy/vm;
    const allowable=Sy/N, status=vm<=allowable?'CUMPLE':'NO CUMPLE';
