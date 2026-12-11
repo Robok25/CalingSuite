@@ -89,8 +89,8 @@ export function mountShaft(root,notify){
  renderModel();
  root.addEventListener('click',e=>{
   if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=fmt(num($('#shL',root).value)*factor,3);$('#shD',root).value=fmt(num($('#shD',root).value)*factor,3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();$('#shaftResults',root).innerHTML='';}}
-  if(e.target.id==='addSupport'){state.supports.push(NaN);renderRows();invalidateResults()}
-  if(e.target.id==='addLoad'){state.loads.push({x:NaN,fy:'',fz:'',torque:'',axial:''});renderRows();invalidateResults()}
+  if(e.target.id==='addSupport'){state.supports.push(0);renderRows();invalidateResults()}
+  if(e.target.id==='addLoad'){state.loads.push({x:0,fy:0,fz:0,torque:0,axial:0});renderRows();invalidateResults()}
   if(e.target.dataset.rsupport!==undefined){state.supports.splice(+e.target.dataset.rsupport,1);renderRows();invalidateResults()}
   if(e.target.dataset.rload!==undefined){state.loads.splice(+e.target.dataset.rload,1);renderRows();invalidateResults()}
   if(e.target.id==='runShaft')calculate();
@@ -129,8 +129,8 @@ export function mountShaft(root,notify){
    const loadRows=new Map(), supportRows=new Map();
    root.querySelectorAll('[data-load]').forEach(el=>{const i=Number(el.dataset.load),k=el.dataset.key;if(!loadRows.has(i))loadRows.set(i,{});loadRows.get(i)[k]=el.value;});
    root.querySelectorAll('[data-support]').forEach(el=>supportRows.set(Number(el.dataset.support),el.value));
-   if(loadRows.size)state.loads=[...loadRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>({x:v.x===''?NaN:toMM(num(v.x)),fy:v.fy===''?'':num(v.fy),fz:v.fz===''?'':num(v.fz),torque:v.torque===''?'':num(v.torque),axial:v.axial===''?'':num(v.axial)}));
-   if(supportRows.size)state.supports=[...supportRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>v===''?NaN:toMM(num(v)));
+   if(loadRows.size)state.loads=[...loadRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>({x:v.x===''?NaN:toMM(num(v.x)),fy:v.fy===''?0:num(v.fy),fz:v.fz===''?0:num(v.fz),torque:v.torque===''?0:num(v.torque),axial:v.axial===''?0:num(v.axial)}));
+   if(supportRows.size)state.supports=[...supportRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>v===''?0:toMM(num(v)));
    const L=toMM(num($('#shL',root).value)),d=toMM(num($('#shD',root).value)),E=num($('#shE',root).value)*1000,Sy=num($('#shSy',root).value),N=num($('#shN',root).value);
    if(!$('#shMaterial',root).value)throw Error('Selecciona un material o elige Personalizado.');
    if(!(L>0&&d>0&&E>0&&Sy>0&&N>0))throw Error('Completa longitud, diámetro, E, Sy y factor de seguridad con valores mayores que cero.');
