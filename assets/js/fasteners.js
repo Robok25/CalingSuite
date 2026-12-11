@@ -3,6 +3,7 @@ const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,max
 const sizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
 const grades={'4.6':{rm:400,ry:240,proof:225},'5.8':{rm:500,ry:400,proof:380},'8.8':{rm:800,ry:640,proof:580},'10.9':{rm:1000,ry:900,proof:830},'12.9':{rm:1200,ry:1080,proof:970}};
 export function mountFasteners(root,notify=()=>{}){
+ const $=selector=>root.querySelector(selector);
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Tornillería y uniones</h1><p class="view-copy">Predimensiona y verifica la resistencia de tornillos métricos sometidos a carga axial y cortante directa.</p></div><span class="banner-tag">MÓDULO 03</span></div>
  <div class="mechanical-banner"><div><b>Etapa 1 · Resistencia del tornillo</b><p>Área resistente a tracción, propiedades mecánicas por clase y esfuerzo equivalente de von Mises.</p></div><span class="banner-tag">CÁLCULO BASE</span></div>
@@ -50,7 +51,7 @@ export function mountFasteners(root,notify=()=>{}){
  $('#ftSize').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  $('#ftGrade').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  $('#ftShearPlane').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
- root.querySelectorAll('[data-force-unit]').forEach(b=>b.addEventListener('click',()=>{unit=b.dataset.forceUnit;root.querySelectorAll('[data-force-unit]').forEach(x=>x.classList.toggle('active',x===b));root.querySelectorAll('.ft-unit').forEach(x=>x.textContent=unit);$('#ftAxial').value=unit==='kN'?'10':'10000';$('#ftShear').value=unit==='kN'?'4':'4000';}));
+ root.querySelectorAll('[data-force-unit]').forEach(b=>b.addEventListener('click',()=>{const next=b.dataset.forceUnit,conversion=unit===next?1:(next==='kN'?0.001:1000);unit=next;root.querySelectorAll('[data-force-unit]').forEach(x=>x.classList.toggle('active',x===b));root.querySelectorAll('.ft-unit').forEach(x=>x.textContent=unit);$('#ftAxial').value=Number($('#ftAxial').value)*conversion;$('#ftShear').value=Number($('#ftShear').value)*conversion;}));
  $('#fastenerCalculate').addEventListener('click',()=>{const b=$('#fastenerCalculate');b.classList.remove('is-pressed');void b.offsetWidth;b.classList.add('is-pressed');calculate()});
  update();
 }
