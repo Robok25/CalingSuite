@@ -99,3 +99,8 @@
 #brCatalogSource{overflow-wrap:anywhere}
 #brNref[readonly]{opacity:.8;border-style:dashed}
 @media(max-width:1100px){.bearing-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.bearing-fields input[readonly]{opacity:.8;border-style:dashed;color:#b8c8d2;background:#172633}
+#brSpeedNote{margin:8px 0 0;color:#c5a77f}
+#brFactorNote{grid-column:span 2}
+@media(max-width:680px){#brFactorNote{grid-column:1/-1}}
