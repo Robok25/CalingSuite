@@ -20,6 +20,8 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Fabricante</span><select id="brBrand">'+bearingBrands.map(b=>'<option value="'+b+'">'+b+'</option>').join('')+'</select></label>',
   '<label><span>Designación de catálogo</span><select id="brCatalog"><option value="">Selecciona una referencia</option></select></label>',
   '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option><option value="angular">Bolas · contacto angular</option><option value="roller">Rodillos</option></select></label>',
+  '<label><span>Juego radial</span><select id="brClearance"><option value="CN">Normal (CN)</option><option value="C3">C3</option><option value="C4">C4</option></select></label>',
+  '<label><span>Factor de cálculo f₀</span><input id="brF0" type="number" min="0" step="any" value="14"></label>',
   '<label><span>Designación / referencia</span><input id="brDesignation" type="text" placeholder="Ej. 6205 / NU205"></label>',
   '<label><span>Capacidad dinámica C (kN)</span><input id="brC" type="number" min="0" step="any" value="14.8"></label>',
   '<label><span>Capacidad estática C₀ (kN)</span><input id="brC0" type="number" min="0" step="any" value="7.8"></label>',
@@ -27,11 +29,12 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Velocidad de referencia (rpm)</span><input id="brNref" type="number" min="0" step="any" value="28000" readonly></label></div>',
   '<div class="bearing-dimensions" id="brDimensions"><span>Diámetro interior d: <b>25 mm</b></span><span>Diámetro exterior D: <b>52 mm</b></span><span>Ancho B: <b>15 mm</b></span></div><p class="hint" id="brCatalogSource">Selecciona una referencia para cargar sus datos dimensionales y capacidades. También puedes introducir datos manualmente.</p></section>',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>03 · Factores de carga del fabricante</h2><small>PARA CARGAS COMBINADAS</small></div><div class="field-grid bearing-fields">',
+  '<label><span>Modo de factores</span><select id="brFactorMode"><option value="auto">Automático · catálogo</option><option value="manual">Manual</option></select></label>',
   '<label><span>Factor dinámico X</span><input id="brX" type="number" min="0" step="any" value="1"></label>',
   '<label><span>Factor dinámico Y</span><input id="brY" type="number" min="0" step="any" value="0"></label>',
   '<label><span>Factor estático X₀</span><input id="brX0" type="number" min="0" step="any" value="1"></label>',
   '<label><span>Factor estático Y₀</span><input id="brY0" type="number" min="0" step="any" value="0"></label>',
-  '<div class="field-note"><b>Importante</b><span>Los factores X, Y, X₀ y Y₀ dependen del tipo de rodamiento, la relación Fa/Fr y los criterios del fabricante. No son valores universales.</span></div></div></section>',
+  '<div class="field-note"><b>Importante</b><span>Los factores X/Y dependen del fabricante, tipo, juego y relación de cargas. La automatización solo se habilita cuando existe una tabla documentada para la referencia.</span></div><div class="field-note" id="brFactorNote"><b>Factores</b><span>Selecciona una referencia para conocer el método disponible.</span></div></div></section>',
   '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
   ].join('');
 
@@ -44,6 +47,18 @@ export function mountBearings(root, notify = () => {}) {
     catalogSelect.innerHTML = '<option value="">Selecciona una referencia</option>' + items.map(item => '<option value="'+esc(item.id)+'">'+esc(item.designation)+' · '+esc(item.description)+'</option>').join('');
     if (!items.length) sourceNote.textContent = 'El fabricante está contemplado en la biblioteca, pero sus referencias aún no están cargadas. Puedes introducir los datos manualmente.';
   }
+  function updateFactorModeAvailability(item) {
+    const mode = $(root,'#brFactorMode');
+    const supported = !!item && item.brand === 'SKF' && item.family === 'ball' && item.f0 > 0;
+    mode.value = supported ? 'auto' : 'manual';
+    mode.querySelector('option[value="auto"]').disabled = !supported;
+    $(root,'#brF0').value = item?.f0 ?? '';
+    $(root,'#brClearance').value = item?.clearance || 'CN';
+    const note = $(root,'#brFactorNote');
+    note.textContent = supported
+      ? 'Factores automáticos SKF para rodamientos rígidos de bolas: interpolación de tabla del fabricante según f₀·Fa/C₀ y juego radial seleccionado. Puedes cambiar a modo manual.'
+      : 'Para esta referencia no hay una tabla de factores X/Y del fabricante incorporada. Se requiere captura manual; no se aplicarán factores genéricos.';
+  }
   function loadBearing(id) {
     const item = bearingCatalog.find(entry => entry.id === id);
     if (!item) { sourceNote.textContent = 'Modo manual: captura las capacidades y velocidades directamente desde la ficha técnica del fabricante.'; return; }
@@ -52,9 +67,9 @@ export function mountBearings(root, notify = () => {}) {
     $(root,'#brC').value = item.C;
     $(root,'#brC0').value = item.C0;
     $(root,'#brNlim').value = item.limitSpeed;
-    $(root,'#brNref').value = item.referenceSpeed;
+    $(root,'#brNref').value = item.referenceSpeed ?? '';
     $(root,'#brDimensions').innerHTML = '<span>Diámetro interior d: <b>'+item.d+' mm</b></span><span>Diámetro exterior D: <b>'+item.D+' mm</b></span><span>Ancho B: <b>'+item.B+' mm</b></span>';
-    sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores X, Y, X₀ y Y₀ siguen siendo editables y deben corresponder a la condición de carga y al catálogo.';
+    updateFactorModeAvailability(item);\n    sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores X, Y, X₀ y Y₀ siguen siendo editables y deben corresponder a la condición de carga y al catálogo.';
   }
   brandSelect.addEventListener('change', refreshCatalog);
   catalogSelect.addEventListener('change', () => loadBearing(catalogSelect.value));
@@ -62,6 +77,23 @@ export function mountBearings(root, notify = () => {}) {
   catalogSelect.value = 'SKF-6205';
   loadBearing(catalogSelect.value);
 
+  $(root,'#brFactorMode').addEventListener('change', () => { const auto = $(root,'#brFactorMode').value === 'auto'; ['brX','brY'].forEach(id => { $(root,'#'+id).readOnly = auto; }); });
+  $(root,'#brFactorMode').dispatchEvent(new Event('change'));
+  const factorTable = {
+    CN:[[0.172,0.19,0.56,2.30],[0.345,0.22,0.56,1.99],[0.689,0.26,0.56,1.71],[1.03,0.28,0.56,1.55],[1.38,0.30,0.56,1.45],[2.07,0.34,0.56,1.31],[3.45,0.38,0.56,1.15],[5.17,0.42,0.56,1.04],[6.89,0.44,0.56,1.00]],
+    C3:[[0.172,0.29,0.46,1.88],[0.345,0.32,0.46,1.71],[0.689,0.36,0.46,1.52],[1.03,0.38,0.46,1.41],[1.38,0.40,0.46,1.34],[2.07,0.44,0.46,1.23],[3.45,0.49,0.46,1.10],[5.17,0.54,0.46,1.01],[6.89,0.54,0.46,1.00]],
+    C4:[[0.172,0.38,0.44,1.47],[0.345,0.40,0.44,1.40],[0.689,0.43,0.44,1.30],[1.03,0.46,0.44,1.23],[1.38,0.47,0.44,1.19],[2.07,0.50,0.44,1.12],[3.45,0.55,0.44,1.02],[5.17,0.56,0.44,1.00],[6.89,0.56,0.44,1.00]]
+  };
+  function interpolateFactors(ratio, clearance) {
+    const rows = factorTable[clearance] || factorTable.CN;
+    if (ratio <= rows[0][0]) return rows[0].slice(1);
+    if (ratio >= rows[rows.length-1][0]) return rows[rows.length-1].slice(1);
+    for (let i=1;i<rows.length;i++) if (ratio <= rows[i][0]) {
+      const a=rows[i-1], b=rows[i], t=(ratio-a[0])/(b[0]-a[0]);
+      return [1,2,3].map(k=>a[k]+(b[k]-a[k])*t);
+    }
+    return rows[rows.length-1].slice(1);
+  }
   let loadUnit = 'N';
   const unitButtons = root.querySelectorAll('[data-load-unit]');
   function setLoadUnit(next) {
@@ -115,8 +147,18 @@ export function mountBearings(root, notify = () => {}) {
       out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Revisa los datos de entrada</h2><span class="result-status bad">DATOS INVÁLIDOS</span></div><ul class="bearing-errors">' + errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul></section>';
       return;
     }
-    const P = X*Fr + Y*Fa;
-    const P0 = Math.max(Fr, X0*Fr + Y0*Fa);
+    let appliedX=X, appliedY=Y, threshold=null, factorExplanation='Factores X/Y capturados manualmente.';
+    let P = X*Fr + Y*Fa;
+    const factorMode = $(root,'#brFactorMode').value;
+    const selectedItem = bearingCatalog.find(item => item.id === catalogSelect.value);
+    if (factorMode === 'auto' && selectedItem?.brand === 'SKF' && selectedItem.family === 'ball' && Number($(root,'#brF0').value)>0 && Fr>0) {
+      const f0 = num(root,'brF0'), ratio = f0*Fa/(C0/1000), vals = interpolateFactors(ratio,$(root,'#brClearance').value);
+      [threshold,appliedX,appliedY]=vals;
+      P = Fa/Fr <= threshold ? Fr : appliedX*Fr + appliedY*Fa;
+      factorExplanation = 'SKF Tabla 9 · f₀Fa/C₀ = '+fmt(ratio,3)+'; e = '+fmt(threshold,3)+'; X = '+fmt(appliedX,3)+'; Y = '+fmt(appliedY,3)+'. Interpolación lineal de tabla.';
+      $(root,'#brX').value=fmt(appliedX,4); $(root,'#brY').value=fmt(appliedY,4);
+    }
+    const P0 = Math.max(Fr, 0.6*Fr + 0.5*Fa);
     if (!(P > 0) || !(P0 > 0)) {
       out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Factores de carga no válidos</h2><span class="result-status bad">REVISAR FACTORES</span></div><p class="hint">La carga equivalente calculada es cero. Revisa X, Y, X₀ y Y₀ conforme al catálogo del fabricante.</p></section>';
       return;
@@ -129,7 +171,7 @@ export function mountBearings(root, notify = () => {}) {
     const allOK = lifeOK && staticOK && speedOK, ratio = Math.min(100, L10h/targetHours*100);
     const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
     const bearingLabel = designation ? esc(designation) : 'Rodamiento sin designación';
-    const warn = Fa > 0 && (Y === 0 || Y0 === 0) ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y o Y₀ está en cero. Confirma que los factores introducidos corresponden al rodamiento y a la relación Fa/Fr.</div>' : '';
+    const warn = Fa > 0 && factorMode === 'manual' && (Y === 0) ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y o Y₀ está en cero. Confirma que los factores introducidos corresponden al rodamiento y a la relación Fa/Fr.</div>' : '';
     out.innerHTML = [
       '<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación · '+bearingLabel+'</h2></div><span class="result-status '+(allOK?'ok':'bad')+'">'+(allOK?'CUMPLE':'NO CUMPLE')+'</span></div>',
       '<div class="result-metrics bearing-metrics"><div><small>Vida nominal básica L₁₀</small><b>'+fmt(L10,2)+' Mrev</b></div><div><small>Vida nominal L₁₀h</small><b>'+fmt(L10h,0)+' h</b></div><div><small>Carga dinámica equivalente P</small><b>'+fmt(P/1000,3)+' kN</b></div><div><small>Seguridad estática s₀</small><b>'+fmt(s0,2)+'</b></div></div>',
