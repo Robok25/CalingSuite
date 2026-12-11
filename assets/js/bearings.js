@@ -68,7 +68,8 @@ export function mountBearings(root, notify = () => {}) {
     $(root,'#brC').value = item.C;
     $(root,'#brC0').value = item.C0;
     $(root,'#brNlim').value = item.limitSpeed;
-    $(root,'#brNref').value = item.referenceSpeed ?? '';\n    $(root,'#brSpeedNote').textContent = item.speedNote || (item.referenceSpeed ? 'Velocidad de referencia y límite según ficha de catálogo.' : 'Velocidad de referencia no publicada para esta referencia.');
+    $(root,'#brNref').value = item.referenceSpeed ?? '';
+    $(root,'#brSpeedNote').textContent = item.speedNote || (item.referenceSpeed ? 'Velocidad de referencia y límite según ficha de catálogo.' : 'Velocidad de referencia no publicada para esta referencia.');
     $(root,'#brDimensions').innerHTML = '<span>Diámetro interior d: <b>'+item.d+' mm</b></span><span>Diámetro exterior D: <b>'+item.D+' mm</b></span><span>Ancho B: <b>'+item.B+' mm</b></span>';
     updateFactorModeAvailability(item);
     sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores automáticos solo se aplican cuando la tabla del fabricante está incorporada; en los demás casos se solicita captura manual.';
