@@ -58,6 +58,7 @@ export function mountShaft(root,notify){
  renderRows();
  renderModel();
  root.addEventListener('click',e=>{
+  if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){$('#shL',root).value=fmt(fromMM(toMM(num($('#shL',root).value))),3);$('#shD',root).value=fmt(fromMM(toMM(num($('#shD',root).value))),3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();}}
   if(e.target.id==='addSupport'){state.supports.push(750);renderRows()}
   if(e.target.id==='addLoad'){state.loads.push({x:500,fy:0,fz:0,torque:0,axial:0});renderRows()}
   if(e.target.dataset.rsupport!==undefined){state.supports.splice(+e.target.dataset.rsupport,1);renderRows()}
@@ -66,21 +67,21 @@ export function mountShaft(root,notify){
   if(['addSupport','addLoad'].includes(e.target.id)||e.target.dataset.rsupport!==undefined||e.target.dataset.rload!==undefined)renderModel();
  });
  root.addEventListener('change',e=>{
-  if(e.target.dataset.support!==undefined)state.supports[+e.target.dataset.support]=num(e.target.value);
-  if(e.target.dataset.load!==undefined)state.loads[+e.target.dataset.load][e.target.dataset.key]=num(e.target.value);
+  if(e.target.dataset.support!==undefined)state.supports[+e.target.dataset.support]=toMM(num(e.target.value));
+  if(e.target.dataset.load!==undefined)state.loads[+e.target.dataset.load][e.target.dataset.key]=e.target.dataset.key==='x'?toMM(num(e.target.value)):num(e.target.value);
   renderModel();
  });
  root.addEventListener('input',e=>{if(['shL','shD'].includes(e.target.id))renderModel();});
  function renderModel(){
   const host=$('#shaftDrawing',root); if(!host)return;
-  const L=Math.max(1,num($('#shL',root).value,1000)),d=Math.max(1,num($('#shD',root).value,30));
+  const L=Math.max(1,toMM(num($('#shL',root).value,1000))),d=Math.max(1,toMM(num($('#shD',root).value,30)));
   const left=92,right=908,span=right-left,px=x=>left+Math.max(0,Math.min(L,x))/L*span,cy=145;
   const dim=(x1,x2,y,label)=>'<line class="dim-line" x1="'+x1+'" y1="'+y+'" x2="'+x2+'" y2="'+y+'"/><path class="dim-tick" d="M '+x1+' '+(y-5)+' l 0 10 M '+x2+' '+(y-5)+' l 0 10"/><text class="dim-text" x="'+((x1+x2)/2)+'" y="'+(y-8)+'" text-anchor="middle">'+label+'</text>';
   let svg='<svg viewBox="0 0 1000 330" xmlns="http://www.w3.org/2000/svg" aria-label="Eje con cotas, apoyos y fuerzas"><defs><marker id="shaftArrowY" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#ff985d"/></marker><marker id="shaftArrowZ" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#59c6d8"/></marker></defs>';
   svg+='<text class="axis-label" x="92" y="35">VISTA LATERAL · EJE X</text><line class="shaft-center" x1="'+left+'" y1="'+cy+'" x2="'+right+'" y2="'+cy+'"/><rect class="shaft-body" x="'+left+'" y="'+(cy-d/2)+'" width="'+span+'" height="'+Math.max(9,d/2)+'" rx="5"/><line class="shaft-highlight" x1="'+left+'" y1="'+(cy-d/2+3)+'" x2="'+right+'" y2="'+(cy-d/2+3)+'"/>';
-  state.supports.forEach((x,i)=>{const p=px(x);svg+='<g><rect class="bearing" x="'+(p-17)+'" y="'+(cy+Math.max(9,d/2)+2)+'" width="34" height="18" rx="3"/><path class="bearing-base" d="M '+(p-23)+' '+(cy+Math.max(9,d/2)+22)+' L '+(p+23)+' '+(cy+Math.max(9,d/2)+22)+' L '+p+' '+(cy+Math.max(9,d/2)+40)+' Z"/><text class="diagram-label" x="'+p+'" y="'+(cy+Math.max(9,d/2)+55)+'" text-anchor="middle">A'+(i+1)+' · '+fmt(x,0)+' mm</text></g>';});
+  state.supports.forEach((x,i)=>{const p=px(x);svg+='<g><rect class="bearing" x="'+(p-17)+'" y="'+(cy+Math.max(9,d/2)+2)+'" width="34" height="18" rx="3"/><path class="bearing-base" d="M '+(p-23)+' '+(cy+Math.max(9,d/2)+22)+' L '+(p+23)+' '+(cy+Math.max(9,d/2)+22)+' L '+p+' '+(cy+Math.max(9,d/2)+40)+' Z"/><text class="diagram-label" x="'+p+'" y="'+(cy+Math.max(9,d/2)+55)+'" text-anchor="middle">A'+(i+1)+' · '+fmt(fromMM(x),3)+' '+unitLabel()+'</text></g>';});
   state.loads.forEach((l,i)=>{const p=px(l.x),base=cy-5;if(l.fy){const up=l.fy>0;svg+='<line class="force-y" x1="'+p+'" y1="'+(up?base-7:base+7)+'" x2="'+p+'" y2="'+(up?65:225)+'" marker-end="url(#shaftArrowY)"/><text class="force-label-y" x="'+(p+8)+'" y="'+(up?58:242)+'">Fy'+(i+1)+' '+fmt(l.fy,0)+' N</text>';}if(l.fz){svg+='<line class="force-z" x1="'+(p+5)+'" y1="'+(cy+4)+'" x2="'+(p+48)+'" y2="'+(cy+4)+'" marker-end="url(#shaftArrowZ)"/><text class="force-label-z" x="'+(p+48)+'" y="'+(cy-10)+'">Fz '+fmt(l.fz,0)+' N</text>';}if(l.torque){svg+='<path class="torque-arc" d="M '+(p-13)+' '+(cy-25)+' A 27 27 0 1 1 '+(p+16)+' '+(cy-26)+'"/><text class="torque-label" x="'+(p+27)+'" y="'+(cy-42)+'">T '+fmt(l.torque,1)+' N·m</text>';}if(l.axial){const dir=l.axial>0?1:-1, sx=dir>0?p-38:p+38, ex=dir>0?p-8:p+8;svg+='<line class="force-x" x1="'+sx+'" y1="'+(cy+27)+'" x2="'+ex+'" y2="'+(cy+27)+'" marker-end="url(#shaftArrowY)"/><text class="force-label-y" x="'+p+'" y="'+(cy+43)+'" text-anchor="middle">Fx '+fmt(l.axial,0)+' N</text>';}});
-  svg+=dim(left,right,290,'L = '+fmt(L,1)+' mm');
+  svg+=dim(left,right,290,'L = '+fmt(fromMM(L),3)+' '+unitLabel());
   const points=[...new Set([0,L,...state.supports,...state.loads.map(l=>l.x)].map(x=>Math.max(0,Math.min(L,x))))].sort((a,b)=>a-b);
   points.forEach(x=>{const p=px(x);svg+='<line class="extension-line" x1="'+p+'" y1="248" x2="'+p+'" y2="283"/>';});
   svg+='<text class="diagram-foot" x="500" y="319" text-anchor="middle">Esquema no a escala vertical · posiciones longitudinales proporcionales</text></svg>';
@@ -88,7 +89,7 @@ export function mountShaft(root,notify){
  }
  function calculate(){
   try{
-   const L=num($('#shL',root).value),d=num($('#shD',root).value),E=num($('#shE',root).value)*1000,Sy=num($('#shSy',root).value),N=num($('#shN',root).value);
+   const L=toMM(num($('#shL',root).value)),d=toMM(num($('#shD',root).value)),E=num($('#shE',root).value)*1000,Sy=num($('#shSy',root).value),N=num($('#shN',root).value);
    if(!(L>0&&d>0&&E>0&&Sy>0&&N>0))throw Error('Revisa los valores de geometría y material; deben ser mayores que cero.');
    if(state.supports.length<2)throw Error('Se requieren al menos dos apoyos.');
    const validX=x=>x>=0&&x<=L;
@@ -104,9 +105,9 @@ export function mountShaft(root,notify){
    const def=Math.max(y.maxDef,z.maxDef);
    const reactionRows=[...y.reactions.map((r,i)=>({name:'Apoyo '+(i+1),x:r.x,fy:r.r,fz:z.reactions[i]?.r||0}))];
    $('#shaftResults',root).innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación</h2></div><span class="result-status ${status==='CUMPLE'?'ok':'bad'}">${status}</span></div>
-   <div class="result-metrics"><div><small>Esfuerzo equivalente von Mises</small><b>${fmt(vm)} MPa</b></div><div><small>Factor de seguridad estático</small><b>${fmt(fos)}</b></div><div><small>Deflexión radial máxima</small><b>${fmt(def,4)} mm</b></div><div><small>Momento flector resultante máx.</small><b>${fmt(M/1000)} N·m</b></div></div>
+   <div class="result-metrics"><div><small>Esfuerzo equivalente von Mises</small><b>${fmt(vm)} MPa</b></div><div><small>Factor de seguridad estático</small><b>${fmt(fos)}</b></div><div><small>Deflexión radial máxima</small><b>${fmt(state.unit==='in'?def/25.4:def,4)} ${unitLabel()}</b></div><div><small>Momento flector resultante máx.</small><b>${fmt(M/1000)} N·m</b></div></div>
    <h3>Desglose de esfuerzos nominales</h3><div class="result-lines"><span>Flexión: <b>${fmt(sigmaB)} MPa</b></span><span>Torsión: <b>${fmt(tau)} MPa</b></span><span>Axial: <b>${fmt(sigmaA)} MPa</b></span><span>Esfuerzo admisible Sy / n: <b>${fmt(allowable)} MPa</b></span></div>
-   <h3>Reacciones en apoyos</h3><div class="table-wrap"><table class="shaft-table"><thead><tr><th>Apoyo</th><th>X (mm)</th><th>Ry (N)</th><th>Rz (N)</th></tr></thead><tbody>${reactionRows.map(r=>`<tr><td>${r.name}</td><td>${fmt(r.x,1)}</td><td>${fmt(r.fy)}</td><td>${fmt(r.fz)}</td></tr>`).join('')}</tbody></table></div>
+   <h3>Reacciones en apoyos</h3><div class="table-wrap"><table class="shaft-table"><thead><tr><th>Apoyo</th><th>X (mm)</th><th>Ry (N)</th><th>Rz (N)</th></tr></thead><tbody>${reactionRows.map(r=>`<tr><td>${r.name}</td><td>${fmt(fromMM(r.x),3)}</td><td>${fmt(r.fy)}</td><td>${fmt(r.fz)}</td></tr>`).join('')}</tbody></table></div>
    <p class="hint">Conclusión limitada al esfuerzo estático nominal y a la deflexión elástica del modelo. No incluye concentraciones de esfuerzo, chaveteros, hombros, fatiga, velocidad crítica, deformación por cortante ni verificación de rodamientos.</p></section>`;
    $('#shaftResults',root).scrollIntoView({behavior:'smooth',block:'start'});
   }catch(err){notify(err.message)}
