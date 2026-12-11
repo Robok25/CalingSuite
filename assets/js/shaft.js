@@ -53,17 +53,21 @@ export function mountShaft(root,notify){
   $('#loadRows',root).innerHTML=state.loads.map((l,i)=>`<tr><td><input type="number" min="0" data-load="${i}" data-key="x" value="${l.x}"></td><td><input type="number" data-load="${i}" data-key="fy" value="${l.fy}"></td><td><input type="number" data-load="${i}" data-key="fz" value="${l.fz}"></td><td><input type="number" data-load="${i}" data-key="torque" value="${l.torque}"></td><td><input type="number" data-load="${i}" data-key="axial" value="${l.axial}"></td><td><button class="remove-btn" data-rload="${i}">×</button></td></tr>`).join('');
  };
  renderRows();
+ renderModel();
  root.addEventListener('click',e=>{
   if(e.target.id==='addSupport'){state.supports.push(750);renderRows()}
   if(e.target.id==='addLoad'){state.loads.push({x:500,fy:0,fz:0,torque:0,axial:0});renderRows()}
   if(e.target.dataset.rsupport!==undefined){state.supports.splice(+e.target.dataset.rsupport,1);renderRows()}
   if(e.target.dataset.rload!==undefined){state.loads.splice(+e.target.dataset.rload,1);renderRows()}
-  if(e.target.id==='runShaft')calculate();\n  if(['addSupport','addLoad'].includes(e.target.id)||e.target.dataset.rsupport!==undefined||e.target.dataset.rload!==undefined)renderModel();
+  if(e.target.id==='runShaft')calculate();
+  if(['addSupport','addLoad'].includes(e.target.id)||e.target.dataset.rsupport!==undefined||e.target.dataset.rload!==undefined)renderModel();
  });
  root.addEventListener('change',e=>{
   if(e.target.dataset.support!==undefined)state.supports[+e.target.dataset.support]=num(e.target.value);
   if(e.target.dataset.load!==undefined)state.loads[+e.target.dataset.load][e.target.dataset.key]=num(e.target.value);
+  renderModel();
  });
+ root.addEventListener('input',e=>{if(['shL','shD'].includes(e.target.id))renderModel();});
  function renderModel(){
   const host=$('#shaftDrawing',root); if(!host)return;
   const L=Math.max(1,num($('#shL',root).value,1000)),d=Math.max(1,num($('#shD',root).value,30));
