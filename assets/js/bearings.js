@@ -1,0 +1,95 @@
+const $ = (root, selector) => root.querySelector(selector);
+const num = (root, id) => Number($(root, '#' + id).value);
+const fmt = (value, digits = 2) => Number(value).toLocaleString('es-MX', {minimumFractionDigits:digits, maximumFractionDigits:digits});
+const esc = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+export function mountBearings(root, notify = () => {}) {
+  root.innerHTML = [
+  '<div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Selección y verificación de rodamientos</h1><p class="view-copy">Evalúa la capacidad dinámica, vida nominal, capacidad estática y velocidad de un rodamiento a partir de sus datos de catálogo.</p></div><span class="banner-tag">MÓDULO 02</span></div>',
+  '<div class="mechanical-banner"><div><b>Modelo de vida nominal ISO 281</b><p>Utiliza las capacidades y factores X, Y, X₀, Y₀ publicados por el fabricante para el rodamiento seleccionado.</p></div><span class="banner-tag">CÁLCULO BASE</span></div>',
+  '<div class="unit-toolbar"><span>Unidades de carga</span><div class="unit-switch"><button type="button" class="unit-option active" data-load-unit="N">N</button><button type="button" class="unit-option" data-load-unit="kN">kN</button></div><small>Las capacidades de catálogo se capturan en kN y las cargas se muestran en la unidad elegida.</small></div>',
+  '<div class="shaft-grid bearing-grid">',
+  '<section class="panel shaft-inputs"><div class="section-head"><h2>01 · Condiciones de operación</h2><small>DATOS DE LA APLICACIÓN</small></div><div class="field-grid bearing-fields">',
+  '<label><span>Carga radial Fr (<b class="bearing-load-unit">N</b>)</span><input id="brFr" type="number" min="0" step="any" value="2500"></label>',
+  '<label><span>Carga axial Fa (<b class="bearing-load-unit">N</b>)</span><input id="brFa" type="number" min="0" step="any" value="0"></label>',
+  '<label><span>Velocidad de giro (rpm)</span><input id="brRpm" type="number" min="0" step="any" value="1450"></label>',
+  '<label><span>Vida requerida (h)</span><input id="brHours" type="number" min="0" step="any" value="20000"></label>',
+  '<label><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas máximas que actúan simultáneamente sobre el rodamiento. Para cargas variables o ciclos de trabajo, se requiere un cálculo de carga equivalente ponderada.</p></section>',
+  '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Datos del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
+  '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Rodamiento de bolas</option><option value="roller">Rodamiento de rodillos</option></select></label>',
+  '<label><span>Designación / referencia</span><input id="brDesignation" type="text" placeholder="Ej. 6205 / NU205"></label>',
+  '<label><span>Capacidad dinámica C (kN)</span><input id="brC" type="number" min="0" step="any" value="14.8"></label>',
+  '<label><span>Capacidad estática C₀ (kN)</span><input id="brC0" type="number" min="0" step="any" value="7.8"></label>',
+  '<label><span>Velocidad límite (rpm)</span><input id="brNlim" type="number" min="0" step="any" value="12000"></label></div><p class="hint">El exponente de vida se asigna por familia: p = 3 para bolas y p = 10/3 para rodillos. C, C₀ y velocidad límite deben corresponder a la referencia y configuración exactas.</p></section>',
+  '<section class="panel shaft-inputs"><div class="section-head"><h2>03 · Factores de carga del fabricante</h2><small>PARA CARGAS COMBINADAS</small></div><div class="field-grid bearing-fields">',
+  '<label><span>Factor dinámico X</span><input id="brX" type="number" min="0" step="any" value="1"></label>',
+  '<label><span>Factor dinámico Y</span><input id="brY" type="number" min="0" step="any" value="0"></label>',
+  '<label><span>Factor estático X₀</span><input id="brX0" type="number" min="0" step="any" value="1"></label>',
+  '<label><span>Factor estático Y₀</span><input id="brY0" type="number" min="0" step="any" value="0"></label>',
+  '<div class="field-note"><b>Importante</b><span>Los factores X, Y, X₀ y Y₀ dependen del tipo de rodamiento, la relación Fa/Fr y los criterios del fabricante. No son valores universales.</span></div></div></section>',
+  '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
+  ].join('');
+
+  let loadUnit = 'N';
+  const unitButtons = root.querySelectorAll('[data-load-unit]');
+  function setLoadUnit(next) {
+    if (next === loadUnit) return;
+    const factor = next === 'kN' ? 0.001 : 1000;
+    ['brFr','brFa'].forEach(id => { const el = $(root,'#'+id); el.value = el.value === '' ? '' : String(Number(el.value) * factor); });
+    loadUnit = next;
+    unitButtons.forEach(b => b.classList.toggle('active', b.dataset.loadUnit === next));
+    root.querySelectorAll('.bearing-load-unit').forEach(el => el.textContent = next);
+  }
+  unitButtons.forEach(b => b.addEventListener('click', () => setLoadUnit(b.dataset.loadUnit)));
+  root.querySelector('#bearingCalculate').addEventListener('click', calculate);
+  root.addEventListener('focusin', e => {
+    if (e.target instanceof HTMLInputElement && e.target.type === 'number') requestAnimationFrame(() => { if (document.activeElement === e.target) { try { e.target.select(); } catch {} } });
+  });
+  calculate();
+
+  function calculate() {
+    const factorToN = loadUnit === 'kN' ? 1000 : 1;
+    const Fr = num(root,'brFr') * factorToN, Fa = num(root,'brFa') * factorToN;
+    const rpm = num(root,'brRpm'), targetHours = num(root,'brHours'), s0req = num(root,'brS0req');
+    const C = num(root,'brC') * 1000, C0 = num(root,'brC0') * 1000, nLimit = num(root,'brNlim');
+    const X = num(root,'brX'), Y = num(root,'brY'), X0 = num(root,'brX0'), Y0 = num(root,'brY0');
+    const family = $('#brFamily',root).value, p = family === 'ball' ? 3 : 10/3;
+    const designation = $('#brDesignation',root).value.trim();
+    const errors = [];
+    if (!Number.isFinite(Fr) || !Number.isFinite(Fa) || Fr < 0 || Fa < 0 || Fr + Fa <= 0) errors.push('Las cargas radial y axial deben ser válidas y al menos una debe ser mayor que cero.');
+    if (!(rpm > 0)) errors.push('La velocidad de giro debe ser mayor que cero.');
+    if (!(targetHours > 0)) errors.push('La vida requerida debe ser mayor que cero.');
+    if (!(C > 0) || !(C0 > 0) || !(nLimit > 0)) errors.push('C, C₀ y la velocidad límite deben ser mayores que cero.');
+    if (!(s0req > 0) || [X,Y,X0,Y0].some(v => !Number.isFinite(v) || v < 0)) errors.push('Revisa la seguridad estática y los factores de carga.');
+    const out = $('#bearingResults',root);
+    if (errors.length) {
+      out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Revisa los datos de entrada</h2><span class="result-status bad">DATOS INVÁLIDOS</span></div><ul class="bearing-errors">' + errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul></section>';
+      return;
+    }
+    const P = X*Fr + Y*Fa;
+    const P0 = Math.max(Fr, X0*Fr + Y0*Fa);
+    if (!(P > 0) || !(P0 > 0)) {
+      out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Factores de carga no válidos</h2><span class="result-status bad">REVISAR FACTORES</span></div><p class="hint">La carga equivalente calculada es cero. Revisa X, Y, X₀ y Y₀ conforme al catálogo del fabricante.</p></section>';
+      return;
+    }
+    const L10 = Math.pow(C/P,p), L10h = L10*1e6/(60*rpm);
+    const requiredRevsMillion = 60*rpm*targetHours/1e6;
+    const requiredC = P*Math.pow(requiredRevsMillion,1/p);
+    const s0 = C0/P0;
+    const lifeOK = L10h >= targetHours, staticOK = s0 >= s0req, speedOK = rpm <= nLimit;
+    const allOK = lifeOK && staticOK && speedOK, ratio = Math.min(100, L10h/targetHours*100);
+    const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
+    const bearingLabel = designation ? esc(designation) : 'Rodamiento sin designación';
+    const warn = Fa > 0 && (Y === 0 || Y0 === 0) ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y o Y₀ está en cero. Confirma que los factores introducidos corresponden al rodamiento y a la relación Fa/Fr.</div>' : '';
+    out.innerHTML = [
+      '<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación · '+bearingLabel+'</h2></div><span class="result-status '+(allOK?'ok':'bad')+'">'+(allOK?'CUMPLE':'NO CUMPLE')+'</span></div>',
+      '<div class="result-metrics bearing-metrics"><div><small>Vida nominal básica L₁₀</small><b>'+fmt(L10,2)+' Mrev</b></div><div><small>Vida nominal L₁₀h</small><b>'+fmt(L10h,0)+' h</b></div><div><small>Carga dinámica equivalente P</small><b>'+fmt(P/1000,3)+' kN</b></div><div><small>Seguridad estática s₀</small><b>'+fmt(s0,2)+'</b></div></div>',
+      '<h3>Verificaciones</h3><div class="bearing-checks">'+status(lifeOK,'Vida nominal')+' '+status(staticOK,'Capacidad estática')+' '+status(speedOK,'Velocidad límite')+'</div>'+warn,
+      '<div class="bearing-life-track"><div><span>Vida calculada respecto a la requerida</span><b>'+fmt(ratio,0)+'%</b></div><div class="track"><i style="width:'+ratio+'%"></i></div></div>',
+      '<h3>Desglose de cálculo</h3><div class="result-lines"><div>Carga radial Fr: <b>'+fmt(Fr/1000,3)+' kN</b></div><div>Carga axial Fa: <b>'+fmt(Fa/1000,3)+' kN</b></div><div>Carga estática equivalente P₀: <b>'+fmt(P0/1000,3)+' kN</b></div><div>Capacidad dinámica requerida Creq: <b>'+fmt(requiredC/1000,3)+' kN</b></div><div>Exponente de vida p: <b>'+fmt(p,4)+'</b></div><div>Velocidad límite catálogo: <b>'+fmt(nLimit,0)+' rpm</b></div></div>',
+      '<h3>Procedimiento y ecuaciones</h3><div class="bearing-formulas"><p><b>Carga dinámica equivalente:</b> P = X · Fr + Y · Fa = '+fmt(P/1000,3)+' kN</p><p><b>Carga estática equivalente:</b> P₀ = máx(Fr, X₀ · Fr + Y₀ · Fa) = '+fmt(P0/1000,3)+' kN</p><p><b>Vida nominal:</b> L₁₀ = (C / P)ᵖ = '+fmt(L10,2)+' millones de revoluciones</p><p><b>Vida en horas:</b> L₁₀h = (10⁶ · L₁₀) / (60 · n) = '+fmt(L10h,0)+' h</p><p><b>Seguridad estática:</b> s₀ = C₀ / P₀ = '+fmt(s0,2)+' · Requerida: '+fmt(s0req,2)+'</p><p><b>Capacidad dinámica requerida:</b> Creq = P · (60 · n · Lh / 10⁶)^(1/p) = '+fmt(requiredC/1000,3)+' kN</p></div>',
+      '<p class="bearing-conclusion">'+(allOK?'El rodamiento cumple los criterios introducidos de vida nominal, capacidad estática y velocidad límite.':'El rodamiento no cumple uno o más criterios. Revisa las verificaciones marcadas y selecciona una referencia con capacidad suficiente.')+'</p>',
+      '<p class="hint">Alcance: vida básica L₁₀ (confiabilidad nominal del 90 %) según el modelo ISO 281. No incluye vida modificada por confiabilidad, lubricación, contaminación, desalineación, precarga, temperatura, montaje, cargas variables ni validación de catálogo. La velocidad límite y los factores X/Y/X₀/Y₀ deben obtenerse del fabricante.</p></section>'
+    ].join('');
+  }
+}
