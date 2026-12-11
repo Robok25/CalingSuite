@@ -4,6 +4,16 @@ const num = (v, fallback=0) => Number.isFinite(Number(v)) ? Number(v) : fallback
 const toMM = v => state.unit==='in' ? v*25.4 : v;
 const fromMM = v => state.unit==='in' ? v/25.4 : v;
 const unitLabel = () => state.unit==='in' ? 'in' : 'mm';
+const MATERIALS = {
+ a36:{name:'Acero estructural ASTM A36',E:200,Sy:250},
+ sae1018:{name:'Acero SAE 1018 (laminado en frío)',E:205,Sy:370},
+ sae1045:{name:'Acero SAE 1045 (normalizado, aprox.)',E:205,Sy:310},
+ sae4140:{name:'Acero aleado AISI 4140 (Q&T, aprox.)',E:205,Sy:655},
+ ss304:{name:'Acero inoxidable AISI 304 (recocido)',E:193,Sy:205},
+ ss316l:{name:'Acero inoxidable AISI 316L (recocido)',E:193,Sy:170},
+ al6061:{name:'Aluminio 6061-T6',E:69,Sy:276},
+ al7075:{name:'Aluminio 7075-T6',E:71.7,Sy:503}
+};
 const fmt = (v,d=2) => Number(v).toLocaleString('es-MX',{maximumFractionDigits:d,minimumFractionDigits:d});
 function solve(A,b){
  const n=b.length, m=A.map((r,i)=>[...r,b[i]]);
@@ -40,7 +50,21 @@ export function mountShaft(root,notify){
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Diseño y verificación de ejes</h1><p class="view-copy">Modelo estático de eje sobre múltiples apoyos, con cargas en dos planos, torsión y carga axial.</p></div><span class="banner-tag">VERSIÓN INICIAL</span></div>
  <div class="unit-toolbar"><span>Sistema de unidades dimensionales</span><div class="unit-switch"><button type="button" class="unit-option active" data-unit="mm">mm</button><button type="button" class="unit-option" data-unit="in">pulgadas (in)</button></div><small>Fuerzas en N · Torque en N·m</small></div><div class="shaft-grid">
- <section class="panel shaft-inputs"><h2>01 · Geometría y material</h2><div class="field-grid">
+ <section class="panel shaft-inputs"><h2>01 · Geometría y material</h2><label class="material-picker">Material de referencia
+ <select id="shMaterial">
+  <option value="a36">Acero estructural ASTM A36</option>
+  <option value="sae1018">Acero SAE 1018 (laminado en frío)</option>
+  <option value="sae1045">Acero SAE 1045 (normalizado, aprox.)</option>
+  <option value="sae4140">Acero aleado AISI 4140 (Q&T, aprox.)</option>
+  <option value="ss304">Acero inoxidable AISI 304 (recocido)</option>
+  <option value="ss316l">Acero inoxidable AISI 316L (recocido)</option>
+  <option value="al6061">Aluminio 6061-T6</option>
+  <option value="al7075">Aluminio 7075-T6</option>
+  <option value="custom">Personalizado / introducir propiedades</option>
+ </select>
+</label>
+<p class="hint material-note">Al seleccionar un material se precargan E y Sy. Puedes modificar ambos valores manualmente; los cambios no alteran la ficha de la biblioteca.</p>
+ <div class="field-grid">
  <label>Longitud del eje <span class="unit-label">mm</span><input id="shL" type="number" min="0.01" step="any" value="1000"></label>
  <label>Diámetro uniforme <span class="unit-label">mm</span><input id="shD" type="number" min="0.01" step="any" value="30"></label>
  <label>Módulo de elasticidad E <span>GPa</span><input id="shE" type="number" min="1" value="200"></label>
@@ -67,6 +91,11 @@ export function mountShaft(root,notify){
   if(['addSupport','addLoad'].includes(e.target.id)||e.target.dataset.rsupport!==undefined||e.target.dataset.rload!==undefined)renderModel();
  });
  root.addEventListener('change',e=>{
+  if(e.target.id==='shMaterial'){
+   const material=MATERIALS[e.target.value];
+   if(material){$('#shE',root).value=material.E;$('#shSy',root).value=material.Sy;}
+   $('#shaftResults',root).innerHTML='';
+  }
   if(e.target.dataset.support!==undefined)state.supports[+e.target.dataset.support]=toMM(num(e.target.value));
   if(e.target.dataset.load!==undefined)state.loads[+e.target.dataset.load][e.target.dataset.key]=e.target.dataset.key==='x'?toMM(num(e.target.value)):num(e.target.value);
   renderModel();
