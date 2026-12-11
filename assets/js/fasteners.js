@@ -1,3 +1,4 @@
+import {mountFastenerJoint} from './fastener-joint.js';
 const $=(r,s)=>r.querySelector(s);
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const sizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
@@ -7,6 +8,7 @@ export function mountFasteners(root,notify=()=>{}){
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Tornillería y uniones</h1><p class="view-copy">Predimensiona y verifica la resistencia de tornillos métricos sometidos a carga axial y cortante directa.</p></div><span class="banner-tag">MÓDULO 03</span></div>
  <div class="mechanical-banner"><div><b>Etapa 1 · Resistencia del tornillo</b><p>Área resistente a tracción, propiedades mecánicas por clase y esfuerzo equivalente de von Mises.</p></div><span class="banner-tag">CÁLCULO BASE</span></div>
+ <div class="fastener-stage-nav"><span>Etapa 1 de 2 · Resistencia estática del tornillo</span><button type="button" class="subtle-btn" id="fastenerStage2">Continuar a precarga y unión →</button></div>
  <div class="unit-toolbar"><span>Unidades de carga</span><div class="unit-switch"><button type="button" class="unit-option active" data-force-unit="N">N</button><button type="button" class="unit-option" data-force-unit="kN">kN</button></div><small>Las cargas totales se reparten uniformemente entre los tornillos.</small></div>
  <div class="shaft-grid">
  <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Condiciones de carga</h2><small>DATOS DE LA UNIÓN</small></div><div class="field-grid bearing-fields">
@@ -51,6 +53,7 @@ export function mountFasteners(root,notify=()=>{}){
   <div class="bearing-warning">Esta etapa verifica únicamente la resistencia estática del tornillo bajo carga axial y cortante directa. No verifica precarga, par de apriete, separación de la unión, aplastamiento de placas, arrancamiento de rosca, deslizamiento, fatiga, carga excéntrica, flexión ni reparto no uniforme. No constituye una validación final de la unión.</div>
   <h3>Modelo y ecuaciones</h3><div class="bearing-formulas"><p><b>Esfuerzo axial:</b> σ = Fa / (n · As)</p><p><b>Esfuerzo cortante:</b> τ = Fv / (n · Av)</p><p><b>Von Mises:</b> σVM = √(σ² + 3τ²)</p><p><b>Factor de seguridad a fluencia:</b> FSy = Rp0.2 / σVM</p><p><b>Factor respecto al esfuerzo de prueba:</b> FSp = Sp / σVM</p><p><b>Criterio:</b> se muestran ambas relaciones y se exige que ambas alcancen el FS solicitado. El esfuerzo de prueba es un límite especificado de ensayo, no debe confundirse con el límite elástico.</p><p><b>Áreas:</b> As según rosca métrica ISO de paso grueso. Av = As si la rosca cruza el plano cortante; Av = πd²/4 si cruza el vástago liso.</p></div></section>`;
  }
+ $('#fastenerStage2').addEventListener('click',()=>mountFastenerJoint(root,()=>mountFasteners(root,notify)));
  $('#ftSize').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  $('#ftGrade').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  $('#ftShearPlane').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
