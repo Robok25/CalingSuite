@@ -20,7 +20,7 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Fabricante</span><select id="brBrand">'+bearingBrands.map(b=>'<option value="'+b+'">'+b+'</option>').join('')+'</select></label>',
   '<label><span>Buscar por designación o medida</span><input id="brCatalogSearch" type="search" placeholder="Ej. 6205, 25, 52 o 15 mm"></label>',
   '<label><span>Designación de catálogo</span><select id="brCatalog"><option value="">Selecciona una referencia</option></select></label>',
-  '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option><option value="angular">Bolas · contacto angular</option><option value="cylindrical">Rodillos cilíndricos</option><option value="tapered">Rodillos cónicos</option><option value="spherical">Rodillos esféricos</option></select></label>',
+  '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option></select></label>',
   '<label><span>Juego radial</span><select id="brClearance"><option value="CN">Normal (CN)</option><option value="C3">C3</option><option value="C4">C4</option></select></label>',
   '<label><span>Factor de cálculo f₀</span><input id="brF0" type="number" min="0" step="any" value="14"></label>',
   '<label><span>Designación / referencia</span><input id="brDesignation" type="text" placeholder="Ej. 6205 / NU205"></label>',
@@ -166,10 +166,6 @@ export function mountBearings(root, notify = () => {}) {
       $(root,'#brX').value=fmt(appliedX,4); $(root,'#brY').value=fmt(appliedY,4);
     }
     const P0 = family === 'ball' ? Math.max(Fr, 0.6*Fr + 0.5*Fa) : Math.max(Fr, X0*Fr + Y0*Fa);
-    if (family === 'cylindrical' && Fa > 0) {
-      out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Configuración de carga no compatible</h2><span class="result-status bad">REVISAR APOYOS</span></div><p class="hint">El rodamiento cilíndrico NU permite desplazamiento axial y no debe considerarse como apoyo localizador axial. Reconfigura el sistema de apoyos antes de verificar la vida.</p></section>';
-      return;
-    }
     if (!(P > 0) || !(P0 > 0)) {
       out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Factores de carga no válidos</h2><span class="result-status bad">REVISAR FACTORES</span></div><p class="hint">La carga equivalente calculada es cero. Revisa X, Y, X₀ y Y₀ conforme al catálogo del fabricante.</p></section>';
       return;
@@ -182,7 +178,7 @@ export function mountBearings(root, notify = () => {}) {
     const allOK = lifeOK && staticOK && speedOK, ratio = Math.min(100, L10h/targetHours*100);
     const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
     const bearingLabel = designation ? esc(designation) : 'Rodamiento sin designación';
-    const warn = (Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y está en cero. Confirma los factores del fabricante.</div>' : '') + (family === 'ball' && Fr === 0 && Fa > 0.5*C0 ? '<div class="bearing-warning"><b>Revisar carga axial pura:</b> supera el límite de 0.5·C₀ indicado para rodamientos rígidos de bolas SKF. Se requiere revisar la aplicación y el catálogo.</div>' : '') + (family === 'cylindrical' && Fa > 0 ? '<div class="bearing-warning"><b>Incompatibilidad de carga:</b> el diseño NU seleccionado no localiza axialmente el eje. No uses este rodamiento para soportar Fa; debe resolverse con otro apoyo axial.</div>' : '') + ((family === 'angular' || family === 'tapered') ? '<div class="bearing-warning"><b>Montaje:</b> esta referencia de una hilera soporta carga axial en un solo sentido. Verifica orientación, sentido de carga y si la aplicación requiere un par de rodamientos.</div>' : '');
+    const warn = (Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y está en cero. Confirma los factores del fabricante.</div>' : '') + (family === 'ball' && Fr === 0 && Fa > 0.5*C0 ? '<div class="bearing-warning"><b>Revisar carga axial pura:</b> supera el límite de 0.5·C₀ indicado para rodamientos rígidos de bolas SKF. Se requiere revisar la aplicación y el catálogo.</div>' : '');
     out.innerHTML = [
       '<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación · '+bearingLabel+'</h2></div><span class="result-status '+(allOK?'ok':'bad')+'">'+(allOK?'CUMPLE':'NO CUMPLE')+'</span></div>',
       '<div class="result-metrics bearing-metrics"><div><small>Vida nominal básica L₁₀</small><b>'+fmt(L10,2)+' Mrev</b></div><div><small>Vida nominal L₁₀h</small><b>'+fmt(L10h,0)+' h</b></div><div><small>Carga dinámica equivalente P</small><b>'+fmt(P/1000,3)+' kN</b></div><div><small>Seguridad estática s₀</small><b>'+fmt(s0,2)+'</b></div></div>',
