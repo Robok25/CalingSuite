@@ -1,28 +1,29 @@
 export const specialties=[
- {id:'mechanical',name:'Ingeniería mecánica',icon:'⚙',description:'Diseño de máquinas, elementos mecánicos y análisis estructural.',active:true},
+ {id:'mechanical',name:'Ingeniería mecánica',icon:'⚙',description:'Diseño, dimensionamiento y verificación de máquinas y componentes.',active:true},
  {id:'pneumatic',name:'Ingeniería neumática',icon:'◉',description:'Actuadores, circuitos, fuerza y consumo de aire comprimido.'},
  {id:'electrical',name:'Ingeniería eléctrica',icon:'ϟ',description:'Motores, instalaciones, conductores y protecciones.'},
  {id:'control',name:'Control y automatización',icon:'⌁',description:'Sensores, PLC, instrumentación y control de movimiento.'}
 ];
 export const mechanicalCategories=[
  {id:'all',label:'Todas'},
- {id:'transport',label:'Transportadores'},
  {id:'machine',label:'Diseño de máquinas'},
  {id:'elements',label:'Elementos mecánicos'},
+ {id:'transmission',label:'Transmisión de potencia'},
  {id:'structures',label:'Estructuras'},
  {id:'materials',label:'Materiales'}
 ];
 export const mechanicalTools=[
- {id:'conveyor-drive',category:'transport',name:'Motorización de transportadores',description:'Potencia requerida, torque, RPM, relación de reducción y revisión de motorreductor.',icon:'↻',status:'EN DESARROLLO'},
- {id:'belt-conveyor',category:'transport',name:'Dimensionamiento de transportadores',description:'Parámetros geométricos, cargas, velocidad y predimensionamiento del equipo.',icon:'⇢',status:'PLANEADO'},
- {id:'roller-conveyor',category:'transport',name:'Transportadores de rodillos',description:'Separación, capacidad, cargas y selección preliminar de rodillos.',icon:'◉',status:'PLANEADO'},
- {id:'shaft',category:'elements',name:'Diseño de ejes',description:'Torsión, flexión combinada, esfuerzos y diámetro preliminar.',icon:'⟷',status:'PLANEADO'},
- {id:'bearings',category:'elements',name:'Selección de rodamientos',description:'Cargas, vida nominal, velocidad y verificación básica.',icon:'◎',status:'PLANEADO'},
- {id:'fasteners',category:'elements',name:'Tornillería y uniones',description:'Precarga, tensión, cortante y selección de elementos de fijación.',icon:'⌁',status:'PLANEADO'},
- {id:'power-transmission',category:'machine',name:'Transmisión de potencia',description:'Relaciones de transmisión por engranes, cadenas, bandas y poleas.',icon:'⚙',status:'PLANEADO'},
- {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Movimiento, velocidades, aceleraciones y geometría de mecanismos.',icon:'⟳',status:'PLANEADO'},
- {id:'springs',category:'elements',name:'Resortes',description:'Rigidez, fuerza, deformación y selección preliminar.',icon:'≋',status:'PLANEADO'},
- {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, diagramas de cortante y momento, esfuerzo y deflexión.',icon:'⌗',status:'PLANEADO'},
- {id:'plates',category:'structures',name:'Placas y soportes',description:'Análisis de cargas, esfuerzos y deformación en placas.',icon:'▤',status:'PLANEADO'},
- {id:'materials',category:'materials',name:'Propiedades de materiales',description:'Consulta de propiedades mecánicas y comparación de materiales.',icon:'◈',status:'PLANEADO'}
+ {id:'shaft',category:'elements',name:'Diseño y verificación de ejes',description:'Torsión, flexión combinada, esfuerzos, deformación y diámetro preliminar.',icon:'⟷',status:'PLANIFICADO'},
+ {id:'bearings',category:'elements',name:'Selección de rodamientos',description:'Cargas equivalentes, vida nominal L10, velocidad y capacidad dinámica.',icon:'◎',status:'PLANIFICADO'},
+ {id:'fasteners',category:'elements',name:'Tornillería y uniones',description:'Precarga, tensión, cortante, separación y revisión de uniones atornilladas.',icon:'⌁',status:'PLANIFICADO'},
+ {id:'welds',category:'elements',name:'Diseño de uniones soldadas',description:'Garganta efectiva, esfuerzos en cordones y verificación preliminar.',icon:'ϟ',status:'PLANIFICADO'},
+ {id:'gears',category:'transmission',name:'Engranes',description:'Relación, geometría básica, fuerzas transmitidas y comprobaciones preliminares.',icon:'⚙',status:'PLANIFICADO'},
+ {id:'chains',category:'transmission',name:'Transmisión por cadenas',description:'Relación de transmisión, velocidad, fuerzas y selección preliminar.',icon:'⛓',status:'PLANIFICADO'},
+ {id:'belts',category:'transmission',name:'Transmisión por bandas y poleas',description:'Relación, velocidad, potencia transmitida y tensiones de banda.',icon:'↻',status:'PLANIFICADO'},
+ {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Geometría, desplazamiento, velocidades y aceleraciones de mecanismos.',icon:'⟳',status:'PLANIFICADO'},
+ {id:'springs',category:'elements',name:'Resortes',description:'Rigidez, fuerza, deformación, esfuerzo y selección preliminar.',icon:'≋',status:'PLANIFICADO'},
+ {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, cortante, momento, esfuerzo y deflexión.',icon:'⌗',status:'PLANIFICADO'},
+ {id:'columns',category:'structures',name:'Columnas y pandeo',description:'Esbeltez, carga crítica y revisión de estabilidad.',icon:'↕',status:'PLANIFICADO'},
+ {id:'plates',category:'structures',name:'Placas y soportes',description:'Análisis de cargas, esfuerzos y deformación en placas y ménsulas.',icon:'▤',status:'PLANIFICADO'},
+ {id:'materials',category:'materials',name:'Propiedades de materiales',description:'Consulta y comparación de propiedades mecánicas para diseño.',icon:'◈',status:'PLANIFICADO'}
 ];
