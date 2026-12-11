@@ -14,7 +14,7 @@ export const mechanicalCategories=[
 ];
 export const mechanicalTools=[
  {id:'shaft',category:'elements',name:'Diseño y verificación de ejes',description:'Torsión, flexión combinada, esfuerzos, deformación y diámetro preliminar.',icon:'⟷',status:'DISPONIBLE'},
- {id:'bearings',category:'elements',name:'Selección de rodamientos',description:'Cargas equivalentes, vida nominal L10, velocidad y capacidad dinámica.',icon:'◎',status:'PLANIFICADO'},
+ {id:'bearings',category:'elements',name:'Selección de rodamientos',description:'Cargas equivalentes, vida nominal L10, capacidad estática y velocidad.',icon:'◎',status:'DISPONIBLE'},
  {id:'fasteners',category:'elements',name:'Tornillería y uniones',description:'Precarga, tensión, cortante, separación y revisión de uniones atornilladas.',icon:'⌁',status:'PLANIFICADO'},
  {id:'welds',category:'elements',name:'Diseño de uniones soldadas',description:'Garganta efectiva, esfuerzos en cordones y verificación preliminar.',icon:'ϟ',status:'PLANIFICADO'},
  {id:'gears',category:'transmission',name:'Engranes',description:'Relación, geometría básica, fuerzas transmitidas y comprobaciones preliminares.',icon:'⚙',status:'PLANIFICADO'},
