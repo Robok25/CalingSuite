@@ -27,3 +27,16 @@
 .tool-card .tool-top{margin-bottom:15px;position:relative;z-index:1}
 .tool-card .tool-link{margin-top:auto;align-self:flex-start;position:relative;z-index:1}
 .tool-card[role=button]:focus-visible{outline:2px solid var(--orange2);outline-offset:3px}
+
+/* Global coordinate triad in the shaft model view */
+.shaft-drawing .coordinate-triad{font-family:'IBM Plex Mono',monospace}
+.shaft-drawing .triad-title{fill:#8da5b5;font-size:9px;letter-spacing:.7px}
+.shaft-drawing .triad-origin{fill:#d8e4ec}
+.shaft-drawing .triad-x{stroke:#ff985d;fill:#ff985d;stroke-width:2}
+.shaft-drawing .triad-y{stroke:#8bd49c;fill:#8bd49c;stroke-width:2}
+.shaft-drawing .triad-z{stroke:#59c6d8;fill:none;stroke-width:1.8}
+.shaft-drawing .triad-z-dot{fill:#59c6d8;stroke:none}
+.shaft-drawing .triad-label{font-size:11px;font-weight:700}
+.shaft-drawing .triad-x-label{fill:#ff985d}
+.shaft-drawing .triad-y-label{fill:#8bd49c}
+.shaft-drawing .triad-z-label{fill:#59c6d8}
