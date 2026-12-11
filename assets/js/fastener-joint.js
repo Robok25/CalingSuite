@@ -1,4 +1,3 @@
-const $=selector=>root.querySelector(selector);
 const fmt=(value,digits=2)=>Number(value).toLocaleString('es-MX',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const boltSizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
 const boltGrades={'4.6':{yield:240,proof:225},'5.8':{yield:400,proof:380},'8.8':{yield:640,proof:580},'10.9':{yield:900,proof:830},'12.9':{yield:1080,proof:970}};
@@ -76,7 +75,8 @@ export function mountFastenerJoint(root,back){
  }
  $('#jSize').addEventListener('change',updateMaterial);$('#jGrade').addEventListener('change',updateMaterial);
  root.querySelectorAll('[data-joint-unit]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.jointUnit,conversion=unit===next?1:(next==='kN'?.001:1000);unit=next;root.querySelectorAll('[data-joint-unit]').forEach(x=>x.classList.toggle('active',x===button));root.querySelectorAll('.j-unit').forEach(x=>x.textContent=unit);$('#jAxial').value=Number($('#jAxial').value)*conversion;$('#jShear').value=Number($('#jShear').value)*conversion;}));
- $('#jointCalculate').addEventListener('click',()=>{const button=$('#jointCalculate');button.classList.remove('is-pressed');void button.offsetWidth;button.classList.add('is-pressed');calculate();});
+ const runCalculation=()=>{try{calculate();}catch(error){console.error('Error en cálculo de unión atornillada:',error);const out=$('#jointResults');if(out)out.innerHTML='<section class="panel result-panel fastener-errors"><b>No se pudo completar el cálculo.</b><p>'+String(error?.message||error)+'</p><p>Revisa los datos e inténtalo nuevamente.</p></section>';}};
+ $('#jointCalculate').addEventListener('click',event=>{event.preventDefault();const button=$('#jointCalculate');button.classList.remove('is-pressed');void button.offsetWidth;button.classList.add('is-pressed');runCalculation();});
  $('#jointResults').addEventListener('click',()=>{const selection=window.getSelection();if(!selection)return;const range=document.createRange();range.selectNodeContents($('#jointResults'));selection.removeAllRanges();selection.addRange(range);});
  $('#fastenerBack').addEventListener('click',back);updateMaterial();
 }
