@@ -108,3 +108,8 @@
 
 /* Tornillería y uniones */
 .fastener-properties{margin:12px 0}.fastener-properties>div{padding:10px;background:#172633;border:1px solid #304453;border-radius:8px}.fastener-properties b{color:var(--text)}.fastener-errors{color:#ffb09c;font-size:11px;line-height:1.7}
+
+/* Navegación entre etapas de tornillería */
+.fastener-stage-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0;padding:11px 13px;border:1px solid #344958;border-radius:9px;background:#172633;color:#b8c8d2;font-size:10px}
+.fastener-stage-nav .subtle-btn{white-space:nowrap}
+@media(max-width:560px){.fastener-stage-nav{align-items:flex-start;flex-direction:column}.fastener-stage-nav .subtle-btn{width:100%}}
