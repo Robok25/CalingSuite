@@ -18,6 +18,7 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas máximas que actúan simultáneamente sobre el rodamiento. Para cargas variables o ciclos de trabajo, se requiere un cálculo de carga equivalente ponderada.</p></section>',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Datos del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
   '<label><span>Fabricante</span><select id="brBrand">'+bearingBrands.map(b=>'<option value="'+b+'">'+b+'</option>').join('')+'</select></label>',
+  '<label><span>Buscar por designación o medida</span><input id="brCatalogSearch" type="search" placeholder="Ej. 6205, 25, 52 o 15 mm"></label>',
   '<label><span>Designación de catálogo</span><select id="brCatalog"><option value="">Selecciona una referencia</option></select></label>',
   '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option><option value="angular">Bolas · contacto angular</option><option value="roller">Rodillos</option></select></label>',
   '<label><span>Juego radial</span><select id="brClearance"><option value="CN">Normal (CN)</option><option value="C3">C3</option><option value="C4">C4</option></select></label>',
@@ -40,12 +41,14 @@ export function mountBearings(root, notify = () => {}) {
 
   const brandSelect = $(root,'#brBrand');
   const catalogSelect = $(root,'#brCatalog');
+  const catalogSearch = $(root,'#brCatalogSearch');
   const sourceNote = $(root,'#brCatalogSource');
   function refreshCatalog() {
     const brand = brandSelect.value;
-    const items = bearingCatalog.filter(item => item.brand === brand);
-    catalogSelect.innerHTML = '<option value="">Selecciona una referencia</option>' + items.map(item => '<option value="'+esc(item.id)+'">'+esc(item.designation)+' · '+esc(item.description)+'</option>').join('');
-    if (!items.length) sourceNote.textContent = 'El fabricante está contemplado en la biblioteca, pero sus referencias aún no están cargadas. Puedes introducir los datos manualmente.';
+    const query = catalogSearch.value.trim().toLowerCase();
+    const items = bearingCatalog.filter(item => item.brand === brand && (!query || [item.designation,item.description,String(item.d),String(item.D),String(item.B)].some(value => value.toLowerCase().includes(query))));
+    catalogSelect.innerHTML = '<option value="">'+(items.length ? 'Selecciona una referencia ('+items.length+')' : 'Sin coincidencias')+'</option>' + items.map(item => '<option value="'+esc(item.id)+'">'+esc(item.designation)+' · '+esc(item.description)+' · '+item.d+'×'+item.D+'×'+item.B+' mm</option>').join('');
+    if (!items.length) sourceNote.textContent = 'No hay coincidencias en este fabricante. Prueba otra designación o medida, o captura los datos manualmente.';
   }
   function updateFactorModeAvailability(item) {
     const mode = $(root,'#brFactorMode');
@@ -75,6 +78,7 @@ export function mountBearings(root, notify = () => {}) {
     sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores automáticos solo se aplican cuando la tabla del fabricante está incorporada; en los demás casos se solicita captura manual.';
   }
   brandSelect.addEventListener('change', () => { refreshCatalog(); updateFactorModeAvailability(null); });
+  catalogSearch.addEventListener('input', refreshCatalog);
   catalogSelect.addEventListener('change', () => loadBearing(catalogSelect.value));
   refreshCatalog();
   catalogSelect.value = 'SKF-6205';
