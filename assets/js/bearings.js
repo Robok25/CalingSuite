@@ -154,10 +154,10 @@ export function mountBearings(root, notify = () => {}) {
     let P = X*Fr + Y*Fa;
     const factorMode = $(root,'#brFactorMode').value;
     const selectedItem = bearingCatalog.find(item => item.id === catalogSelect.value);
-    if (factorMode === 'auto' && selectedItem?.brand === 'SKF' && selectedItem.family === 'ball' && Number($(root,'#brF0').value)>0 && Fr>0) {
+    if (factorMode === 'auto' && selectedItem?.brand === 'SKF' && selectedItem.family === 'ball' && Number($(root,'#brF0').value)>0) {
       const f0 = num(root,'brF0'), ratio = f0*Fa/(C0/1000), vals = interpolateFactors(ratio,$(root,'#brClearance').value);
       [threshold,appliedX,appliedY]=vals;
-      P = Fa/Fr <= threshold ? Fr : appliedX*Fr + appliedY*Fa;
+      P = (Fr > 0 && Fa/Fr <= threshold) ? Fr : appliedX*Fr + appliedY*Fa;
       factorExplanation = 'SKF Tabla 9 · f₀Fa/C₀ = '+fmt(ratio,3)+'; e = '+fmt(threshold,3)+'; X = '+fmt(appliedX,3)+'; Y = '+fmt(appliedY,3)+'. Interpolación lineal de tabla.';
       $(root,'#brX').value=fmt(appliedX,4); $(root,'#brY').value=fmt(appliedY,4);
     }
@@ -174,7 +174,7 @@ export function mountBearings(root, notify = () => {}) {
     const allOK = lifeOK && staticOK && speedOK, ratio = Math.min(100, L10h/targetHours*100);
     const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
     const bearingLabel = designation ? esc(designation) : 'Rodamiento sin designación';
-    const warn = Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y o Y₀ está en cero. Confirma que los factores introducidos corresponden al rodamiento y a la relación Fa/Fr.</div>' : '';
+    const warn = (Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y está en cero. Confirma los factores del fabricante.</div>' : '') + (family === 'ball' && Fr === 0 && Fa > 0.5*C0 ? '<div class="bearing-warning"><b>Revisar carga axial pura:</b> supera el límite de 0.5·C₀ indicado para rodamientos rígidos de bolas SKF. Se requiere revisar la aplicación y el catálogo.</div>' : '');
     out.innerHTML = [
       '<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación · '+bearingLabel+'</h2></div><span class="result-status '+(allOK?'ok':'bad')+'">'+(allOK?'CUMPLE':'NO CUMPLE')+'</span></div>',
       '<div class="result-metrics bearing-metrics"><div><small>Vida nominal básica L₁₀</small><b>'+fmt(L10,2)+' Mrev</b></div><div><small>Vida nominal L₁₀h</small><b>'+fmt(L10h,0)+' h</b></div><div><small>Carga dinámica equivalente P</small><b>'+fmt(P/1000,3)+' kN</b></div><div><small>Seguridad estática s₀</small><b>'+fmt(s0,2)+'</b></div></div>',
