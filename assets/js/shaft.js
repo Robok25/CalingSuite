@@ -48,9 +48,23 @@ function beam(length,E,d,supports,loads,axis){
   return moment;
  });
  const deflections=xs.map((x,i)=>u[2*i]);
- const maxDef=Math.max(0,...deflections.map(Math.abs));
+ // Evaluate cubic Euler–Bernoulli shape functions inside each element;
+ // checking nodes alone can miss the maximum displacement between them.
+ const deflectionXs=[],deflectionSamples=[];
+ for(let e=0;e<n-1;e++){
+  const le=xs[e+1]-xs[e],v1=u[2*e],t1=u[2*e+1],v2=u[2*e+2],t2=u[2*e+3];
+  const steps=100;
+  for(let j=0;j<=steps;j++){
+   if(e>0&&j===0)continue;
+   const q=j/steps,q2=q*q,q3=q2*q;
+   const N1=1-3*q2+2*q3,N2=le*(q-2*q2+q3),N3=3*q2-2*q3,N4=le*(-q2+q3);
+   deflectionXs.push(xs[e]+q*le);
+   deflectionSamples.push(N1*v1+N2*t1+N3*v2+N4*t2);
+  }
+ }
+ const maxDef=Math.max(0,...deflectionSamples.map(Math.abs));
  const maxMoment=Math.max(0,...moments.map(Math.abs));
- return {maxDef,maxMoment,reactions,xs,moments,deflections};
+ return {maxDef,maxMoment,reactions,xs,moments,deflections,deflectionXs,deflectionSamples};
 }
 export function mountShaft(root,notify){
  // Evita listeners duplicados cuando se entra y sale del módulo varias veces.
@@ -173,7 +187,7 @@ export function mountShaft(root,notify){
    const mm=d, moment=M, torque=T, area=Math.PI*mm*mm/4, I=Math.PI*mm**4/64, J=Math.PI*mm**4/32;
    const sigmaB=32*moment/(Math.PI*mm**3),tau=16*torque/(Math.PI*mm**3),sigmaA=Ax/area,vm=Math.sqrt((sigmaB+sigmaA)**2+3*tau*tau),fos=Sy/vm;
    const allowable=Sy/N, status=vm<=allowable?'CUMPLE':'NO CUMPLE';
-   const def=Math.max(0,...y.xs.map((x,i)=>Math.hypot(y.deflections[i]||0,z.deflections[i]||0)));
+   const def=Math.max(0,...y.deflectionXs.map((x,i)=>Math.hypot(y.deflectionSamples[i]||0,z.deflectionSamples[i]||0)));
    const reactionRows=[...y.reactions.map((r,i)=>({name:'Apoyo '+(i+1),type:r.type,x:r.x,fy:r.r,fz:z.reactions[i]?.r||0,my:r.m,mz:z.reactions[i]?.m||0}))];
    $('#shaftResults',root).innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación</h2><p class="hint">Material: ${$('#shMaterial',root).selectedOptions[0]?.textContent||'Personalizado'} · E = ${fmt(num($('#shE',root).value),1)} GPa · Sy = ${fmt(num($('#shSy',root).value),1)} MPa</p></div><span class="result-status ${status==='CUMPLE'?'ok':'bad'}">${status}</span></div>
    <div class="result-metrics"><div><small>Esfuerzo equivalente von Mises</small><b>${fmt(vm)} MPa</b></div><div><small>Factor de seguridad estático</small><b>${fmt(fos)}</b></div><div><small>Deflexión radial máxima</small><b>${fmt(state.unit==='in'?def/25.4:def,4)} ${unitLabel()}</b></div><div><small>Momento flector resultante máx.</small><b>${fmt(M/1000)} N·m</b></div></div>
