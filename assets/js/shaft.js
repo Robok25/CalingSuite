@@ -46,7 +46,7 @@ function beam(length,E,d,supports,loads,axis){
  const axisLoad=axis;
  xs.forEach(x=>{
   let moment=0;
-  reactions.forEach(r=>{if(r.x<=x+1e-8)moment+=r.r*(x-r.x)+r.m;});
+  reactions.forEach(r=>{if(r.x<=x+1e-8)moment+=r.r*(x-r.x)-r.m;});
   loads.forEach(l=>{if(l.x<=x+1e-8)moment+=l[axisLoad]*(x-l.x);});
   maxMoment=Math.max(maxMoment,Math.abs(moment));
  });
