@@ -1,0 +1,19 @@
+{
+  "name": "CalingSuite — Engineering Workspace",
+  "short_name": "CalingSuite",
+  "description": "Suite de cálculos de ingeniería",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d151e",
+  "theme_color": "#111b26",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
