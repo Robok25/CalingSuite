@@ -125,6 +125,12 @@ export function mountShaft(root,notify){
  function invalidateResults(){const out=$('#shaftResults',root);if(out)out.innerHTML='';}
  function calculate(){
   try{
+   // Read the visible load/support inputs at calculation time so the model never depends on a delayed change event.
+   const loadRows=new Map(), supportRows=new Map();
+   root.querySelectorAll('[data-load]').forEach(el=>{const i=Number(el.dataset.load),k=el.dataset.key;if(!loadRows.has(i))loadRows.set(i,{});loadRows.get(i)[k]=el.value;});
+   root.querySelectorAll('[data-support]').forEach(el=>supportRows.set(Number(el.dataset.support),el.value));
+   if(loadRows.size)state.loads=[...loadRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>({x:v.x===''?NaN:toMM(num(v.x)),fy:v.fy===''?'':num(v.fy),fz:v.fz===''?'':num(v.fz),torque:v.torque===''?'':num(v.torque),axial:v.axial===''?'':num(v.axial)}));
+   if(supportRows.size)state.supports=[...supportRows.entries()].sort((a,b)=>a[0]-b[0]).map(([,v])=>v===''?NaN:toMM(num(v)));
    const L=toMM(num($('#shL',root).value)),d=toMM(num($('#shD',root).value)),E=num($('#shE',root).value)*1000,Sy=num($('#shSy',root).value),N=num($('#shN',root).value);
    if(!$('#shMaterial',root).value)throw Error('Selecciona un material o elige Personalizado.');
    if(!(L>0&&d>0&&E>0&&Sy>0&&N>0))throw Error('Completa longitud, diámetro, E, Sy y factor de seguridad con valores mayores que cero.');
