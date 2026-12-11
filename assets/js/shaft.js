@@ -1,6 +1,9 @@
 const $ = (s, root=document) => root.querySelector(s);
-const state = { loads:[{x:500,fy:500,fz:0,torque:20,axial:0}], supports:[100,900] };
+const state = { unit:'mm', loads:[{x:500,fy:500,fz:0,torque:20,axial:0}], supports:[100,900] };
 const num = (v, fallback=0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
+const toMM = v => state.unit==='in' ? v*25.4 : v;
+const fromMM = v => state.unit==='in' ? v/25.4 : v;
+const unitLabel = () => state.unit==='in' ? 'in' : 'mm';
 const fmt = (v,d=2) => Number(v).toLocaleString('es-MX',{maximumFractionDigits:d,minimumFractionDigits:d});
 function solve(A,b){
  const n=b.length, m=A.map((r,i)=>[...r,b[i]]);
@@ -36,21 +39,21 @@ function beam(length,E,d,supports,loads,axis){
 export function mountShaft(root,notify){
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Diseño y verificación de ejes</h1><p class="view-copy">Modelo estático de eje sobre múltiples apoyos, con cargas en dos planos, torsión y carga axial.</p></div><span class="banner-tag">VERSIÓN INICIAL</span></div>
- <div class="shaft-grid">
+ <div class="unit-toolbar"><span>Sistema de unidades dimensionales</span><div class="unit-switch"><button type="button" class="unit-option active" data-unit="mm">mm</button><button type="button" class="unit-option" data-unit="in">pulgadas (in)</button></div><small>Fuerzas en N · Torque en N·m</small></div><div class="shaft-grid">
  <section class="panel shaft-inputs"><h2>01 · Geometría y material</h2><div class="field-grid">
- <label>Longitud del eje <span>mm</span><input id="shL" type="number" min="1" value="1000"></label>
- <label>Diámetro uniforme <span>mm</span><input id="shD" type="number" min="1" value="30"></label>
+ <label>Longitud del eje <span class="unit-label">mm</span><input id="shL" type="number" min="0.01" step="any" value="1000"></label>
+ <label>Diámetro uniforme <span class="unit-label">mm</span><input id="shD" type="number" min="0.01" step="any" value="30"></label>
  <label>Módulo de elasticidad E <span>GPa</span><input id="shE" type="number" min="1" value="200"></label>
  <label>Fluencia Sy <span>MPa</span><input id="shSy" type="number" min="1" value="250"></label>
  <label>Factor de seguridad objetivo <span>—</span><input id="shN" type="number" min="1" step=".1" value="2"></label>
  </div><p class="hint">La versión inicial considera sección circular maciza y diámetro constante. El módulo elástico se usa para la deformación.</p></section>
- <section class="panel"><h2>02 · Apoyos / rodamientos</h2><p class="hint">Posición medida desde el extremo izquierdo. Se permiten dos o más apoyos.</p><div id="supportRows"></div><button class="subtle-btn" id="addSupport">＋ Agregar apoyo</button></section>
- <section class="panel"><h2>03 · Cargas aplicadas</h2><p class="hint">Fuerzas Fy y Fz en N; torque en N·m; fuerza axial en N. Convención de signos: positiva hacia +Y, +Z y +X.</p><div class="table-wrap"><table class="shaft-table"><thead><tr><th>X (mm)</th><th>Fy (N)</th><th>Fz (N)</th><th>T (N·m)</th><th>Fx (N)</th><th></th></tr></thead><tbody id="loadRows"></tbody></table></div><button class="subtle-btn" id="addLoad">＋ Agregar carga</button></section>
+ <section class="panel"><h2>02 · Apoyos / rodamientos</h2><p class="hint">Posición medida desde el extremo izquierdo (<span class="unit-label">mm</span>). Se permiten dos o más apoyos.</p><div id="supportRows"></div><button class="subtle-btn" id="addSupport">＋ Agregar apoyo</button></section>
+ <section class="panel"><h2>03 · Cargas aplicadas</h2><p class="hint">Fuerzas Fy y Fz en N; torque en N·m; fuerza axial en N. Convención de signos: positiva hacia +Y, +Z y +X.</p><div class="table-wrap"><table class="shaft-table"><thead><tr><th>X (<span class="unit-label">mm</span>)</th><th>Fy (N)</th><th>Fz (N)</th><th>T (N·m)</th><th>Fx (N)</th><th></th></tr></thead><tbody id="loadRows"></tbody></table></div><button class="subtle-btn" id="addLoad">＋ Agregar carga</button></section>
  <section class="panel shaft-action"><div><b>Modelo de análisis</b><p>Viga Euler–Bernoulli en dos planos independientes. Los apoyos restringen desplazamiento radial y permiten giro.</p></div><button class="primary-btn" id="runShaft">CALCULAR Y VERIFICAR ↗</button></section>
  </div><section class="panel shaft-visual-panel"><div class="visual-heading"><div><div class="eyebrow">VISTA DINÁMICA DEL MODELO</div><h2>Representación del eje</h2><p class="hint">La geometría, los apoyos, las cotas y las cargas se actualizan al modificar los datos.</p></div><span class="visual-live"><i></i> EN VIVO</span></div><div id="shaftDrawing" class="shaft-drawing" role="img" aria-label="Diagrama técnico del eje con apoyos, cotas y cargas"></div><div class="visual-legend"><span><i class="legend-support"></i> Apoyos</span><span><i class="legend-force"></i> Fuerza Fy</span><span><i class="legend-force-z"></i> Fuerza Fz</span><span><i class="legend-torque"></i> Torque</span></div></section><div id="shaftResults"></div>`;
  const renderRows=()=>{
   $('#supportRows',root).innerHTML=state.supports.map((x,i)=>`<div class="row-input"><label>Apoyo ${i+1} · X (mm)<input type="number" min="0" data-support="${i}" value="${x}"></label><button class="remove-btn" data-rsupport="${i}" aria-label="Eliminar apoyo">×</button></div>`).join('');
-  $('#loadRows',root).innerHTML=state.loads.map((l,i)=>`<tr><td><input type="number" min="0" data-load="${i}" data-key="x" value="${l.x}"></td><td><input type="number" data-load="${i}" data-key="fy" value="${l.fy}"></td><td><input type="number" data-load="${i}" data-key="fz" value="${l.fz}"></td><td><input type="number" data-load="${i}" data-key="torque" value="${l.torque}"></td><td><input type="number" data-load="${i}" data-key="axial" value="${l.axial}"></td><td><button class="remove-btn" data-rload="${i}">×</button></td></tr>`).join('');
+  $('#loadRows',root).innerHTML=state.loads.map((l,i)=>`<tr><td><input type="number" min="0" data-load="${i}" data-key="x" value="${fmt(fromMM(l.x),3)}"></td><td><input type="number" data-load="${i}" data-key="fy" value="${l.fy}"></td><td><input type="number" data-load="${i}" data-key="fz" value="${l.fz}"></td><td><input type="number" data-load="${i}" data-key="torque" value="${l.torque}"></td><td><input type="number" data-load="${i}" data-key="axial" value="${l.axial}"></td><td><button class="remove-btn" data-rload="${i}">×</button></td></tr>`).join('');
  };
  renderRows();
  renderModel();
