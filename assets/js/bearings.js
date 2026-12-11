@@ -41,11 +41,24 @@ export function mountBearings(root, notify = () => {}) {
     root.querySelectorAll('.bearing-load-unit').forEach(el => el.textContent = next);
   }
   unitButtons.forEach(b => b.addEventListener('click', () => setLoadUnit(b.dataset.loadUnit)));
-  root.querySelector('#bearingCalculate').addEventListener('click', calculate);
+  const calculateButton = root.querySelector('#bearingCalculate');
+  const resultsContainer = root.querySelector('#bearingResults');
+  const runCalculation = () => {
+    try {
+      calculate();
+    } catch (error) {
+      console.error('CalingSuite · error en cálculo de rodamientos:', error);
+      resultsContainer.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>No se pudo completar el cálculo</h2><span class="result-status bad">ERROR DE CÁLCULO</span></div><p class="hint">Ocurrió un error al procesar los datos. Revisa los campos e inténtalo nuevamente. Si persiste, comparte esta pantalla para corregirlo.</p></section>';
+    }
+  };
+  calculateButton.addEventListener('click', event => {
+    event.preventDefault();
+    runCalculation();
+  });
   root.addEventListener('focusin', e => {
     if (e.target instanceof HTMLInputElement && e.target.type === 'number') requestAnimationFrame(() => { if (document.activeElement === e.target) { try { e.target.select(); } catch {} } });
   });
-  calculate();
+  runCalculation();
 
   function calculate() {
     const factorToN = loadUnit === 'kN' ? 1000 : 1;
