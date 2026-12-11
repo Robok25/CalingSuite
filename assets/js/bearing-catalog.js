@@ -24,7 +24,11 @@ const rows=[
 ['NTN','6304','ball','Rígido de bolas · abierto · CN','CN',20,52,15,16.8,7.9,14000,24000,12.4,NTN_SNR,'NTN/SNR · catálogo bolas 2024'],
 ['NTN','6305','ball','Rígido de bolas · abierto · CN','CN',25,62,17,23.6,11.5,12000,19000,12.4,NTN_SNR,'NTN/SNR · catálogo bolas 2024'],
 ['NTN','6306','ball','Rígido de bolas · abierto · CN','CN',30,72,19,28.1,15,11000,16000,13.3,NTN_SNR,'NTN/SNR · catálogo bolas 2024'],
-['NTN','6307','ball','Rígido de bolas · abierto · CN','CN',35,80,21,35.2,19.3,9900,14000,13.2,NTN_SNR,'NTN/SNR · catálogo bolas 2024']
+['NTN','6307','ball','Rígido de bolas · abierto · CN','CN',35,80,21,35.2,19.3,9900,14000,13.2,NTN_SNR,'NTN/SNR · catálogo bolas 2024'],
+['SKF','7205 BECBPH','angular','Bolas de contacto angular · 40° · abierto','N/A',25,52,15,15.6,10,17000,17000,null,'https://www.skf.com/group/products/rolling-bearings/ball-bearings/angular-contact-ball-bearings/single-row-angular-contact-ball-bearings/productid-7205%20BECBPH?Information=true','SKF · ficha 7205 BECBPH'],
+['SKF','NU 205 ECP/C3','cylindrical','Rodillos cilíndricos · diseño NU · C3','C3',25,52,15,32.5,27,15000,16000,null,'https://www.skf.com/us/productinfo/productid-NU%20205%20ECP%2FC3','SKF · ficha NU 205 ECP/C3'],
+['SKF','30205 J2/Q','tapered','Rodillos cónicos · una hilera','N/A',25,52,16.25,33.1,33.5,10000,13000,null,'https://www.skf.com/sg/productinfo/productid-30205%20J2%2FQ','SKF · ficha 30205 J2/Q'],
+['SKF','22205 E','spherical','Rodillos esféricos · dos hileras · agujero cilíndrico','CN',25,52,18,49.9,44,13000,17000,null,'https://www.skf.com/sg/products/rolling-bearings/roller-bearings/spherical-roller-bearings/productid-22205%20E','SKF · ficha 22205 E']
 ];
 export const bearingCatalog=rows.map(([brand,designation,family,description,clearance,d,D,B,C,C0,referenceSpeed,limitSpeed,f0,source,sourceLabel])=>({id:brand+'-'+designation.replace(/[^A-Za-z0-9]/g,''),brand,designation,family,description,clearance,d,D,B,C,C0,referenceSpeed,limitSpeed,f0,source,sourceLabel,...(brand==='FAG'&&designation==='6205-C-2HRS>V'?{speedNote:'Velocidad límite publicada: 12 200 rpm. La ficha no publica velocidad de referencia.'}:{})}));
 export const bearingBrands=['SKF','FAG','NTN'];
