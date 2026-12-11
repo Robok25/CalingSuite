@@ -53,6 +53,10 @@ function beam(length,E,d,supports,loads,axis){
  return {maxDef,maxMoment,reactions,xs};
 }
 export function mountShaft(root,notify){
+ // Evita listeners duplicados cuando se entra y sale del módulo varias veces.
+ root._shaftController?.abort();
+ const controller=new AbortController();
+ root._shaftController=controller;
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Diseño y verificación de ejes</h1><p class="view-copy">Modelo estático de eje sobre múltiples apoyos, con cargas en dos planos, torsión y carga axial.</p></div><span class="banner-tag">VERSIÓN INICIAL</span></div>
  <div class="unit-toolbar"><span>Sistema de unidades dimensionales</span><div class="unit-switch"><button type="button" class="unit-option active" data-unit="mm">mm</button><button type="button" class="unit-option" data-unit="in">pulgadas (in)</button></div><small>Fuerzas en N · Torque en N·m</small></div><div class="shaft-grid">
@@ -95,7 +99,7 @@ export function mountShaft(root,notify){
   if(e.target.dataset.rload!==undefined){state.loads.splice(+e.target.dataset.rload,1);renderRows();invalidateResults()}
   if(e.target.id==='runShaft')calculate();
   if(['addSupport','addLoad'].includes(e.target.id)||e.target.dataset.rsupport!==undefined||e.target.dataset.rload!==undefined)renderModel();
- });
+ },{signal:controller.signal});
  root.addEventListener('change',e=>{
   if(e.target.id==='shMaterial'){
    const material=MATERIALS[e.target.value];
@@ -106,8 +110,8 @@ export function mountShaft(root,notify){
   if(e.target.dataset.supportType!==undefined)state.supports[+e.target.dataset.supportType].type=e.target.value;
   if(e.target.dataset.load!==undefined)state.loads[+e.target.dataset.load][e.target.dataset.key]=e.target.value===''?(e.target.dataset.key==='x'?NaN:''):e.target.dataset.key==='x'?toMM(num(e.target.value)):num(e.target.value);
   renderModel();invalidateResults();
- });
- root.addEventListener('input',e=>{if(['shL','shD','shE','shSy','shN'].includes(e.target.id)){renderModel();invalidateResults();}});
+ },{signal:controller.signal});
+ root.addEventListener('input',e=>{if(['shL','shD','shE','shSy','shN'].includes(e.target.id)){renderModel();invalidateResults();}},{signal:controller.signal});
  function renderModel(){
   const host=$('#shaftDrawing',root); if(!host)return;
   const L=Math.max(1,toMM(num($('#shL',root).value,1000))),d=Math.max(1,toMM(num($('#shD',root).value,30)));
