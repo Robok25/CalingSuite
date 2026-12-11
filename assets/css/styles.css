@@ -17,3 +17,13 @@
 .material-picker select{width:100%;background:#0f1a24;color:var(--text);border:1px solid #344958;border-radius:6px;padding:10px 9px;outline:0;font-size:11px}
 .material-picker select:focus{border-color:var(--orange)}
 .material-note{margin:0 0 14px}
+
+/* Tarjetas de selección de módulos: mismo lenguaje visual que las especialidades */
+.tool-card{position:relative;overflow:hidden;text-align:left;background:linear-gradient(145deg,#1c2c3a,#15212c);border:1px solid var(--line);border-radius:13px;padding:17px;min-height:170px;transition:transform .2s,border-color .2s,background .2s;cursor:pointer;outline:none}
+.tool-card:hover,.tool-card:focus-visible{transform:translateY(-3px);border-color:#92583b;background:linear-gradient(145deg,#223545,#192936);box-shadow:0 8px 24px #0002}
+.tool-card:after{content:'';position:absolute;width:105px;height:105px;border:1px solid #ffffff0a;border-radius:50%;right:-43px;bottom:-49px;box-shadow:0 0 0 15px #ffffff04,0 0 0 30px #ffffff03;pointer-events:none}
+.tool-card h3{font:600 13px 'Space Grotesk';margin:0 0 6px;position:relative;z-index:1}
+.tool-card>p{font-size:10px;line-height:1.5;color:var(--muted);margin:0;max-width:300px;position:relative;z-index:1}
+.tool-card .tool-top{margin-bottom:15px;position:relative;z-index:1}
+.tool-card .tool-link{margin-top:auto;align-self:flex-start;position:relative;z-index:1}
+.tool-card[role=button]:focus-visible{outline:2px solid var(--orange2);outline-offset:3px}
