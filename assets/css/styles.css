@@ -44,3 +44,8 @@
 /* Calculated shaft analysis diagrams */
 .shaft-diagrams{margin-top:18px}.shaft-diagrams>h2{font:600 17px 'Space Grotesk';margin:6px 0}.shaft-plot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}.shaft-plot{min-width:0;background:#111e29;border:1px solid #2b4050;border-radius:10px;padding:12px}.plot-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:5px}.plot-head b{display:block;font:600 11px 'Space Grotesk';color:#e8f0f5}.plot-head small{display:block;color:#8295a5;font-size:9px;margin-top:4px}.plot-head>span{font:10px 'IBM Plex Mono',monospace;color:#ffb17e;text-align:right;white-space:nowrap}.shaft-plot svg{display:block;width:100%;height:auto;overflow:visible}.plot-axis{stroke:#8da2b1;stroke-width:1.1}.plot-grid{stroke:#344958;stroke-width:1;stroke-dasharray:3 4}.plot-label{fill:#8da2b1;font:10px 'IBM Plex Mono',monospace}.plot-line{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.plot-orange{stroke:#ff985d}.plot-cyan{stroke:#59c6d8}.plot-gold{stroke:#e9c46a}.plot-green{stroke:#75d4ad}
 @media(max-width:850px){.shaft-plot-grid{grid-template-columns:1fr}}
+
+/* Compact, corner-aligned global coordinate triad */
+.shaft-drawing .coordinate-triad{transform-origin:0 0}
+.shaft-drawing .triad-title{font-size:8px;letter-spacing:.45px}
+.shaft-drawing .triad-label{font-size:10px}
