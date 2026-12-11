@@ -128,7 +128,7 @@ export function mountShaft(root,notify){
    const y=beam(L,E,d,sup,loads.map((l,i)=>({...l,fy:state.loads[i].fy})).map(l=>({...l,fy:l.fy})), 'fy');
    const z=beam(L,E,d,sup,loads.map(l=>({...l,fz:l.fz})), 'fz');
    const M=Math.hypot(y.maxMoment,z.maxMoment), T=Math.max(0,...state.loads.map(l=>Math.abs(l.torque)))*1000, Ax=Math.max(0,...state.loads.map(l=>Math.abs(l.axial)));
-   const mm=d, moment=M*1000, torque=T, area=Math.PI*mm*mm/4, I=Math.PI*mm**4/64, J=Math.PI*mm**4/32;
+   const mm=d, moment=M, torque=T, area=Math.PI*mm*mm/4, I=Math.PI*mm**4/64, J=Math.PI*mm**4/32;
    const sigmaB=32*moment/(Math.PI*mm**3),tau=16*torque/(Math.PI*mm**3),sigmaA=Ax/area,vm=Math.sqrt((sigmaB+sigmaA)**2+3*tau*tau),fos=Sy/vm;
    const allowable=Sy/N, status=vm<=allowable?'CUMPLE':'NO CUMPLE';
    const def=Math.max(y.maxDef,z.maxDef);
