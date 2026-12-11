@@ -104,3 +104,7 @@
 #brSpeedNote{margin:8px 0 0;color:#c5a77f}
 #brFactorNote{grid-column:span 2}
 @media(max-width:680px){#brFactorNote{grid-column:1/-1}}
+
+
+/* Tornillería y uniones */
+.fastener-properties{margin:12px 0}.fastener-properties>div{padding:10px;background:#172633;border:1px solid #304453;border-radius:8px}.fastener-properties b{color:var(--text)}.fastener-errors{color:#ffb09c;font-size:11px;line-height:1.7}
