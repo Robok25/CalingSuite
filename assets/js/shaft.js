@@ -40,10 +40,16 @@ function beam(length,E,d,supports,loads,axis){
  const reactions= fixed.map(id=>({x:xs[Math.floor(id/2)],r:K[id].reduce((v,k,j)=>v+k*u[j],0)-F[id]}));
  let maxDef=0,maxMoment=0;
  for(let i=0;i<n;i++)maxDef=Math.max(maxDef,Math.abs(u[2*i]));
- for(let e=0;e<n-1;e++){
-  const le=xs[e+1]-xs[e], k=E*I/(le**3), ue=[u[2*e],u[2*e+1],u[2*e+2],u[2*e+3]], ke=[[12,6*le,-12,6*le],[6*le,4*le*le,-6*le,2*le*le],[-12,-6*le,12,-6*le],[6*le,2*le*le,-6*le,4*le]].map(row=>row.map(v=>v*k));
-  const q=ke.map(row=>row.reduce((v,x,j)=>v+x*ue[j],0));maxMoment=Math.max(maxMoment,Math.abs(q[1]),Math.abs(q[3]));
- }
+ // Recover the bending-moment diagram from equilibrium. The FE end-force
+ // vector is not used as a moment magnitude because its local sign convention
+ // can make adjacent element end moments appear to accumulate incorrectly.
+ const axisLoad=axis;
+ xs.forEach(x=>{
+  let moment=0;
+  reactions.forEach(r=>{if(r.x<=x+1e-8)moment+=r.r*(x-r.x);});
+  loads.forEach(l=>{if(l.x<=x+1e-8)moment+=l[axisLoad]*(x-l.x);});
+  maxMoment=Math.max(maxMoment,Math.abs(moment));
+ });
  return {maxDef,maxMoment,reactions,xs};
 }
 export function mountShaft(root,notify){
