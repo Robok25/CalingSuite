@@ -70,7 +70,8 @@ export function mountBearings(root, notify = () => {}) {
     $(root,'#brNlim').value = item.limitSpeed;
     $(root,'#brNref').value = item.referenceSpeed ?? '';
     $(root,'#brDimensions').innerHTML = '<span>Diámetro interior d: <b>'+item.d+' mm</b></span><span>Diámetro exterior D: <b>'+item.D+' mm</b></span><span>Ancho B: <b>'+item.B+' mm</b></span>';
-    updateFactorModeAvailability(item);\n    sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores X, Y, X₀ y Y₀ siguen siendo editables y deben corresponder a la condición de carga y al catálogo.';
+    updateFactorModeAvailability(item);
+    sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores X, Y, X₀ y Y₀ siguen siendo editables y deben corresponder a la condición de carga y al catálogo.';
   }
   brandSelect.addEventListener('change', () => { refreshCatalog(); updateFactorModeAvailability(null); });
   catalogSelect.addEventListener('change', () => loadBearing(catalogSelect.value));
