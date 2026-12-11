@@ -53,6 +53,10 @@ export function mountBearings(root, notify = () => {}) {
   };
   calculateButton.addEventListener('click', event => {
     event.preventDefault();
+    calculateButton.classList.remove('is-pressed');
+    void calculateButton.offsetWidth;
+    calculateButton.classList.add('is-pressed');
+    window.setTimeout(() => calculateButton.classList.remove('is-pressed'), 520);
     runCalculation();
   });
   root.addEventListener('focusin', e => {
