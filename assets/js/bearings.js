@@ -13,7 +13,7 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Carga radial Fr (<b class="bearing-load-unit">N</b>)</span><input id="brFr" type="number" min="0" step="any" value="2500"></label>',
   '<label><span>Carga axial Fa (<b class="bearing-load-unit">N</b>)</span><input id="brFa" type="number" min="0" step="any" value="0"></label>',
   '<label><span>Velocidad de giro (rpm)</span><input id="brRpm" type="number" min="0" step="any" value="1450"></label>',
-  '<label><span>Vida requerida (h)</span><input id="brHours" type="number" min="0" step="any" value="20000"></label>',
+  '<label><span>Vida requerida (h)</span><input id="brHours" type="number" min="0" step="any" value="2000"></label>',
   '<label><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas máximas que actúan simultáneamente sobre el rodamiento. Para cargas variables o ciclos de trabajo, se requiere un cálculo de carga equivalente ponderada.</p></section>',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Datos del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
   '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Rodamiento de bolas</option><option value="roller">Rodamiento de rodillos</option></select></label>',
@@ -53,15 +53,15 @@ export function mountBearings(root, notify = () => {}) {
     const rpm = num(root,'brRpm'), targetHours = num(root,'brHours'), s0req = num(root,'brS0req');
     const C = num(root,'brC') * 1000, C0 = num(root,'brC0') * 1000, nLimit = num(root,'brNlim');
     const X = num(root,'brX'), Y = num(root,'brY'), X0 = num(root,'brX0'), Y0 = num(root,'brY0');
-    const family = $('#brFamily',root).value, p = family === 'ball' ? 3 : 10/3;
-    const designation = $('#brDesignation',root).value.trim();
+    const family = $(root,'#brFamily').value, p = family === 'ball' ? 3 : 10/3;
+    const designation = $(root,'#brDesignation').value.trim();
     const errors = [];
     if (!Number.isFinite(Fr) || !Number.isFinite(Fa) || Fr < 0 || Fa < 0 || Fr + Fa <= 0) errors.push('Las cargas radial y axial deben ser válidas y al menos una debe ser mayor que cero.');
     if (!(rpm > 0)) errors.push('La velocidad de giro debe ser mayor que cero.');
     if (!(targetHours > 0)) errors.push('La vida requerida debe ser mayor que cero.');
     if (!(C > 0) || !(C0 > 0) || !(nLimit > 0)) errors.push('C, C₀ y la velocidad límite deben ser mayores que cero.');
     if (!(s0req > 0) || [X,Y,X0,Y0].some(v => !Number.isFinite(v) || v < 0)) errors.push('Revisa la seguridad estática y los factores de carga.');
-    const out = $('#bearingResults',root);
+    const out = $(root,'#bearingResults');
     if (errors.length) {
       out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Revisa los datos de entrada</h2><span class="result-status bad">DATOS INVÁLIDOS</span></div><ul class="bearing-errors">' + errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul></section>';
       return;
