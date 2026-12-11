@@ -56,5 +56,6 @@ export function mountFasteners(root,notify=()=>{}){
  $('#ftShearPlane').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  root.querySelectorAll('[data-force-unit]').forEach(b=>b.addEventListener('click',()=>{const next=b.dataset.forceUnit,conversion=unit===next?1:(next==='kN'?0.001:1000);unit=next;root.querySelectorAll('[data-force-unit]').forEach(x=>x.classList.toggle('active',x===b));root.querySelectorAll('.ft-unit').forEach(x=>x.textContent=unit);$('#ftAxial').value=Number($('#ftAxial').value)*conversion;$('#ftShear').value=Number($('#ftShear').value)*conversion;}));
  $('#fastenerCalculate').addEventListener('click',()=>{const b=$('#fastenerCalculate');b.classList.remove('is-pressed');void b.offsetWidth;b.classList.add('is-pressed');calculate()});
+ $('#fastenerResults').addEventListener('click',()=>{const selection=window.getSelection();if(!selection)return;const range=document.createRange();range.selectNodeContents($('#fastenerResults'));selection.removeAllRanges();selection.addRange(range);});
  update();
 }
