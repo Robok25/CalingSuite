@@ -49,3 +49,29 @@
 .shaft-drawing .coordinate-triad{transform-origin:0 0}
 .shaft-drawing .triad-title{font-size:8px;letter-spacing:.45px}
 .shaft-drawing .triad-label{font-size:10px}
+
+
+/* Bearing calculator */
+.bearing-fields{grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
+.bearing-fields select,.bearing-fields input[type=text]{width:100%;min-width:0;background:#0f1a24;color:var(--text);border:1px solid #344958;border-radius:6px;padding:9px 8px;outline:0;font-size:11px}
+.bearing-fields select:focus,.bearing-fields input:focus{border-color:var(--orange)}
+.field-note{display:grid;gap:6px;padding:10px 12px;border:1px solid #67452f;background:#30271f;border-radius:8px;min-height:68px}
+.field-note b{font:600 10px 'Space Grotesk';color:var(--orange2)}
+.field-note span{font-size:9px;line-height:1.5;color:#c0c4c5}
+.bearing-checks{display:flex;gap:8px;flex-wrap:wrap}
+.check-pill{padding:8px 10px;border-radius:7px;font-size:9px;font-weight:700;letter-spacing:.5px}
+.check-pill.pass{color:#73d6ad;background:#1d4439}
+.check-pill.fail{color:#ff9b83;background:#512d2b}
+.bearing-warning{margin-top:13px;padding:11px 13px;border:1px solid #8b6534;background:#3a3020;border-radius:8px;color:#f0c47b;font-size:10px;line-height:1.5}
+.bearing-life-track{margin:17px 0 5px}
+.bearing-life-track>div:first-child{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:10px;margin-bottom:8px}
+.bearing-life-track b{color:var(--text)}
+.bearing-life-track .track{height:8px;border-radius:10px;background:#263846;overflow:hidden}
+.bearing-life-track .track i{display:block;height:100%;background:linear-gradient(90deg,#e9652b,#ffad79);border-radius:10px}
+.bearing-formulas{display:grid;gap:7px;padding:12px;border:1px solid #2b4050;background:#111e29;border-radius:9px}
+.bearing-formulas p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.bearing-formulas b{color:#e8f0f5}
+.bearing-conclusion{margin:15px 0 0;padding:12px;border-left:3px solid var(--orange);background:#1d2d3a;color:#e8f0f5;font-size:11px;line-height:1.6}
+.bearing-errors{color:#ffb09c;font-size:11px;line-height:1.7}
+@media(max-width:1100px){.bearing-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:680px){.bearing-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.bearing-checks{display:grid;grid-template-columns:1fr}}
