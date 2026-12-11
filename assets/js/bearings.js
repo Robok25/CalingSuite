@@ -1,3 +1,4 @@
+import {bearingCatalog, bearingBrands} from './bearing-catalog.js';
 const $ = (root, selector) => root.querySelector(selector);
 const num = (root, id) => Number($(root, '#' + id).value);
 const fmt = (value, digits = 2) => Number(value).toLocaleString('es-MX', {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -16,11 +17,15 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Vida requerida (h)</span><input id="brHours" type="number" min="0" step="any" value="2000"></label>',
   '<label><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas máximas que actúan simultáneamente sobre el rodamiento. Para cargas variables o ciclos de trabajo, se requiere un cálculo de carga equivalente ponderada.</p></section>',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Datos del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
-  '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Rodamiento de bolas</option><option value="roller">Rodamiento de rodillos</option></select></label>',
+  '<label><span>Fabricante</span><select id="brBrand">'+bearingBrands.map(b=>'<option value="'+b+'">'+b+'</option>').join('')+'</select></label>',
+  '<label><span>Designación de catálogo</span><select id="brCatalog"><option value="">Selecciona una referencia</option></select></label>',
+  '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option><option value="angular">Bolas · contacto angular</option><option value="roller">Rodillos</option></select></label>',
   '<label><span>Designación / referencia</span><input id="brDesignation" type="text" placeholder="Ej. 6205 / NU205"></label>',
   '<label><span>Capacidad dinámica C (kN)</span><input id="brC" type="number" min="0" step="any" value="14.8"></label>',
   '<label><span>Capacidad estática C₀ (kN)</span><input id="brC0" type="number" min="0" step="any" value="7.8"></label>',
-  '<label><span>Velocidad límite (rpm)</span><input id="brNlim" type="number" min="0" step="any" value="12000"></label></div><p class="hint">El exponente de vida se asigna por familia: p = 3 para bolas y p = 10/3 para rodillos. C, C₀ y velocidad límite deben corresponder a la referencia y configuración exactas.</p></section>',
+  '<label><span>Velocidad límite (rpm)</span><input id="brNlim" type="number" min="0" step="any" value="18000"></label>',
+  '<label><span>Velocidad de referencia (rpm)</span><input id="brNref" type="number" min="0" step="any" value="28000" readonly></label></div>',
+  '<div class="bearing-dimensions" id="brDimensions"><span>Diámetro interior d: <b>25 mm</b></span><span>Diámetro exterior D: <b>52 mm</b></span><span>Ancho B: <b>15 mm</b></span></div><p class="hint" id="brCatalogSource">Selecciona una referencia para cargar sus datos dimensionales y capacidades. También puedes introducir datos manualmente.</p></section>',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>03 · Factores de carga del fabricante</h2><small>PARA CARGAS COMBINADAS</small></div><div class="field-grid bearing-fields">',
   '<label><span>Factor dinámico X</span><input id="brX" type="number" min="0" step="any" value="1"></label>',
   '<label><span>Factor dinámico Y</span><input id="brY" type="number" min="0" step="any" value="0"></label>',
@@ -29,6 +34,33 @@ export function mountBearings(root, notify = () => {}) {
   '<div class="field-note"><b>Importante</b><span>Los factores X, Y, X₀ y Y₀ dependen del tipo de rodamiento, la relación Fa/Fr y los criterios del fabricante. No son valores universales.</span></div></div></section>',
   '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
   ].join('');
+
+  const brandSelect = $(root,'#brBrand');
+  const catalogSelect = $(root,'#brCatalog');
+  const sourceNote = $(root,'#brCatalogSource');
+  function refreshCatalog() {
+    const brand = brandSelect.value;
+    const items = bearingCatalog.filter(item => item.brand === brand);
+    catalogSelect.innerHTML = '<option value="">Selecciona una referencia</option>' + items.map(item => '<option value="'+esc(item.id)+'">'+esc(item.designation)+' · '+esc(item.description)+'</option>').join('');
+    if (!items.length) sourceNote.textContent = 'El fabricante está contemplado en la biblioteca, pero sus referencias aún no están cargadas. Puedes introducir los datos manualmente.';
+  }
+  function loadBearing(id) {
+    const item = bearingCatalog.find(entry => entry.id === id);
+    if (!item) { sourceNote.textContent = 'Modo manual: captura las capacidades y velocidades directamente desde la ficha técnica del fabricante.'; return; }
+    $(root,'#brFamily').value = item.family === 'roller' ? 'roller' : item.family;
+    $(root,'#brDesignation').value = item.designation;
+    $(root,'#brC').value = item.C;
+    $(root,'#brC0').value = item.C0;
+    $(root,'#brNlim').value = item.limitSpeed;
+    $(root,'#brNref').value = item.referenceSpeed;
+    $(root,'#brDimensions').innerHTML = '<span>Diámetro interior d: <b>'+item.d+' mm</b></span><span>Diámetro exterior D: <b>'+item.D+' mm</b></span><span>Ancho B: <b>'+item.B+' mm</b></span>';
+    sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores X, Y, X₀ y Y₀ siguen siendo editables y deben corresponder a la condición de carga y al catálogo.';
+  }
+  brandSelect.addEventListener('change', refreshCatalog);
+  catalogSelect.addEventListener('change', () => loadBearing(catalogSelect.value));
+  refreshCatalog();
+  catalogSelect.value = 'SKF-6205';
+  loadBearing(catalogSelect.value);
 
   let loadUnit = 'N';
   const unitButtons = root.querySelectorAll('[data-load-unit]');
@@ -70,7 +102,7 @@ export function mountBearings(root, notify = () => {}) {
     const rpm = num(root,'brRpm'), targetHours = num(root,'brHours'), s0req = num(root,'brS0req');
     const C = num(root,'brC') * 1000, C0 = num(root,'brC0') * 1000, nLimit = num(root,'brNlim');
     const X = num(root,'brX'), Y = num(root,'brY'), X0 = num(root,'brX0'), Y0 = num(root,'brY0');
-    const family = $(root,'#brFamily').value, p = family === 'ball' ? 3 : 10/3;
+    const family = $(root,'#brFamily').value, p = family === 'roller' ? 10/3 : 3;
     const designation = $(root,'#brDesignation').value.trim();
     const errors = [];
     if (!Number.isFinite(Fr) || !Number.isFinite(Fa) || Fr < 0 || Fa < 0 || Fr + Fa <= 0) errors.push('Las cargas radial y axial deben ser válidas y al menos una debe ser mayor que cero.');
