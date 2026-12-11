@@ -27,7 +27,7 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Capacidad estática C₀ (kN)</span><input id="brC0" type="number" min="0" step="any" value="7.8"></label>',
   '<label><span>Velocidad límite (rpm)</span><input id="brNlim" type="number" min="0" step="any" value="18000"></label>',
   '<label><span>Velocidad de referencia (rpm)</span><input id="brNref" type="number" min="0" step="any" value="28000" readonly></label></div>',
-  '<div class="bearing-dimensions" id="brDimensions"><span>Diámetro interior d: <b>25 mm</b></span><span>Diámetro exterior D: <b>52 mm</b></span><span>Ancho B: <b>15 mm</b></span></div><p class="hint" id="brCatalogSource">Selecciona una referencia para cargar sus datos dimensionales y capacidades. También puedes introducir datos manualmente.</p></section>',
+  '<div class="bearing-dimensions" id="brDimensions"><span>Diámetro interior d: <b>25 mm</b></span><span>Diámetro exterior D: <b>52 mm</b></span><span>Ancho B: <b>15 mm</b></span></div><p class="hint" id="brSpeedNote"></p><p class="hint" id="brCatalogSource">Selecciona una referencia para cargar sus datos dimensionales y capacidades. También puedes introducir datos manualmente.</p></section>',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>03 · Factores de carga del fabricante</h2><small>PARA CARGAS COMBINADAS</small></div><div class="field-grid bearing-fields">',
   '<label><span>Modo de factores</span><select id="brFactorMode"><option value="auto">Automático · catálogo</option><option value="manual">Manual</option></select></label>',
   '<label><span>Factor dinámico X</span><input id="brX" type="number" min="0" step="any" value="1"></label>',
@@ -68,10 +68,10 @@ export function mountBearings(root, notify = () => {}) {
     $(root,'#brC').value = item.C;
     $(root,'#brC0').value = item.C0;
     $(root,'#brNlim').value = item.limitSpeed;
-    $(root,'#brNref').value = item.referenceSpeed ?? '';
+    $(root,'#brNref').value = item.referenceSpeed ?? '';\n    $(root,'#brSpeedNote').textContent = item.speedNote || (item.referenceSpeed ? 'Velocidad de referencia y límite según ficha de catálogo.' : 'Velocidad de referencia no publicada para esta referencia.');
     $(root,'#brDimensions').innerHTML = '<span>Diámetro interior d: <b>'+item.d+' mm</b></span><span>Diámetro exterior D: <b>'+item.D+' mm</b></span><span>Ancho B: <b>'+item.B+' mm</b></span>';
     updateFactorModeAvailability(item);
-    sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores X, Y, X₀ y Y₀ siguen siendo editables y deben corresponder a la condición de carga y al catálogo.';
+    sourceNote.innerHTML = 'Datos de catálogo: <a href="'+esc(item.source)+'" target="_blank" rel="noopener">'+esc(item.sourceLabel)+'</a>. Los factores automáticos solo se aplican cuando la tabla del fabricante está incorporada; en los demás casos se solicita captura manual.';
   }
   brandSelect.addEventListener('change', () => { refreshCatalog(); updateFactorModeAvailability(null); });
   catalogSelect.addEventListener('change', () => loadBearing(catalogSelect.value));
