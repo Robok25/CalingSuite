@@ -1,0 +1,9 @@
+export const bearingCatalog = [
+  {id:'SKF-6205',brand:'SKF',family:'ball',designation:'6205',description:'Rodamiento rígido de bolas, abierto',d:25,D:52,B:15,C:14.8,C0:7.8,referenceSpeed:28000,limitSpeed:18000,f0:null,source:'https://www.skf.com/group/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-6205',sourceLabel:'Catálogo SKF · 6205'},
+  {id:'SKF-6206',brand:'SKF',family:'ball',designation:'6206',description:'Rodamiento rígido de bolas, abierto · Explorer',d:30,D:62,B:16,C:20.3,C0:11.2,referenceSpeed:24000,limitSpeed:15000,f0:13.8,source:'https://www.skf.com/si/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-6206',sourceLabel:'Catálogo SKF · 6206'},
+  {id:'SKF-6207',brand:'SKF',family:'ball',designation:'6207',description:'Rodamiento rígido de bolas, abierto · Explorer',d:35,D:72,B:17,C:27.0,C0:15.3,referenceSpeed:20000,limitSpeed:13000,f0:13.8,source:'https://www.skf.com/us/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/productid-6207',sourceLabel:'Catálogo SKF · 6207'},
+  {id:'SKF-6305-C3',brand:'SKF',family:'ball',designation:'6305/C3',description:'Rodamiento rígido de bolas, juego radial C3',d:25,D:62,B:17,C:23.4,C0:11.6,referenceSpeed:24000,limitSpeed:16000,f0:null,source:'https://www.skf.com/group/productinfo/productid-6305%2FC3',sourceLabel:'Catálogo SKF · 6305/C3'},
+  {id:'SKF-7205-BE',brand:'SKF',family:'angular',designation:'7205 BE',description:'Rodamiento de bolas de contacto angular, una hilera',d:25,D:52,B:15,C:14.8,C0:9.3,referenceSpeed:11000,limitSpeed:15000,f0:null,source:'https://www.skf.com/binaries/pub12/Images/0901d196807026e8-100-700_SKF_bearings_and_mounted_products_2018_tcm_12-314117.pdf',sourceLabel:'Catálogo SKF · 7205 BE (edición 2018)'}
+];
+
+export const bearingBrands = ['SKF','NSK','FAG','NTN'];
