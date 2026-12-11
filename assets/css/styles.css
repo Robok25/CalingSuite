@@ -11,3 +11,9 @@
 
 /* Per-module dimensional unit selector */
 .unit-toolbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:16px 0;padding:12px 15px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}.unit-toolbar>span{font-size:12px;font-weight:600}.unit-toolbar small{color:var(--muted);font-size:10px}.unit-switch{display:inline-flex;gap:3px;padding:3px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}.unit-option{border:0;border-radius:6px;padding:7px 12px;background:transparent;color:var(--muted);font-size:11px;font-weight:700}.unit-option.active{background:var(--orange);color:#171e25}
+
+/* Shaft material library */
+.material-picker{display:grid;gap:7px;max-width:520px;margin:4px 0 10px;color:#dce5ec;font-size:10px}
+.material-picker select{width:100%;background:#0f1a24;color:var(--text);border:1px solid #344958;border-radius:6px;padding:10px 9px;outline:0;font-size:11px}
+.material-picker select:focus{border-color:var(--orange)}
+.material-note{margin:0 0 14px}
