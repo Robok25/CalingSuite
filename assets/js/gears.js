@@ -65,7 +65,7 @@ export function mountGears(root,notify=()=>{}){
  guided.addEventListener('click',()=>setMode('guided'),{signal});advanced.addEventListener('click',()=>setMode('advanced'),{signal});
  function input(){return {powerKW:num(root,'gPower'),inputRPM:num(root,'gRPM'),pinonTeeth:num(root,'gZ1'),gearTeeth:num(root,'gZ2'),module:num(root,'gModule'),faceWidth:num(root,'gWidth'),pressureAngleDeg:num(root,'gAngle'),requiredSafetyFactor:num(root,'gFS'),allowableBendingPinion:val(root,'gAllow1'),allowableBendingGear:val(root,'gAllow2'),serviceFactor:mode==='advanced'?num(root,'gService'):num(root,'gCombined'),dynamicFactor:mode==='advanced'?num(root,'gDynamic'):1,loadDistributionFactor:mode==='advanced'?num(root,'gDistribution'):1};}
  function render(r){
-  const status=r.bendingEvaluable?(r.passes?'CUMPLE':'NO CUMPLE'):'NO EVALUABLE';
+  const status=r.bendingEvaluable?(r.passes?'CUMPLE':'NO CUMPLE'):'FLEXIÓN NO EVALUABLE';
   const stateClass=r.bendingEvaluable?(r.passes?'ok':'bad'):'pending';
   const metric=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`;
   const line=(label,value)=>`<span>${label}: <b>${value}</b></span>`;
@@ -79,6 +79,8 @@ export function mountGears(root,notify=()=>{}){
     ${metric('Distancia entre centros',fmt(r.geometry.centerDistance)+' mm')}
     ${metric('Velocidad de salida',fmt(r.kinematics.outputRPM,2)+' rpm')}
     ${metric('Mayor esfuerzo Lewis',fmtMaybe(stressMax)+' MPa')}
+    ${metric('FS mínimo requerido',fmt(r.bending.requiredFS,2))}
+    ${metric('Resistencia superficial por contacto','NO EVALUADA')}
    </div>
    <h3>Geometría del par</h3><div class="result-lines">
     ${line('Diámetro primitivo piñón',fmt(r.geometry.pitch1)+' mm')}
@@ -102,16 +104,21 @@ export function mountGears(root,notify=()=>{}){
     ${line('Esfuerzo rueda',fmtMaybe(r.bending.stressGear)+' MPa')}
     ${line('Factor de seguridad piñón',r.bending.fsPinion===null?'—':fmt(r.bending.fsPinion))}
     ${line('Factor de seguridad rueda',r.bending.fsGear===null?'—':fmt(r.bending.fsGear))}
+    ${line('FS requerido',fmt(r.bending.requiredFS,2))}
+    ${line('Margen de FS · piñón',r.bending.fsPinion===null?'—':fmt(r.bending.fsPinion-r.bending.requiredFS,2))}
+    ${line('Margen de FS · rueda',r.bending.fsGear===null?'—':fmt(r.bending.fsGear-r.bending.requiredFS,2))}
     ${line('Factor combinado K',fmt(r.bending.K,3))}
     ${line('Dientes mínimos aproximados',fmt(r.geometry.minTeeth,1)+' · 20° estándar')}
+    ${line('Riesgo de socavado · piñón',r.geometry.undercutRisk1?'SÍ':'No detectado')}
+    ${line('Riesgo de socavado · rueda',r.geometry.undercutRisk2?'SÍ':'No detectado')}
    </div>
-   <h3>Comprobaciones</h3><div class="bearing-checks">
-    <span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTACTO ${r.checks.contactRatio?'OK':'REVISAR'}</span>
-    <span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'OK':'RIESGO'}</span>
+   <h3>Verificaciones realizadas</h3><div class="bearing-checks">
+    <span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTINUIDAD GEOMÉTRICA ${r.checks.contactRatio?'OK':'REVISAR'}</span>
+    <span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'SIN RIESGO DETECTADO':'RIESGO'}</span>
     <span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span>
    </div>
-   <div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
-   <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'Las verificaciones incluidas cumplen con los criterios introducidos. Esto no constituye una certificación del engrane.':'Al menos una verificación incluida no cumple o requiere revisión geométrica.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión no es evaluable hasta completar los datos del material y disponer de factores Lewis dentro del rango tabulado.'}</p>
+   <div class="bearing-warning"><b>Verificaciones no incluidas</b><ul><li>Resistencia superficial y picadura por contacto: NO EVALUADA.</li><li>Durabilidad superficial, desgaste y scuffing: NO EVALUADOS.</li><li>La continuidad geométrica solo indica que la relación de contacto es igual o mayor que 1; no demuestra capacidad resistente de las superficies.</li></ul></div><div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
+   <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'La verificación preliminar de flexión cumple el factor de seguridad requerido y no se detecta riesgo geométrico de socavado. La resistencia superficial por contacto no ha sido evaluada.':'El conjunto NO cumple todos los criterios configurados: revisa el factor de seguridad a flexión y/o el riesgo geométrico de socavado. La resistencia superficial por contacto tampoco ha sido evaluada.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión no es evaluable hasta completar los datos del material y disponer de factores Lewis dentro del rango tabulado.'}</p>
   </section>`;
  }
  $('#gearCalculate').addEventListener('click',()=>{try{lastInput=input();const result=calculateSpurGearPair(lastInput);render(result);$('#gearErrors').textContent='';notify('Cálculo de engranes actualizado.')}catch(e){$('#gearErrors').textContent=e.message;$('#gearResults').innerHTML='<h2>Resultados del análisis</h2><div class="empty">No se pudo completar el cálculo con los datos actuales.</div>'; }},{signal});
