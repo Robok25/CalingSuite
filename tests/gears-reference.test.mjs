@@ -16,6 +16,7 @@ const benchmark = {
   dynamicFactor: 1,
   loadDistributionFactor: 1,
   requiredSafetyFactor: 1.5,
+  requiredContactSafetyFactor: 1.5,
   allowableBendingPinion: 500,
   allowableBendingGear: 500,
   elasticModulusPinion: 207000,
