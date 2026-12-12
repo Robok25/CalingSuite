@@ -80,22 +80,32 @@ class FrustumStiffnessTests(unittest.TestCase):
 
 
     def test_nasa_appendix_c_seven_element_compression_zone(self):
-        # NASA/TM-20250005284 Appendix C, Eqs. (C.5), (C.8), (C.11),
-        # (C.18), (C.21), (C.24), (C.27), and reported result (C.29).
-        # Individual published stiffnesses are rounded, so use a 2 ppm tolerance.
-        published_elements_lbf_per_in = [
-            10_697_723.5641,
-            26_060_911.7106,
-            161_571_728.376,
-            69_552_630.2608,
-            314_376_726.529,
-            25_122_134.4416,
-            68_460_194.9079,
+        # NASA/TM-20250005284 Appendix C, Eqs. (C.5) through (C.27), and (C.29).
+        # The source rounds some intermediate diameters and element stiffnesses.
+        dh = 0.3835
+        theta = math.radians(30)
+        elements = [
+            ("I",   1.06e7, 0.54375, 0.2100, 10_697_723.5641),
+            ("II",  1.06e7, 0.78624, 0.2100, 26_060_911.7106),
+            ("III", 1.06e7, 1.0287,  0.0500, 161_571_728.376),
+            ("IV",  2.90e7, 1.0864,  0.5675, 69_552_630.2608),
+            ("V",   2.90e7, 1.5311,  0.1825, 314_376_726.529),
+            ("VI",  2.90e7, 0.66507, 0.7500, 25_122_134.4416),
+            ("VII", 2.91e7, 0.5750,  0.0780, 68_460_194.9079),
         ]
-        reproduced = series_stiffness(*published_elements_lbf_per_in)
-        nasa_reported = 4_761_678.0
-        self.assertAlmostEqual(reproduced, nasa_reported,
-                               delta=nasa_reported * 2e-6)
+        calculated = []
+        for name, E, D1, thickness, published in elements:
+            with self.subTest(element=name):
+                actual = frustum_stiffness_closed(E, D1, dh, thickness, theta)
+                self.assertAlmostEqual(actual, published, delta=published * 1e-8)
+                calculated.append(actual)
+
+        # Seven frusta are in series. The small residual is caused by rounded
+        # dimensions/stiffnesses printed in the NASA worked example.
+        reproduced_kc = series_stiffness(*calculated)
+        nasa_reported_kc = 4_761_678.0  # lbf/in, Eq. (C.29)
+        self.assertAlmostEqual(reproduced_kc, nasa_reported_kc,
+                               delta=nasa_reported_kc * 2e-6)
 
     def test_closed_form_matches_independent_integral(self):
         cases = [
