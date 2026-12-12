@@ -166,6 +166,16 @@ Se incorporó en `assets/js/fastener-stiffness.mjs` la función `calculateSblif`
 
 El camino comprimido restante se obtiene de los tramos fuera de los planos de carga; permite comprobar de forma independiente la identidad `n = 1 - Ka/Kcomp`. El factor de rigidez es `phi = Kb/(Kb + Ka)` y la fracción de carga externa que incrementa la tensión del tornillo es `n*phi`.
 
+### 6.2 Aproximación SBLIF a partir de la zona comprimida
+
+También se implementó `calculateSblifUsingCompressionApproximation`. Esta función toma la geometría de frustas calculada para (K_c), exige que los planos de carga coincidan con límites de segmentos (que pueden generarse mediante `splitPositions`) y calcula el SBLIF usando las flexibilidades de los segmentos situados entre esos planos.
+
+Esta segunda vía reproduce la aproximación analítica utilizada en el ejemplo NASA del Apéndice C: sustituye (K_a) por (K_c) y usa las frustas de la zona comprimida para aproximar los subcaminos. **El resultado siempre se etiqueta como aproximación**; no debe presentarse como una determinación física exacta de (K_a). NASA explica expresamente esta sustitución y sus limitaciones en el Apéndice B.
+
+El motor conserva así dos vías distintas:
+- Camino axial explícito por miembros y áreas efectivas: (K_a) y SBLIF de un modelo 1D de tensión.
+- Aproximación basada en frustas de compresión: (K_c) como sustituto de (K_a), con advertencia explícita.
+
 Este método corresponde al modelo axial unidimensional de NASA/TM-20250005284, ecuaciones (30)–(33) y (51)–(53). Los planos de carga siguen requiriendo criterio de ingeniería; las áreas efectivas deben proceder de la geometría real del miembro y no del campo de compresión. El método no representa flexión de placas, *prying*, trayectorias múltiples ni concentraciones locales. NASA advierte que sustituir `Ka` por `Kc` es una aproximación porque el camino de carga a tensión incorpora también la estructura entre la zona comprimida y el punto donde se aplica la carga.
 
 ## 7. Precarga y torque: tratamiento separado
@@ -276,11 +286,11 @@ El algoritmo:
 5. calcula la rigidez de cada segmento con la ecuación frustal;
 6. combina flexibilidades en serie para obtener (K_c).
 
-El módulo también incluye funciones puras para rigidez axial del tornillo por tramos y para el factor ideal de reparto cuando (K_a) ya se conoce explícitamente. La función de reparto requiere (K_a) como entrada independiente; no infiere ni sustituye (K_a) por (K_c).
+El módulo también incluye funciones puras para rigidez axial del tornillo por tramos, SBLIF con camino de tensión explícito y SBLIF aproximado usando la zona comprimida. Las dos últimas funciones están separadas y la segunda devuelve una advertencia de aproximación.
 
-**Límites deliberados:** el motor requiere dos conos que se encuentren dentro del paquete, salvo el límite cilíndrico con diámetros de apoyo iguales. Si la intersección queda fuera, devuelve error en lugar de extrapolar. Si se proporciona diámetro exterior y el cono lo rebasa, rechaza el caso porque no resuelve el recorte por borde. Sin diámetro exterior, declara como hipótesis que no hay truncamiento lateral. No resuelve todavía arandelas con geometría no circular, avellanados generales, varios agujeros, interferencia entre conos de tornillos vecinos, flexión de placa, *prying*, ni (K_a)/SBLIF.
+**Límites deliberados:** el motor requiere dos conos que se encuentren dentro del paquete, salvo el límite cilíndrico con diámetros de apoyo iguales. Si la intersección queda fuera, devuelve error en lugar de extrapolar. Si se proporciona diámetro exterior y el cono lo rebasa, rechaza el caso porque no resuelve el recorte por borde. Sin diámetro exterior, declara como hipótesis que no hay truncamiento lateral. No resuelve todavía arandelas con geometría no circular, avellanados generales, varios agujeros, interferencia entre conos de tornillos vecinos, flexión de placa, *prying* ni una geometría tridimensional exacta del camino de tensión.
 
-Las pruebas de `tests/fastener-stiffness.test.mjs` ejercitan el propio módulo JavaScript y contrastan la flexibilidad multicapa con integración numérica compuesta de Simpson, calculada independientemente. Incluyen asimetría, inversión del paquete, límite cilíndrico, rechazo de intersección no física, recorte por borde, rigidez de tornillo por tramos y uso explícito de (K_a).
+Las pruebas de `tests/fastener-stiffness.test.mjs` ejercitan el propio módulo JavaScript y contrastan la flexibilidad multicapa con integración numérica compuesta de Simpson, calculada independientemente. Incluyen asimetría, inversión del paquete, límite cilíndrico, rechazo de intersección no física, recorte por borde, rigidez de tornillo por tramos, SBLIF 1D con perfiles heterogéneos y reproducción del SBLIF≈0.30 del ejemplo NASA mediante la aproximación (K_a≈K_c).
 
 ## 9. Casos que deben permanecer fuera del primer alcance
 
