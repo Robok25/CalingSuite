@@ -189,7 +189,9 @@ export function mountBearings(root, notify = () => {}) {
       const f0 = num(root,'brF0'), ratio = f0*Fa/(C0/1000), vals = interpolateFactors(ratio,$(root,'#brClearance').value);
       [threshold,appliedX,appliedY]=vals;
       P = (Fr > 0 && Fa/Fr <= threshold) ? Fr : appliedX*Fr + appliedY*Fa;
-      factorExplanation = 'SKF Tabla 9 · f₀Fa/C₀ = '+fmt(ratio,3)+'; e = '+fmt(threshold,3)+'; X = '+fmt(appliedX,3)+'; Y = '+fmt(appliedY,3)+'. Interpolación lineal de tabla.';
+      const loadRatio = Fr > 0 ? Fa/Fr : Infinity;
+      const branch = Fr > 0 && loadRatio <= threshold ? 'Fa/Fr ≤ e: P = Fr (la carga axial no incrementa P en esta región)' : 'Fa/Fr > e: P = X·Fr + Y·Fa';
+      factorExplanation = 'SKF Tabla 9 · Fr = '+fmt(Fr/1000,3)+' kN; Fa = '+fmt(Fa/1000,3)+' kN; C₀ = '+fmt(C0/1000,3)+' kN; f₀ = '+fmt(f0,3)+'; juego = '+esc($(root,'#brClearance').value)+'. Relación f₀Fa/C₀ = '+fmt(ratio,4)+'; e = '+fmt(threshold,4); X = '+fmt(appliedX,4)+'; Y = '+fmt(appliedY,4)+'; Fa/Fr = '+(Number.isFinite(loadRatio)?fmt(loadRatio,4):'∞')+'. '+branch+'. P = '+fmt(P/1000,4)+' kN. Factores obtenidos por interpolación lineal de la tabla.';
       $(root,'#brX').value=fmt(appliedX,4); $(root,'#brY').value=fmt(appliedY,4);
     }
     const P0 = family === 'ball' ? Math.max(Fr, 0.6*Fr + 0.5*Fa) : Math.max(Fr, X0*Fr + Y0*Fa);
