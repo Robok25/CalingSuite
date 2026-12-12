@@ -35,6 +35,14 @@ function future(id){const s=specialties.find(x=>x.id===id);breadcrumb.textConten
 function navigate(id){sidebar.classList.remove('open');if(id==='dashboard')dashboard();else if(id==='mechanical')mechanical();else if(id==='calculators'){breadcrumb.textContent='BIBLIOTECA DE CÁLCULOS';setActive(id);content.innerHTML='<div class="eyebrow">BIBLIOTECA TÉCNICA</div><h1 class="view-title">Biblioteca de cálculos</h1><p class="view-copy">Explora las herramientas disponibles por especialidad.</p><button class="specialty" data-specialty="mechanical"><div class="specialty-icon">⚙</div><h3>Ingeniería mecánica</h3><p>Cálculo, dimensionamiento y verificación de diseño.</p><div class="card-foot"><span>ABRIR BIBLIOTECA</span><b>↗</b></div></button>';content.querySelector('[data-specialty]').addEventListener('click',mechanical)}else if(id==='projects'){breadcrumb.textContent='PROYECTOS';setActive(id);content.innerHTML='<div class="eyebrow">WORKSPACE</div><h1 class="view-title">Proyectos</h1><p class="view-copy">Organiza cálculos, revisiones y documentación por proyecto o conjunto mecánico.</p><div class="empty">La gestión de proyectos se integrará después de establecer los primeros módulos de cálculo.</div>'}else future(id)}
 document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.nav)));
 $('#menuToggle').addEventListener('click',()=>sidebar.classList.toggle('open'));
+// Selecciona el valor completo de los campos numéricos al enfocarlos o hacer clic.
+function selectNumericValue(event){
+ const field=event.target;
+ if(!(field instanceof HTMLInputElement)||field.type!=='number'||field.readOnly||field.disabled)return;
+ requestAnimationFrame(()=>{if(document.activeElement===field){try{field.select()}catch{}}});
+}
+document.addEventListener('focusin',selectNumericValue);
+document.addEventListener('pointerup',selectNumericValue);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sidebar.classList.remove('open')});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 dashboard();
