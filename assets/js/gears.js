@@ -1,6 +1,7 @@
 import {installFieldHelp} from './field-help.js';
 import {calculateSpurGearPair} from './gears.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+const fmtMaybe=(v,d=2)=>Number.isFinite(v)?fmt(v,d):'—';
 const val=(root,id)=>root.querySelector('#'+id)?.value??'';
 const num=(root,id)=>Number(val(root,id));
 export function mountGears(root,notify=()=>{}){
@@ -39,7 +40,7 @@ export function mountGears(root,notify=()=>{}){
  <p><b>Relación:</b> i = z₂ / z₁; n₂ = n₁ / i; T = 9550 P / n.</p>
  <p><b>Geometría estándar:</b> d = mz; dₐ = m(z + 2); dᶠ = m(z − 2.5); dᵦ = d cos α; a = m(z₁ + z₂)/2.</p>
  <p><b>Fuerzas:</b> Fₜ = 2T₁/d₁; Fᵣ = Fₜ tan α; Fₐ = 0 para engranes rectos.</p>
- <p><b>Flexión Lewis preliminar:</b> σF = Fₜ Kₒ Kᵥ Kₘ /(b m Y), con Y = 0.484 − 2.87/z para dentado estándar de 20°.</p>
+ <p><b>Flexión Lewis preliminar:</b> σF = Fₜ Kₒ Kᵥ Kₘ /(b m Y). Para el perfil estándar de 20° se usa el factor Y tabulado de Shigley (tabla 14-2), con interpolación lineal entre dientes tabulados.</p>
  <p><b>Relación de contacto:</b> εα = longitud de trayectoria de contacto / paso base. Se busca εα ≥ 1.</p>
  <p><b>No incluido:</b> verificación de contacto/picadura, AGMA 2001/2101 o ISO 6336, fatiga detallada, lubricación, desgaste, temperatura, interferencia por herramienta específica, corrección de perfil, backlash, tolerancias, ejes, rodamientos ni carcasa.</p></section>`;
  installFieldHelp(root,{
@@ -70,10 +71,10 @@ export function mountGears(root,notify=()=>{}){
   <div class="result-group"><h3>Velocidad, par y fuerzas</h3><div class="result-grid">
   ${metric('Velocidad de salida',fmt(r.kinematics.outputRPM,2),'rpm')}${metric('Par de entrada',fmt(r.kinematics.torque1,3),'N·m')}${metric('Par ideal de salida',fmt(r.kinematics.torque2,3),'N·m')}${metric('Fuerza tangencial Fₜ',fmt(r.forces.tangential),'N')}${metric('Fuerza radial Fᵣ',fmt(r.forces.radial),'N')}${metric('Fuerza axial Fₐ',fmt(r.forces.axial),'N')}</div></div>
   <div class="result-group"><h3>Verificación preliminar a flexión · Lewis</h3><div class="result-grid">
-  ${metric('Esfuerzo piñón',fmt(r.bending.stressPinion),'MPa')}${metric('Esfuerzo rueda',fmt(r.bending.stressGear),'MPa')}${metric('Factor de seguridad piñón',r.bending.fsPinion===null?'—':fmt(r.bending.fsPinion),'—')}${metric('Factor de seguridad rueda',r.bending.fsGear===null?'—':fmt(r.bending.fsGear),'—')}${metric('Factor combinado K',fmt(r.bending.K,3),'Kₒ Kᵥ Kₘ')}${metric('Dientes mínimos aproximados',fmt(r.geometry.minTeeth,1),'20° estándar')}</div></div>
+  ${metric('Factor Lewis Y · piñón',fmtMaybe(r.bending.Y1,3),'—')}${metric('Factor Lewis Y · rueda',fmtMaybe(r.bending.Y2,3),'—')}${metric('Esfuerzo piñón',fmtMaybe(r.bending.stressPinion),'MPa')}${metric('Esfuerzo rueda',fmtMaybe(r.bending.stressGear),'MPa')}${metric('Factor de seguridad piñón',r.bending.fsPinion===null?'—':fmt(r.bending.fsPinion),'—')}${metric('Factor de seguridad rueda',r.bending.fsGear===null?'—':fmt(r.bending.fsGear),'—')}${metric('Factor combinado K',fmt(r.bending.K,3),'Kₒ Kᵥ Kₘ')}${metric('Dientes mínimos aproximados',fmt(r.geometry.minTeeth,1),'20° estándar')}</div></div>
   <div class="bearing-checks"><span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTACTO ${r.checks.contactRatio?'OK':'REVISAR'}</span><span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'OK':'RIESGO'}</span><span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span></div>
   <div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
-  <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'Las verificaciones incluidas cumplen con los criterios introducidos. Esto no constituye una certificación del engrane.':'Al menos una verificación incluida no cumple o requiere revisión geométrica.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión queda pendiente de los esfuerzos admisibles del material.'}</p>`;
+  <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'Las verificaciones incluidas cumplen con los criterios introducidos. Esto no constituye una certificación del engrane.':'Al menos una verificación incluida no cumple o requiere revisión geométrica.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión no es evaluable hasta completar los datos del material y disponer de factores Lewis dentro del rango tabulado.'}</p>`;
  }
  $('#gearCalculate').addEventListener('click',()=>{try{lastInput=input();const result=calculateSpurGearPair(lastInput);render(result);$('#gearErrors').textContent='';notify('Cálculo de engranes actualizado.')}catch(e){$('#gearErrors').textContent=e.message;$('#gearResults').innerHTML='<h2>Resultados del análisis</h2><div class="empty">No se pudo completar el cálculo con los datos actuales.</div>'; }},{signal});
  $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1}))$('#'+id).value=value;setMode('guided');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
