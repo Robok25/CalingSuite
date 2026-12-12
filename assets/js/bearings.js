@@ -199,7 +199,7 @@ export function mountBearings(root, notify = () => {}) {
     const requiredRevsMillion = 60*rpm*targetHours/1e6;
     const requiredC = P*Math.pow(requiredRevsMillion,1/p);
     const s0 = C0/P0;
-    const lifeEvaluable = isGuidedBearingLifeEvaluable({radialLoad:Fr,axialLoad:Fa,mode:experienceMode,factorMode,manufacturer:selectedItem?.brand,family:selectedItem?.family,f0:Number($(root,'#brF0').value)});
+    const lifeEvaluable = isGuidedBearingLifeEvaluable({radialLoad:Fr,axialLoad:Fa,mode:experienceMode,factorMode,manufacturer:selectedItem?.brand,family:selectedItem?.family,f0:Number($(root,'#brF0').value),factorSource:$(root,'#brFactorSource').value});
     const lifeOK = lifeEvaluable && L10h >= targetHours, staticOK = s0 >= s0req, speedOK = rpm <= nLimit;
     const allOK = lifeEvaluable && lifeOK && staticOK && speedOK, ratio = lifeEvaluable ? Math.min(100, L10h/targetHours*100) : 0;
     const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
