@@ -1,5 +1,6 @@
 import {installFieldHelp} from './field-help.js';
 import {calculateSpurGearPair} from './gears.mjs';
+import {installTechnicalVisual} from './technical-visuals.js';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmtMaybe=(v,d=2)=>Number.isFinite(v)?fmt(v,d):'—';
 const val=(root,id)=>root.querySelector('#'+id)?.value??'';
@@ -58,6 +59,7 @@ export function mountGears(root,notify=()=>{}){
   gDynamic:{title:'Factor dinámico (Kᵥ)',body:'Representa cargas adicionales asociadas con errores de fabricación, vibración y dinámica del engrane. No se determina solo con las RPM.'},
   gDistribution:{title:'Factor de distribución de carga (Kₘ)',body:'Considera que la carga puede no repartirse uniformemente a lo largo del ancho del diente por desalineación o deformación.'}
  });
+ installTechnicalVisual(root,'gears');
  const guided=$('#gearGuided'),advanced=$('#gearAdvanced'),advancedFields=$('#gearAdvancedFields'),guidedFactor=$('#gearGuidedFactor');
  function setMode(next){if(next===mode)return;if(next==='advanced'){const combined=num(root,'gCombined');$('#gService').value=combined;$('#gDynamic').value=1;$('#gDistribution').value=1;}else{const combined=num(root,'gService')*num(root,'gDynamic')*num(root,'gDistribution');$('#gCombined').value=combined;}mode=next;guided.classList.toggle('active',mode==='guided');advanced.classList.toggle('active',mode==='advanced');advancedFields.hidden=mode!=='advanced';guidedFactor.hidden=mode!=='guided';}
  guided.addEventListener('click',()=>setMode('guided'),{signal});advanced.addEventListener('click',()=>setMode('advanced'),{signal});
