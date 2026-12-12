@@ -6,7 +6,8 @@ import {
   calculateBoltAxialStiffness,
   calculateLoadSharingFactor,
   calculateSblif,
-  calculateSblifUsingCompressionApproximation
+  calculateSblifUsingCompressionApproximation,
+  analyzePreloadedJoint
 } from "../assets/js/fastener-stiffness.mjs";
 
 function area(diameter, holeDiameter) {
@@ -263,6 +264,72 @@ test("compression-based SBLIF requires loading planes to split frustum elements"
     loadingPlaneEnd: 17,
     boltStiffness: 1e6
   }), (error) => error.code === "LOAD_PLANES_MUST_SPLIT_ELEMENTS");
+});
+
+test("guided and advanced representations produce identical results for identical effective inputs", () => {
+  const common = {
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, boltElasticModulus: 200000,
+    holeDiameter: 11, topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30, loadingPlaneStart: 0, loadingPlaneEnd: 30,
+    axialLoad: 20000, shearLoad: 4000, frictionCoefficient: 0.15,
+    frictionPlanes: 1, requiredSafetyFactor: 2, shearPlane: "thread"
+  };
+  const guided = analyzePreloadedJoint({
+    ...common,
+    layers: [{ id: "homogeneous", thickness: 30, elasticModulus: 200000 }]
+  });
+  const advanced = analyzePreloadedJoint({
+    ...common,
+    layers: [
+      { id: "plate-1", thickness: 15, elasticModulus: 200000 },
+      { id: "plate-2", thickness: 15, elasticModulus: 200000 }
+    ]
+  });
+  for (const key of [
+    "boltStiffness", "compressionStiffness", "sblif", "stiffnessFactor",
+    "loadFraction", "preload", "torque", "boltTension", "vonMises",
+    "separationLoad", "slipCapacity"
+  ]) {
+    assert.ok(Math.abs(guided[key] - advanced[key]) <= 1e-10 * Math.max(1, Math.abs(guided[key])), key);
+  }
+  assert.deepEqual(guided.checks, advanced.checks);
+});
+
+test("two-layer material change affects compression stiffness through series frusta", () => {
+  const common = {
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, boltElasticModulus: 200000,
+    holeDiameter: 11, topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30, loadingPlaneStart: 0, loadingPlaneEnd: 30,
+    axialLoad: 0, shearLoad: 0, frictionCoefficient: 0.15,
+    frictionPlanes: 1, requiredSafetyFactor: 2
+  };
+  const steel = analyzePreloadedJoint({
+    ...common,
+    layers: [{ thickness: 30, elasticModulus: 200000 }]
+  });
+  const mixed = analyzePreloadedJoint({
+    ...common,
+    layers: [
+      { thickness: 15, elasticModulus: 200000 },
+      { thickness: 15, elasticModulus: 70000 }
+    ]
+  });
+  assert.ok(mixed.compressionStiffness < steel.compressionStiffness);
+  assert.notEqual(mixed.loadFraction, steel.loadFraction);
+});
+
+test("preloaded-joint engine rejects nonphysical cone geometry instead of extrapolating", () => {
+  assert.throws(() => analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, boltElasticModulus: 200000,
+    holeDiameter: 11, topSupportDiameter: 18, bottomSupportDiameter: 40,
+    coneAngleDeg: 30, layers: [{ thickness: 5, elasticModulus: 200000 }]
+  }), /do not intersect inside/);
 });
 
 test("rejects invalid layer properties", () => {
