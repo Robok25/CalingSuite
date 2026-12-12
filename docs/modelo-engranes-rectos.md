@@ -21,7 +21,7 @@ Los valores iniciales de la interfaz son un ejemplo editable, no una selección 
 - Distancia entre centros: (a=m(z_1+z_2)/2).
 - Fuerzas en engranes rectos: (F_t=2T_1/d_1), (F_r=F_t\tan\alpha), (F_a=0).
 - Relación de contacto transversal: longitud de trayectoria de contacto dividida entre paso base.
-- Lewis preliminar para dentado estándar de 20°: (sigma_F=F_tK_oK_vK_m/(bmY)). El factor Y se obtiene de la tabla 14-2 de Shigley (20° full-depth), con interpolación lineal entre cantidades de dientes tabuladas; para 400 dientes o más se usa el límite de cremallera Y=0.485. No se extrapola por debajo de 12 dientes.
+- Lewis preliminar para dentado estándar de 20°: (sigma_F=F_tK_oK_vK_m/(bmY)). El factor Y se obtiene de la tabla 14-2 de Shigley (20° full-depth), con interpolación lineal entre cantidades de dientes tabuladas; para más de 400 dientes se usa el límite de cremallera Y=0.485. No se extrapola por debajo de 12 dientes.
 
 ## Validación numérica independiente
 
