@@ -255,6 +255,30 @@ El programa comprueba:
 
 Estos oráculos verifican la ecuación de rigidez, la suma en serie y la reconstrucción geométrica del caso específico NASA del Apéndice C, incluyendo la intersección asimétrica de los conos y la partición en siete segmentos. **No** validan todavía un generador genérico para cualquier configuración de placas/arandelas, la selección física de (K_a), el factor de introducción de carga ni el modelo completo de separación. Esas pruebas siguen pendientes.
 
+## 8.6 Motor geométrico genérico inicial (JavaScript)
+
+Se agregó `assets/js/fastener-stiffness.mjs` como módulo puro, separado de la interfaz. No está conectado todavía al cálculo de producción.
+
+El motor recibe:
+- diámetro del agujero pasante;
+- diámetro efectivo de apoyo superior e inferior;
+- semiángulo común de expansión de los conos;
+- lista ordenada de capas, cada una con espesor y módulo elástico (y diámetro exterior opcional para detectar truncamiento por borde).
+
+El algoritmo:
+1. valida dimensiones y propiedades;
+2. calcula el espesor total del paquete;
+3. determina la intersección asimétrica de los conos mediante la Ec. (D.6);
+4. divide cada capa que cruce el plano de intersección;
+5. calcula la rigidez de cada segmento con la ecuación frustal;
+6. combina flexibilidades en serie para obtener (K_c).
+
+El módulo también incluye funciones puras para rigidez axial del tornillo por tramos y para el factor ideal de reparto cuando (K_a) ya se conoce explícitamente. La función de reparto requiere (K_a) como entrada independiente; no infiere ni sustituye (K_a) por (K_c).
+
+**Límites deliberados:** el motor requiere dos conos que se encuentren dentro del paquete, salvo el límite cilíndrico con diámetros de apoyo iguales. Si la intersección queda fuera, devuelve error en lugar de extrapolar. Si se proporciona diámetro exterior y el cono lo rebasa, rechaza el caso porque no resuelve el recorte por borde. Sin diámetro exterior, declara como hipótesis que no hay truncamiento lateral. No resuelve todavía arandelas con geometría no circular, avellanados generales, varios agujeros, interferencia entre conos de tornillos vecinos, flexión de placa, *prying*, ni (K_a)/SBLIF.
+
+Las pruebas de `tests/fastener-stiffness.test.mjs` ejercitan el propio módulo JavaScript y contrastan la flexibilidad multicapa con integración numérica compuesta de Simpson, calculada independientemente. Incluyen asimetría, inversión del paquete, límite cilíndrico, rechazo de intersección no física, recorte por borde, rigidez de tornillo por tramos y uso explícito de (K_a).
+
 ## 9. Casos que deben permanecer fuera del primer alcance
 
 - carga excéntrica, momento, flexión de placa y *prying*;
