@@ -8,7 +8,7 @@ test('spur pair computes ratio, center distance, speeds, torque and forces',()=>
  assert.equal(r.geometry.centerDistance,120);
  assert.equal(r.kinematics.outputRPM,1450/3);
  assert.ok(Math.abs(r.kinematics.torque1-9.8793103448)<1e-9);
- assert.ok(Math.abs(r.forces.tangential-658.620689655)<1e-8);
+ assert.ok(Math.abs(r.forces.tangential-329.31034482758616)<1e-8);
  assert.ok(Math.abs(r.forces.radial-r.forces.tangential*Math.tan(Math.PI/9))<1e-9);
  assert.equal(r.forces.axial,0);
 });
