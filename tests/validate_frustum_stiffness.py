@@ -78,6 +78,25 @@ class FrustumStiffnessTests(unittest.TestCase):
         actual = frustum_stiffness_closed(E, D1, dh, t, theta)
         self.assertAlmostEqual(actual, expected, delta=expected * 1e-8)
 
+
+    def test_nasa_appendix_c_seven_element_compression_zone(self):
+        # NASA/TM-20250005284 Appendix C, Eqs. (C.5), (C.8), (C.11),
+        # (C.18), (C.21), (C.24), (C.27), and reported result (C.29).
+        # Individual published stiffnesses are rounded, so use a 2 ppm tolerance.
+        published_elements_lbf_per_in = [
+            10_697_723.5641,
+            26_060_911.7106,
+            161_571_728.376,
+            69_552_630.2608,
+            314_376_726.529,
+            25_122_134.4416,
+            68_460_194.9079,
+        ]
+        reproduced = series_stiffness(*published_elements_lbf_per_in)
+        nasa_reported = 4_761_678.0
+        self.assertAlmostEqual(reproduced, nasa_reported,
+                               delta=nasa_reported * 2e-6)
+
     def test_closed_form_matches_independent_integral(self):
         cases = [
             (200_000.0, 18.0, 11.0, 10.0, math.radians(30)),
