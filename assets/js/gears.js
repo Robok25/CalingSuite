@@ -19,6 +19,7 @@ export function mountGears(root,notify=()=>{}){
  <div class="field-grid bearing-fields">
  <label>Potencia transmitida <span>kW</span><input id="gPower" type="number" min=".001" step="any" value="1.5"></label>
  <label>Velocidad de entrada <span>rpm</span><input id="gRPM" type="number" min=".1" step="any" value="1450"></label>
+ <label>Vida objetivo <span>horas</span><input id="gLifeHours" type="number" min="1" step="1" value="10000"></label>
  <label>Dientes del piñón z₁ <span>—</span><input id="gZ1" type="number" min="6" step="1" value="20"></label>
  <label>Dientes de la rueda z₂ <span>—</span><input id="gZ2" type="number" min="6" step="1" value="60"></label>
  <label>Tamaño del diente (m) <span>mm</span><select id="gModule"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>2.5</option><option selected>3</option><option value="3.175">3.175 · 8 DP (conversión)</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></label>
@@ -40,6 +41,9 @@ export function mountGears(root,notify=()=>{}){
   <option value="1045-normalized">AISI 1045 · normalizado</option>
   <option value="1045-qt">AISI 1045 · templado y revenido</option>
   <option value="4140-qt">AISI 4140 · templado y revenido</option>
+  <option value="8620-carburized">AISI 8620 · cementado y templado</option>
+  <option value="9310-carburized">AISI 9310 · cementado y templado</option>
+  <option value="4140-nitrided">AISI 4140 · nitrurado</option>
  </select></label>
  <label>Material de la rueda <span>CATÁLOGO</span><select id="gMaterial2">
   <option value="generic" selected>Acero genérico · sin grado definido</option>
@@ -80,6 +84,7 @@ export function mountGears(root,notify=()=>{}){
  <p><b>Relación de contacto:</b> εα = longitud de trayectoria de contacto / paso base. Se busca εα ≥ 1.</p>
  <p><b>No incluido:</b> cálculo automático de admisibles y factores de vida AGMA, ISO 6336 y fatiga detallada, lubricación, desgaste, temperatura, interferencia por herramienta específica, corrección de perfil, backlash, tolerancias, ejes, rodamientos ni carcasa.</p></section>`;
  installFieldHelp(root,{
+  gLifeHours:{title:'Vida objetivo de operación',body:'Horas acumuladas de funcionamiento bajo la condición de carga y velocidad indicadas. Se usa para contar ciclos de engrane por diente; todavía no aplica el factor de vida AGMA.'},
   gZ1:{title:'Cantidad de dientes del piñón',body:'Cuenta los dientes del engrane pequeño que transmite el movimiento. El subíndice 1 identifica al piñón.',example:'20 dientes.'},
   gZ2:{title:'Cantidad de dientes de la rueda',body:'Cuenta los dientes del engrane conducido. Junto con los dientes del piñón determina la relación de transmisión.',example:'60 dientes.'},
   gModule:{title:'Tamaño del diente (módulo, m)',body:'El módulo indica el tamaño de los dientes y debe ser igual en ambos engranes para que engranen correctamente. Si partes de un engrane existente, consulta su plano o catálogo.',example:'3 mm.'},
@@ -119,6 +124,9 @@ export function mountGears(root,notify=()=>{}){
  guided.addEventListener('click',()=>setMode('guided'),{signal});advanced.addEventListener('click',()=>setMode('advanced'),{signal});
  function input(){return {powerKW:num(root,'gPower'),inputRPM:num(root,'gRPM'),pinonTeeth:num(root,'gZ1'),gearTeeth:num(root,'gZ2'),module:num(root,'gModule'),faceWidth:num(root,'gWidth'),pressureAngleDeg:num(root,'gAngle'),requiredSafetyFactor:num(root,'gFS'),requiredContactSafetyFactor:num(root,'gContactFS'),allowableBendingPinion:val(root,'gAllow1'),allowableBendingGear:val(root,'gAllow2'),elasticModulusPinion:val(root,'gE1'),poissonPinion:val(root,'gNu1'),elasticModulusGear:val(root,'gE2'),poissonGear:val(root,'gNu2'),allowableContactPinion:val(root,'gContactAllow1'),allowableContactGear:val(root,'gContactAllow2'),contactSizeFactor:num(root,'gContactSize'),surfaceConditionFactor:num(root,'gSurface'),serviceFactor:mode==='advanced'?num(root,'gService'):num(root,'gCombined'),dynamicFactor:mode==='advanced'?num(root,'gDynamic'):1,loadDistributionFactor:mode==='advanced'?num(root,'gDistribution'):1};}
  function render(r){
+  const lifeHours=num(root,'gLifeHours');
+  const pinionCycles=num(root,'gRPM')*60*lifeHours;
+  const gearCycles=r.kinematics.outputRPM*60*lifeHours;
   const hardFail=Object.values(r.checks).some(v=>v===false);
   const incomplete=Object.values(r.checks).some(v=>v===null);
   const status=hardFail?'NO CUMPLE':incomplete?'VERIFICACIÓN PARCIAL':'CUMPLE';
@@ -155,6 +163,11 @@ export function mountGears(root,notify=()=>{}){
     ${line('Fuerza radial Fᵣ',fmt(r.forces.radial)+' N')}
     ${line('Fuerza axial Fₐ',fmt(r.forces.axial)+' N')}
    </div>
+   <h3>Vida de diseño y ciclos de carga</h3><div class="result-lines">
+    ${line('Vida objetivo',fmt(lifeHours,0)+' h')}
+    ${line('Ciclos por diente · piñón',fmt(pinionCycles,0))}
+    ${line('Ciclos por diente · rueda',fmt(gearCycles,0))}
+   </div><p class="hint">Conteo cinemático: una carga por revolución de cada engrane, suponiendo operación continua, sentido constante y engrane permanentemente cargado. No se ha aplicado ZN ni ningún factor de vida AGMA.</p>
    <h3>Verificación preliminar a flexión · Lewis</h3><div class="result-lines">
     ${line('Factor Lewis Y · piñón',fmtMaybe(r.bending.Y1,3))}
     ${line('Factor Lewis Y · rueda',fmtMaybe(r.bending.Y2,3))}
@@ -184,10 +197,10 @@ export function mountGears(root,notify=()=>{}){
     <span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'SIN RIESGO DETECTADO':'RIESGO'}</span>
     <span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span><span class="check-pill ${r.checks.contact===null?'pending':r.checks.contact?'pass':'fail'}">CONTACTO AGMA ${r.checks.contact===null?'NO EVALUABLE':r.checks.contact?'CUMPLE':'NO CUMPLE'}</span>
    </div>
-   <div class="bearing-warning"><b>Verificaciones no incluidas</b><ul><li>La ecuación fundamental de esfuerzo de contacto AGMA está implementada; la resistencia admisible requiere datos documentados y factores de vida aún no incorporados.</li><li>Durabilidad superficial, desgaste y scuffing: NO EVALUADOS.</li><li>La continuidad geométrica solo indica que la relación de contacto es igual o mayor que 1; no demuestra capacidad resistente de las superficies.</li></ul></div><div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
+   <div class="bearing-warning"><b>Verificaciones no incluidas</b><ul><li>La ecuación de esfuerzo de contacto es preliminar. El conteo de ciclos se muestra por engrane, pero no se aplica ZN ni se calcula el admisible AGMA de la edición vigente.</li><li>Durabilidad superficial, desgaste y scuffing: NO EVALUADOS.</li><li>La continuidad geométrica solo indica que la relación de contacto es igual o mayor que 1; no demuestra capacidad resistente de las superficies.</li></ul></div><div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
    <p class="bearing-conclusion">${conclusion}</p>
   </section>`;
  }
- $('#gearCalculate').addEventListener('click',()=>{try{lastInput=input();const result=calculateSpurGearPair(lastInput);render(result);$('#gearErrors').textContent='';notify('Cálculo de engranes actualizado.')}catch(e){$('#gearErrors').textContent=e.message;$('#gearResults').innerHTML='<h2>Resultados del análisis</h2><div class="empty">No se pudo completar el cálculo con los datos actuales.</div>'; }},{signal});
- $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gMaterial1:'generic',gMaterial2:'generic',gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gE1:207000,gNu1:.30,gE2:207000,gNu2:.30,gContactAllow1:'',gContactAllow2:'',gContactFS:1.5,gContactSize:1,gSurface:1,gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1}))$('#'+id).value=value;applyMaterial(1);applyMaterial(2);setMode('guided');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
+ $('#gearCalculate').addEventListener('click',()=>{try{if(!Number.isFinite(num(root,'gLifeHours'))||num(root,'gLifeHours')<=0)throw new Error('La vida objetivo debe ser mayor que cero horas.');lastInput=input();const result=calculateSpurGearPair(lastInput);render(result);$('#gearErrors').textContent='';notify('Cálculo de engranes actualizado.')}catch(e){$('#gearErrors').textContent=e.message;$('#gearResults').innerHTML='<h2>Resultados del análisis</h2><div class="empty">No se pudo completar el cálculo con los datos actuales.</div>'; }},{signal});
+ $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gLifeHours:10000,gMaterial1:'generic',gMaterial2:'generic',gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gE1:207000,gNu1:.30,gE2:207000,gNu2:.30,gContactAllow1:'',gContactAllow2:'',gContactFS:1.5,gContactSize:1,gSurface:1,gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1}))$('#'+id).value=value;applyMaterial(1);applyMaterial(2);setMode('guided');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
 }
