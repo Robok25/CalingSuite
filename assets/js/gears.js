@@ -225,7 +225,7 @@ export function mountGears(root,notify=()=>{}){
     ${line('Vida objetivo',fmt(lifeHours,0)+' h')}
     ${line('Ciclos por diente · piñón',fmt(pinionCycles,0))}
     ${line('Ciclos por diente · rueda',fmt(gearCycles,0))}
-   </div><p class="hint">Conteo cinemático: una carga por revolución de cada engrane, suponiendo operación continua, sentido constante y engrane permanentemente cargado. No se ha aplicado ZN ni ningún factor de vida AGMA.</p>
+   </div><p class="hint gear-technical-detail">Conteo cinemático: una carga por revolución de cada engrane, suponiendo operación continua, sentido constante y engrane permanentemente cargado. No se ha aplicado ZN ni ningún factor de vida AGMA.</p>
    <h3>Verificación preliminar a flexión · Lewis</h3><div class="result-lines">
     ${line('Factor Lewis Y · piñón',fmtMaybe(r.bending.Y1,3))}
     ${line('Factor Lewis Y · rueda',fmtMaybe(r.bending.Y2,3))}
@@ -250,10 +250,10 @@ export function mountGears(root,notify=()=>{}){
     ${line('FS superficial requerido',fmt(r.contact.requiredFS,2))}
     ${line('Factores Ks / Cf',fmt(r.contact.sizeFactor,2)+' / '+fmt(r.contact.surfaceFactor,2))}
    </div>
-   <h3>Registro de factores de referencia · E25</h3><div class="result-lines">
+   <div class="gear-e25-result"><h3>Registro de factores de referencia · E25</h3><div class="result-lines">
     ${(()=>{const ids=['YN','ZN','KT','KR','ZR','J1','J2','I'];const labels={YN:'Vida a flexión YN',ZN:'Vida a contacto ZN',KT:'Temperatura KT',KR:'Confiabilidad KR',ZR:'Condición superficial ZR',J1:'Geometría de flexión J₁',J2:'Geometría de flexión J₂',I:'Geometría de contacto I'};const origins={'not-defined':'No definido',user:'Introducido',catalog:'Catálogo / fuente',estimated:'Estimado / propuesto'};return ids.map(id=>line(labels[id],(val(root,'gE25'+id)||'—')+' · '+(origins[val(root,'gE25Origin'+id)]||'No definido'))).join('')})()}
     ${line('Fuente registrada',val(root,'gE25Source')||'No especificada')}
-   </div><p class="hint">Registro documental únicamente. Ninguno de estos valores se utiliza en los esfuerzos ni en los factores de seguridad mostrados. La calificación completa E25 permanece NO EVALUABLE.</p>
+   </div><p class="hint">Registro documental únicamente. Ninguno de estos valores se utiliza en los esfuerzos ni en los factores de seguridad mostrados. La calificación completa E25 permanece NO EVALUABLE.</p></div>
    <h3>Verificaciones realizadas</h3><div class="bearing-checks">
     <span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTINUIDAD GEOMÉTRICA ${r.checks.contactRatio?'OK':'REVISAR'}</span>
     <span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'SIN RIESGO DETECTADO':'RIESGO'}</span>
