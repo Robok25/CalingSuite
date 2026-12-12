@@ -138,3 +138,5 @@
 
 /* Ocultar controles avanzados mientras se usa el modo guiado. */
 [hidden]{display:none!important}
+
+.field-origin{display:inline-block;margin-left:5px;font-size:8px!important;letter-spacing:.04em;color:#d69b56!important;font-weight:700}
