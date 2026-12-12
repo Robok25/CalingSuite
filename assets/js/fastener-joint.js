@@ -26,21 +26,21 @@ export function mountFastenerJoint(root,back){
  <div class="unit-toolbar" style="margin:0 0 14px"><span>Nivel de detalle</span><div class="unit-switch"><button type="button" class="unit-option active" data-joint-mode="guided">Guiado</button><button type="button" class="unit-option" data-joint-mode="advanced">Avanzado</button></div></div>
  <p class="hint" id="jModeDescription">Modo guiado: una capa homogénea, propiedades iniciales propuestas y expansión cónica de 30°. Confirma los diámetros reales de apoyo y agujero antes de usar el resultado.</p>
  <div class="field-grid bearing-fields">
- <label><span>Diámetro del agujero pasante (mm)</span><input id="jHoleDiameter" type="number" min="0.1" step="any" value="11"></label>
- <label><span>Diámetro efectivo de apoyo superior (mm)</span><input id="jTopSupport" type="number" min="0.1" step="any" value="18"></label>
- <label><span>Diámetro efectivo de apoyo inferior (mm)</span><input id="jBottomSupport" type="number" min="0.1" step="any" value="18"></label>
- <label><span>Espesor total comprimido (mm)</span><input id="jMemberLength" type="number" min="0.1" step="any" value="30"></label>
- <label><span>Módulo elástico de la placa (MPa)</span><input id="jEm" type="number" min="1000" step="any" value="200000"></label>
+ <label><span>Diámetro del agujero pasante (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jHoleDiameter" type="number" min="0.1" step="any" value="11"></label>
+ <label><span>Diámetro efectivo de apoyo superior (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jTopSupport" type="number" min="0.1" step="any" value="18"></label>
+ <label><span>Diámetro efectivo de apoyo inferior (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jBottomSupport" type="number" min="0.1" step="any" value="18"></label>
+ <label><span>Espesor total comprimido (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jMemberLength" type="number" min="0.1" step="any" value="30"></label>
+ <label><span>Módulo elástico de la placa (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jEm" type="number" min="1000" step="any" value="200000"></label>
  </div>
  <div id="jAdvancedFields" hidden>
  <div class="field-grid bearing-fields" style="margin-top:12px">
- <label><span>Ángulo de expansión cónica (°)</span><input id="jConeAngle" type="number" min="0" max="89.9" step="any" value="30"></label>
- <label><span>Espesor de placa 1 (mm)</span><input id="jLayer1Thickness" type="number" min="0.1" step="any" value="15"></label>
- <label><span>Módulo placa 1 (MPa)</span><input id="jLayer1E" type="number" min="1000" step="any" value="200000"></label>
- <label><span>Espesor de placa 2 (mm)</span><input id="jLayer2Thickness" type="number" min="0.1" step="any" value="15"></label>
- <label><span>Módulo placa 2 (MPa)</span><input id="jLayer2E" type="number" min="1000" step="any" value="200000"></label>
- <label><span>Plano de carga superior desde cara (mm)</span><input id="jLoadStart" type="number" min="0" step="any" value="0"></label>
- <label><span>Plano de carga inferior desde cara superior (mm)</span><input id="jLoadEnd" type="number" min="0" step="any" value="30"></label>
+ <label><span>Ángulo de expansión cónica (°) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jConeAngle" type="number" min="0" max="89.9" step="any" value="30"></label>
+ <label><span>Espesor de placa 1 (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1Thickness" type="number" min="0.1" step="any" value="15"></label>
+ <label><span>Módulo placa 1 (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1E" type="number" min="1000" step="any" value="200000"></label>
+ <label><span>Espesor de placa 2 (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer2Thickness" type="number" min="0.1" step="any" value="15"></label>
+ <label><span>Módulo placa 2 (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer2E" type="number" min="1000" step="any" value="200000"></label>
+ <label><span>Plano de carga superior desde cara (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadStart" type="number" min="0" step="any" value="0"></label>
+ <label><span>Plano de carga inferior desde cara superior (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadEnd" type="number" min="0" step="any" value="30"></label>
  </div>
  <p class="hint">Avanzado permite representar dos capas elásticas distintas y desplazar los planos de introducción de carga. Las áreas efectivas del camino a tensión aún no se obtienen de una geometría tridimensional; por ello el SBLIF se calcula con la aproximación explícita Kₐ ≈ Kc.</p>
  </div>
@@ -59,6 +59,11 @@ export function mountFastenerJoint(root,back){
  const grade=()=>boltGrades[$('#jGrade').value];
  const factor=()=>unit==='kN'?1000:1;
  const updateMaterial=()=>{const item=selected(),g=grade();$('#jAs').value=item[1].toFixed(2);$('#jSp').value=g.proof.toFixed(0);};
+ const bindInputOrigins=()=>{
+  root.querySelectorAll('#jHoleDiameter,#jTopSupport,#jBottomSupport,#jMemberLength,#jEm,#jConeAngle,#jLayer1Thickness,#jLayer1E,#jLayer2Thickness,#jLayer2E,#jLoadStart,#jLoadEnd').forEach(input=>{
+   input.addEventListener('input',()=>{const origin=input.closest('label')?.querySelector('.field-origin');if(origin)origin.textContent='INTRODUCIDO';});
+  });
+ };
  const applyMode=next=>{
   mode=next;
   root.querySelectorAll('[data-joint-mode]').forEach(button=>button.classList.toggle('active',button.dataset.jointMode===mode));
@@ -143,5 +148,5 @@ export function mountFastenerJoint(root,back){
  const runCalculation=()=>{try{calculate();}catch(error){console.error('Error en cálculo de unión atornillada:',error);const out=$('#jointResults');if(out)out.innerHTML='<section class="panel result-panel fastener-errors"><b>No se pudo completar el cálculo.</b><p>'+String(error?.message||error)+'</p><p>Revisa los datos e inténtalo nuevamente.</p></section>';}};
  $('#jointCalculate').addEventListener('click',event=>{event.preventDefault();const button=$('#jointCalculate');button.classList.remove('is-pressed');void button.offsetWidth;button.classList.add('is-pressed');runCalculation();});
  $('#jointResults').addEventListener('click',()=>{const selection=window.getSelection();if(!selection)return;const range=document.createRange();range.selectNodeContents($('#jointResults'));selection.removeAllRanges();selection.addRange(range);});
- $('#fastenerBack').addEventListener('click',back);updateMaterial();applyMode('guided');
+ $('#fastenerBack').addEventListener('click',back);updateMaterial();bindInputOrigins();applyMode('guided');
 }
