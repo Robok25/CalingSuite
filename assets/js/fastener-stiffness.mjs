@@ -419,8 +419,10 @@ function calculateSblifUsingCompressionApproximation({
 
 /**
  * Complete linear-elastic preloaded-joint analysis used by the UI.
- * This first production integration uses the explicitly labelled Ka ≈ Kc
- * compression-cone surrogate for SBLIF; it is not a 3-D tensile-path solution.
+ * When tensilePathMembers are supplied, SBLIF and Ka are calculated from
+ * the explicit one-dimensional tensile load path. Otherwise the function
+ * retains the labelled compression-cone surrogate for backward compatibility.
+ * Neither method is a 3-D tensile-path solution.
  * Units: N, mm, MPa -> N/mm, N·mm, MPa.
  */
 function analyzePreloadedJoint(input) {
