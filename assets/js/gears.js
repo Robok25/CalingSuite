@@ -31,6 +31,17 @@ export function mountGears(root,notify=()=>{}){
  <label>σF admisible del piñón <span>MPa</span><input id="gAllow1" type="number" min=".1" step="any" placeholder="Dato de material"></label>
  <label>σF admisible de la rueda <span>MPa</span><input id="gAllow2" type="number" min=".1" step="any" placeholder="Dato de material"></label>
  </div><p class="hint">Introduce el esfuerzo admisible de flexión correspondiente al material, tratamiento y vida objetivo. No se infiere a partir de la resistencia a fluencia.</p>
+ <div class="section-head" style="margin-top:20px"><h2>03 · Materiales y resistencia superficial</h2><small>CONTACTO AGMA</small></div>
+ <div class="field-grid bearing-fields">
+ <label>E del piñón <span>MPa</span><input id="gE1" type="number" min=".1" step="any" value="207000"></label>
+ <label>Poisson del piñón <span>—</span><input id="gNu1" type="number" min=".01" max=".49" step=".01" value=".30"></label>
+ <label>E de la rueda <span>MPa</span><input id="gE2" type="number" min=".1" step="any" value="207000"></label>
+ <label>Poisson de la rueda <span>—</span><input id="gNu2" type="number" min=".01" max=".49" step=".01" value=".30"></label>
+ <label>σH admisible del piñón <span>MPa</span><input id="gContactAllow1" type="number" min=".1" step="any" placeholder="Dato de material"></label>
+ <label>σH admisible de la rueda <span>MPa</span><input id="gContactAllow2" type="number" min=".1" step="any" placeholder="Dato de material"></label>
+ <label>Factor de tamaño Ks <span>—</span><input id="gContactSize" type="number" min=".1" step="any" value="1"></label>
+ <label>Condición superficial Cf <span>—</span><input id="gSurface" type="number" min=".1" step="any" value="1"></label>
+ </div><p class="hint">E = 207 000 MPa y ν = 0.30 son valores iniciales típicos de acero, no una identificación automática del material. Confírmalos o sustitúyelos. Los esfuerzos admisibles de contacto deben estar respaldados por material, dureza, tratamiento y vida; no se deducen de la fluencia. Ks y Cf se proponen en 1.00 como hipótesis iniciales.</p>
  <div id="gearGuidedFactor"><label>Factor combinado de carga K <span>—</span><input id="gCombined" type="number" min=".1" step="any" value="1.65"></label><p class="hint">Valor propuesto de ejemplo. En modo Avanzado puedes desglosarlo en factores de servicio, dinámico y distribución.</p></div><div id="gearAdvancedFields" hidden><div class="section-head" style="margin-top:20px"><h2>03 · Factores de aplicación</h2><small>AVANZADO</small></div><div class="field-grid bearing-fields">
  <label>Factor de servicio Kₒ <span>—</span><input id="gService" type="number" min=".1" step="any" value="1.25"></label>
  <label>Factor dinámico Kᵥ <span>—</span><input id="gDynamic" type="number" min=".1" step="any" value="1.1"></label>
@@ -43,7 +54,7 @@ export function mountGears(root,notify=()=>{}){
  <p><b>Geometría estándar:</b> d = mz; dₐ = m(z + 2); dᶠ = m(z − 2.5); dᵦ = d cos α; a = m(z₁ + z₂)/2.</p>
  <p><b>Fuerzas:</b> Fₜ = 2T₁/d₁; Fᵣ = Fₜ tan α; Fₐ = 0 para engranes rectos.</p>
  <p><b>Flexión Lewis preliminar:</b> σF = Fₜ Kₒ Kᵥ Kₘ /(b m Y). Para el perfil estándar de 20° se usa el factor Y tabulado de Shigley (tabla 14-2), con interpolación lineal entre dientes tabulados.</p>
- <p><b>Relación de contacto:</b> εα = longitud de trayectoria de contacto / paso base. Se busca εα ≥ 1.</p>
+ <p><b>Contacto AGMA preliminar:</b> σH = ZE √[Ft Ko Kv Ks KH Cf /(d₁ b I)]; ZE = √{1 / [π((1−ν₁²)/E₁ +(1−ν₂²)/E₂)]}; I = (cos α sin α / 2) · z₂/(z₁+z₂).</p>\n <p><b>Relación de contacto:</b> εα = longitud de trayectoria de contacto / paso base. Se busca εα ≥ 1.</p>
  <p><b>No incluido:</b> verificación de contacto/picadura, AGMA 2001/2101 o ISO 6336, fatiga detallada, lubricación, desgaste, temperatura, interferencia por herramienta específica, corrección de perfil, backlash, tolerancias, ejes, rodamientos ni carcasa.</p></section>`;
  installFieldHelp(root,{
   gZ1:{title:'Cantidad de dientes del piñón',body:'Cuenta los dientes del engrane pequeño que transmite el movimiento. El subíndice 1 identifica al piñón.',example:'20 dientes.'},
@@ -63,7 +74,7 @@ export function mountGears(root,notify=()=>{}){
  const guided=$('#gearGuided'),advanced=$('#gearAdvanced'),advancedFields=$('#gearAdvancedFields'),guidedFactor=$('#gearGuidedFactor');
  function setMode(next){if(next===mode)return;if(next==='advanced'){const combined=num(root,'gCombined');$('#gService').value=combined;$('#gDynamic').value=1;$('#gDistribution').value=1;}else{const combined=num(root,'gService')*num(root,'gDynamic')*num(root,'gDistribution');$('#gCombined').value=combined;}mode=next;guided.classList.toggle('active',mode==='guided');advanced.classList.toggle('active',mode==='advanced');advancedFields.hidden=mode!=='advanced';guidedFactor.hidden=mode!=='guided';}
  guided.addEventListener('click',()=>setMode('guided'),{signal});advanced.addEventListener('click',()=>setMode('advanced'),{signal});
- function input(){return {powerKW:num(root,'gPower'),inputRPM:num(root,'gRPM'),pinonTeeth:num(root,'gZ1'),gearTeeth:num(root,'gZ2'),module:num(root,'gModule'),faceWidth:num(root,'gWidth'),pressureAngleDeg:num(root,'gAngle'),requiredSafetyFactor:num(root,'gFS'),allowableBendingPinion:val(root,'gAllow1'),allowableBendingGear:val(root,'gAllow2'),serviceFactor:mode==='advanced'?num(root,'gService'):num(root,'gCombined'),dynamicFactor:mode==='advanced'?num(root,'gDynamic'):1,loadDistributionFactor:mode==='advanced'?num(root,'gDistribution'):1};}
+ function input(){return {powerKW:num(root,'gPower'),inputRPM:num(root,'gRPM'),pinonTeeth:num(root,'gZ1'),gearTeeth:num(root,'gZ2'),module:num(root,'gModule'),faceWidth:num(root,'gWidth'),pressureAngleDeg:num(root,'gAngle'),requiredSafetyFactor:num(root,'gFS'),allowableBendingPinion:val(root,'gAllow1'),allowableBendingGear:val(root,'gAllow2'),elasticModulusPinion:val(root,'gE1'),poissonPinion:val(root,'gNu1'),elasticModulusGear:val(root,'gE2'),poissonGear:val(root,'gNu2'),allowableContactPinion:val(root,'gContactAllow1'),allowableContactGear:val(root,'gContactAllow2'),contactSizeFactor:num(root,'gContactSize'),surfaceConditionFactor:num(root,'gSurface'),serviceFactor:mode==='advanced'?num(root,'gService'):num(root,'gCombined'),dynamicFactor:mode==='advanced'?num(root,'gDynamic'):1,loadDistributionFactor:mode==='advanced'?num(root,'gDistribution'):1};}
  function render(r){
   const status=r.bendingEvaluable?(r.passes?'CUMPLE':'NO CUMPLE'):'FLEXIÓN NO EVALUABLE';
   const stateClass=r.bendingEvaluable?(r.passes?'ok':'bad'):'pending';
@@ -80,7 +91,7 @@ export function mountGears(root,notify=()=>{}){
     ${metric('Velocidad de salida',fmt(r.kinematics.outputRPM,2)+' rpm')}
     ${metric('Mayor esfuerzo Lewis',fmtMaybe(stressMax)+' MPa')}
     ${metric('FS mínimo requerido',fmt(r.bending.requiredFS,2))}
-    ${metric('Resistencia superficial por contacto','NO EVALUADA')}
+    ${metric('Esfuerzo de contacto AGMA',fmtMaybe(r.contact.stress)+' MPa')}
    </div>
    <h3>Geometría del par</h3><div class="result-lines">
     ${line('Diámetro primitivo piñón',fmt(r.geometry.pitch1)+' mm')}
@@ -112,15 +123,24 @@ export function mountGears(root,notify=()=>{}){
     ${line('Riesgo de socavado · piñón',r.geometry.undercutRisk1?'SÍ':'No detectado')}
     ${line('Riesgo de socavado · rueda',r.geometry.undercutRisk2?'SÍ':'No detectado')}
    </div>
+   <h3>Resistencia superficial por contacto · AGMA</h3><div class="result-lines">
+    \${line('Coeficiente elástico Zₑ',fmtMaybe(r.contact.elasticCoefficient,2)+' √MPa')}
+    \${line('Factor geométrico I',fmtMaybe(r.contact.geometryFactor,5))}
+    \${line('Esfuerzo de contacto σH',fmtMaybe(r.contact.stress)+' MPa')}
+    \${line('FS superficial · piñón',r.contact.fsPinion===null?'NO EVALUABLE':fmt(r.contact.fsPinion,2))}
+    \${line('FS superficial · rueda',r.contact.fsGear===null?'NO EVALUABLE':fmt(r.contact.fsGear,2))}
+    \${line('FS superficial requerido',fmt(r.contact.requiredFS,2))}
+    \${line('Factores Ks / Cf',fmt(r.contact.sizeFactor,2)+' / '+fmt(r.contact.surfaceFactor,2))}
+   </div>
    <h3>Verificaciones realizadas</h3><div class="bearing-checks">
     <span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTINUIDAD GEOMÉTRICA ${r.checks.contactRatio?'OK':'REVISAR'}</span>
     <span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'SIN RIESGO DETECTADO':'RIESGO'}</span>
-    <span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span><span class="check-pill pending">RESISTENCIA SUPERFICIAL NO EVALUADA</span>
+    <span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span><span class="check-pill \${r.checks.contact===null?'pending':r.checks.contact?'pass':'fail'}">CONTACTO AGMA \${r.checks.contact===null?'NO EVALUABLE':r.checks.contact?'CUMPLE':'NO CUMPLE'}</span>
    </div>
-   <div class="bearing-warning"><b>Verificaciones no incluidas</b><ul><li>Resistencia superficial y picadura por contacto: NO EVALUADA.</li><li>Durabilidad superficial, desgaste y scuffing: NO EVALUADOS.</li><li>La continuidad geométrica solo indica que la relación de contacto es igual o mayor que 1; no demuestra capacidad resistente de las superficies.</li></ul></div><div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
+   <div class="bearing-warning"><b>Verificaciones no incluidas</b><ul><li>La ecuación fundamental de esfuerzo de contacto AGMA está implementada; la resistencia admisible requiere datos documentados y factores de vida aún no incorporados.</li><li>Durabilidad superficial, desgaste y scuffing: NO EVALUADOS.</li><li>La continuidad geométrica solo indica que la relación de contacto es igual o mayor que 1; no demuestra capacidad resistente de las superficies.</li></ul></div><div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
    <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'La verificación preliminar de flexión cumple el factor de seguridad requerido y no se detecta riesgo geométrico de socavado. La resistencia superficial por contacto no ha sido evaluada.':'El conjunto NO cumple todos los criterios configurados: revisa el factor de seguridad a flexión y/o el riesgo geométrico de socavado. La resistencia superficial por contacto tampoco ha sido evaluada.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión no es evaluable hasta completar los datos del material y disponer de factores Lewis dentro del rango tabulado. La resistencia superficial por contacto tampoco está evaluada.'}</p>
   </section>`;
  }
  $('#gearCalculate').addEventListener('click',()=>{try{lastInput=input();const result=calculateSpurGearPair(lastInput);render(result);$('#gearErrors').textContent='';notify('Cálculo de engranes actualizado.')}catch(e){$('#gearErrors').textContent=e.message;$('#gearResults').innerHTML='<h2>Resultados del análisis</h2><div class="empty">No se pudo completar el cálculo con los datos actuales.</div>'; }},{signal});
- $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1}))$('#'+id).value=value;setMode('guided');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
+ $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gE1:207000,gNu1:.30,gE2:207000,gNu2:.30,gContactAllow1:'',gContactAllow2:'',gContactSize:1,gSurface:1,gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1}))$('#'+id).value=value;setMode('guided');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
 }
