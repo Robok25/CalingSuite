@@ -1,3 +1,4 @@
+import {installFieldHelp} from './field-help.js';
 import {bearingCatalog, bearingBrands} from './bearing-catalog.js';
 const $ = (root, selector) => root.querySelector(selector);
 const num = (root, id) => Number($(root, '#' + id).value);
@@ -39,6 +40,22 @@ export function mountBearings(root, notify = () => {}) {
   '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
   ].join('');
 
+  installFieldHelp(root,{
+   brFr:{title:'Carga radial (Fr)',body:'Fuerza perpendicular al eje del rodamiento. Introduce la carga que actúa sobre el rodamiento, no la carga total de toda la máquina si se reparte entre varios apoyos.'},
+   brFa:{title:'Carga axial (Fa)',body:'Fuerza que actúa paralela al eje del rodamiento. Usa el valor simultáneo con la carga radial.'},
+   brRpm:{title:'Velocidad de giro',body:'Revoluciones por minuto del rodamiento durante la condición de operación evaluada.'},
+   brHours:{title:'Vida requerida',body:'Cantidad de horas de funcionamiento que debe alcanzar como mínimo la vida nominal calculada.'},
+   brS0req:{title:'Seguridad estática mínima (s₀)',body:'Relación mínima exigida entre la capacidad estática del rodamiento y la carga estática equivalente. El valor depende de la aplicación y de las recomendaciones del fabricante.'},
+   brF0:{title:'Factor de cálculo (f₀)',body:'Factor publicado por el fabricante para determinar los factores de carga combinada en rodamientos de bolas. Consulta el catálogo de la referencia seleccionada.'},
+   brC:{title:'Capacidad dinámica (C)',body:'Capacidad básica dinámica indicada en el catálogo del rodamiento. Se utiliza para calcular la vida nominal L₁₀.'},
+   brC0:{title:'Capacidad estática (C₀)',body:'Capacidad básica estática indicada en el catálogo. Se utiliza para revisar la carga estática equivalente y la seguridad estática.'},
+   brNlim:{title:'Velocidad límite',body:'Velocidad máxima indicada por el fabricante para las condiciones especificadas. No debe confundirse con la velocidad de referencia.'},
+   brNref:{title:'Velocidad de referencia',body:'Valor de catálogo relacionado con las condiciones térmicas de operación. Se muestra como dato informativo y no sustituye la velocidad límite.'},
+   brX:{title:'Factor radial (X)',body:'Factor del fabricante que pondera la carga radial en la carga dinámica equivalente P.'},
+   brY:{title:'Factor axial (Y)',body:'Factor del fabricante que pondera la carga axial en la carga dinámica equivalente P.'},
+   brX0:{title:'Factor radial estático (X₀)',body:'Factor de catálogo utilizado para calcular la carga estática equivalente P₀.'},
+   brY0:{title:'Factor axial estático (Y₀)',body:'Factor de catálogo utilizado para calcular la carga estática equivalente P₀.'}
+  });
   const brandSelect = $(root,'#brBrand');
   const catalogSelect = $(root,'#brCatalog');
   const catalogSearch = $(root,'#brCatalogSearch');
