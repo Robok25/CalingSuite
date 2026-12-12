@@ -40,7 +40,7 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Factor dinámico Y</span><input id="brY" type="number" min="0" step="any" value="0"></label>',
   '<label><span>Factor estático X₀</span><input id="brX0" type="number" min="0" step="any" value="1"></label>',
   '<label><span>Factor estático Y₀</span><input id="brY0" type="number" min="0" step="any" value="0"></label>',
-  '<div class="field-note"><b>Importante</b><span>Los factores X/Y dependen del fabricante, tipo, juego y relación de cargas. La automatización solo se habilita cuando existe una tabla documentada para la referencia.</span></div><div class="field-note" id="brFactorNote"><b>Factores</b><span>Selecciona una referencia para conocer el método disponible.</span></div></div></section>',
+  '<div class="field-note"><b>Importante</b><span>Los factores X/Y dependen del fabricante, tipo, juego y relación de cargas. La automatización solo se habilita cuando existe una tabla documentada para la referencia.</span></div><div class="field-note" id="brFactorNote"><b>Factores</b><span>Selecciona una referencia para conocer el método disponible.</span></div><label><span>Fuente de factores manuales</span><input id="brFactorSource" type="text" placeholder="Fabricante, catálogo, tabla y página"></label></div></section>',
   '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
   ].join('');
   installTechnicalVisual(root,'bearing');
