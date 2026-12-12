@@ -124,18 +124,18 @@ export function mountGears(root,notify=()=>{}){
     ${line('Riesgo de socavado · rueda',r.geometry.undercutRisk2?'SÍ':'No detectado')}
    </div>
    <h3>Resistencia superficial por contacto · AGMA</h3><div class="result-lines">
-    \${line('Coeficiente elástico Zₑ',fmtMaybe(r.contact.elasticCoefficient,2)+' √MPa')}
-    \${line('Factor geométrico I',fmtMaybe(r.contact.geometryFactor,5))}
-    \${line('Esfuerzo de contacto σH',fmtMaybe(r.contact.stress)+' MPa')}
-    \${line('FS superficial · piñón',r.contact.fsPinion===null?'NO EVALUABLE':fmt(r.contact.fsPinion,2))}
-    \${line('FS superficial · rueda',r.contact.fsGear===null?'NO EVALUABLE':fmt(r.contact.fsGear,2))}
-    \${line('FS superficial requerido',fmt(r.contact.requiredFS,2))}
-    \${line('Factores Ks / Cf',fmt(r.contact.sizeFactor,2)+' / '+fmt(r.contact.surfaceFactor,2))}
+    ${line('Coeficiente elástico Zₑ',fmtMaybe(r.contact.elasticCoefficient,2)+' √MPa')}
+    ${line('Factor geométrico I',fmtMaybe(r.contact.geometryFactor,5))}
+    ${line('Esfuerzo de contacto σH',fmtMaybe(r.contact.stress)+' MPa')}
+    ${line('FS superficial · piñón',r.contact.fsPinion===null?'NO EVALUABLE':fmt(r.contact.fsPinion,2))}
+    ${line('FS superficial · rueda',r.contact.fsGear===null?'NO EVALUABLE':fmt(r.contact.fsGear,2))}
+    ${line('FS superficial requerido',fmt(r.contact.requiredFS,2))}
+    ${line('Factores Ks / Cf',fmt(r.contact.sizeFactor,2)+' / '+fmt(r.contact.surfaceFactor,2))}
    </div>
    <h3>Verificaciones realizadas</h3><div class="bearing-checks">
     <span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTINUIDAD GEOMÉTRICA ${r.checks.contactRatio?'OK':'REVISAR'}</span>
     <span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'SIN RIESGO DETECTADO':'RIESGO'}</span>
-    <span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span><span class="check-pill \${r.checks.contact===null?'pending':r.checks.contact?'pass':'fail'}">CONTACTO AGMA \${r.checks.contact===null?'NO EVALUABLE':r.checks.contact?'CUMPLE':'NO CUMPLE'}</span>
+    <span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span><span class="check-pill ${r.checks.contact===null?'pending':r.checks.contact?'pass':'fail'}">CONTACTO AGMA ${r.checks.contact===null?'NO EVALUABLE':r.checks.contact?'CUMPLE':'NO CUMPLE'}</span>
    </div>
    <div class="bearing-warning"><b>Verificaciones no incluidas</b><ul><li>La ecuación fundamental de esfuerzo de contacto AGMA está implementada; la resistencia admisible requiere datos documentados y factores de vida aún no incorporados.</li><li>Durabilidad superficial, desgaste y scuffing: NO EVALUADOS.</li><li>La continuidad geométrica solo indica que la relación de contacto es igual o mayor que 1; no demuestra capacidad resistente de las superficies.</li></ul></div><div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
    <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'La verificación preliminar de flexión cumple el factor de seguridad requerido y no se detecta riesgo geométrico de socavado. La resistencia superficial por contacto no ha sido evaluada.':'El conjunto NO cumple todos los criterios configurados: revisa el factor de seguridad a flexión y/o el riesgo geométrico de socavado. La resistencia superficial por contacto tampoco ha sido evaluada.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión no es evaluable hasta completar los datos del material y disponer de factores Lewis dentro del rango tabulado. La resistencia superficial por contacto tampoco está evaluada.'}</p>
