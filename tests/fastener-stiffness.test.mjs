@@ -5,7 +5,8 @@ import {
   buildCompressionStack,
   calculateBoltAxialStiffness,
   calculateLoadSharingFactor,
-  calculateSblif
+  calculateSblif,
+  calculateSblifUsingCompressionApproximation
 } from "../assets/js/fastener-stiffness.mjs";
 
 function area(diameter, holeDiameter) {
@@ -214,6 +215,54 @@ test("rejects invalid loading-plane positions", () => {
     loadingPlaneEnd: 10,
     boltStiffness: 10000000
   }), /Loading planes/);
+});
+
+test("NASA Appendix C geometry generates seven elements and SBLIF near 0.30", () => {
+  const compressionStack = buildCompressionStack({
+    holeDiameter: 0.3835,
+    topSupportDiameter: 0.54375,
+    bottomSupportDiameter: 0.575,
+    coneAngleDeg: 30,
+    splitPositions: [0.21, 1.22],
+    layers: [
+      { id: "flange-1-effective", thickness: 0.42, elasticModulus: 1.06e7 },
+      { id: "flange-2", thickness: 0.05, elasticModulus: 1.06e7 },
+      { id: "flange-3", thickness: 1.50, elasticModulus: 2.90e7 },
+      { id: "washer", thickness: 0.078, elasticModulus: 2.91e7 }
+    ]
+  });
+  assert.equal(compressionStack.segments.length, 7);
+  assert.ok(Math.abs(compressionStack.totalThickness - 2.048) < 1e-12);
+  assert.ok(Math.abs(compressionStack.intersectionPosition - 1.0375) < 5e-5);
+  assert.ok(Math.abs(compressionStack.compressionStiffness - 4_761_678.0) /
+    4_761_678.0 < 1e-5);
+
+  const sblif = calculateSblifUsingCompressionApproximation({
+    compressionStack,
+    loadingPlaneStart: 0.21,
+    loadingPlaneEnd: 1.22,
+    boltStiffness: 1e8
+  });
+  assert.equal(sblif.isApproximation, true);
+  assert.equal(sblif.relievingSegments.length, 4);
+  assert.ok(Math.abs(sblif.sblif - 0.30) < 1e-3);
+  assert.ok(sblif.warning.includes("Ka is approximated by Kc"));
+});
+
+test("compression-based SBLIF requires loading planes to split frustum elements", () => {
+  const compressionStack = buildCompressionStack({
+    holeDiameter: 8,
+    topSupportDiameter: 18,
+    bottomSupportDiameter: 18,
+    coneAngleDeg: 30,
+    layers: [{ thickness: 20, elasticModulus: 200000 }]
+  });
+  assert.throws(() => calculateSblifUsingCompressionApproximation({
+    compressionStack,
+    loadingPlaneStart: 3,
+    loadingPlaneEnd: 17,
+    boltStiffness: 1e6
+  }), (error) => error.code === "LOAD_PLANES_MUST_SPLIT_ELEMENTS");
 });
 
 test("rejects invalid layer properties", () => {
