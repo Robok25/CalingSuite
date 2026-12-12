@@ -66,18 +66,53 @@ export function mountGears(root,notify=()=>{}){
  function input(){return {powerKW:num(root,'gPower'),inputRPM:num(root,'gRPM'),pinonTeeth:num(root,'gZ1'),gearTeeth:num(root,'gZ2'),module:num(root,'gModule'),faceWidth:num(root,'gWidth'),pressureAngleDeg:num(root,'gAngle'),requiredSafetyFactor:num(root,'gFS'),allowableBendingPinion:val(root,'gAllow1'),allowableBendingGear:val(root,'gAllow2'),serviceFactor:mode==='advanced'?num(root,'gService'):num(root,'gCombined'),dynamicFactor:mode==='advanced'?num(root,'gDynamic'):1,loadDistributionFactor:mode==='advanced'?num(root,'gDistribution'):1};}
  function render(r){
   const status=r.bendingEvaluable?(r.passes?'CUMPLE':'NO CUMPLE'):'NO EVALUABLE';
-  const stateClass=r.bendingEvaluable?(r.passes?'pass':'fail'):'pending';
-  const metric=(label,value,unit='')=>`<div class="result-metric"><span>${label}</span><b>${value}</b><small>${unit}</small></div>`;
-  $('#gearResults').innerHTML=`<div class="result-status ${stateClass}">${status}</div><h2>04 · Resultados del análisis</h2>
-  <div class="result-group"><h3>Geometría del par</h3><div class="result-grid">
-  ${metric('Relación de transmisión',fmt(r.geometry.ratio,4),'i = z₂/z₁')}${metric('Distancia entre centros',fmt(r.geometry.centerDistance),'mm')}${metric('Diámetro primitivo piñón',fmt(r.geometry.pitch1),'mm')}${metric('Diámetro primitivo rueda',fmt(r.geometry.pitch2),'mm')}${metric('Diámetro exterior piñón / rueda',fmt(r.geometry.outside1)+' / '+fmt(r.geometry.outside2),'mm')}${metric('Diámetro raíz piñón / rueda',fmt(r.geometry.root1)+' / '+fmt(r.geometry.root2),'mm')}${metric('Relación de contacto εα',fmt(r.geometry.contactRatio,3),'—')}${metric('Velocidad periférica',fmt(r.kinematics.pitchVelocity,3),'m/s')}</div></div>
-  <div class="result-group"><h3>Velocidad, par y fuerzas</h3><div class="result-grid">
-  ${metric('Velocidad de salida',fmt(r.kinematics.outputRPM,2),'rpm')}${metric('Par de entrada',fmt(r.kinematics.torque1,3),'N·m')}${metric('Par ideal de salida',fmt(r.kinematics.torque2,3),'N·m')}${metric('Fuerza tangencial Fₜ',fmt(r.forces.tangential),'N')}${metric('Fuerza radial Fᵣ',fmt(r.forces.radial),'N')}${metric('Fuerza axial Fₐ',fmt(r.forces.axial),'N')}</div></div>
-  <div class="result-group"><h3>Verificación preliminar a flexión · Lewis</h3><div class="result-grid">
-  ${metric('Factor Lewis Y · piñón',fmtMaybe(r.bending.Y1,3),'—')}${metric('Factor Lewis Y · rueda',fmtMaybe(r.bending.Y2,3),'—')}${metric('Esfuerzo piñón',fmtMaybe(r.bending.stressPinion),'MPa')}${metric('Esfuerzo rueda',fmtMaybe(r.bending.stressGear),'MPa')}${metric('Factor de seguridad piñón',r.bending.fsPinion===null?'—':fmt(r.bending.fsPinion),'—')}${metric('Factor de seguridad rueda',r.bending.fsGear===null?'—':fmt(r.bending.fsGear),'—')}${metric('Factor combinado K',fmt(r.bending.K,3),'Kₒ Kᵥ Kₘ')}${metric('Dientes mínimos aproximados',fmt(r.geometry.minTeeth,1),'20° estándar')}</div></div>
-  <div class="bearing-checks"><span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTACTO ${r.checks.contactRatio?'OK':'REVISAR'}</span><span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'OK':'RIESGO'}</span><span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span></div>
-  <div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
-  <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'Las verificaciones incluidas cumplen con los criterios introducidos. Esto no constituye una certificación del engrane.':'Al menos una verificación incluida no cumple o requiere revisión geométrica.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión no es evaluable hasta completar los datos del material y disponer de factores Lewis dentro del rango tabulado.'}</p>`;
+  const stateClass=r.bendingEvaluable?(r.passes?'ok':'bad'):'pending';
+  const metric=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`;
+  const line=(label,value)=>`<span>${label}: <b>${value}</b></span>`;
+  const stressMax=Number.isFinite(r.bending.stressPinion)&&Number.isFinite(r.bending.stressGear)
+   ?Math.max(r.bending.stressPinion,r.bending.stressGear)
+   :Number.isFinite(r.bending.stressPinion)?r.bending.stressPinion:r.bending.stressGear;
+  $('#gearResults').innerHTML=`<section class="panel result-panel">
+   <div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Verificación del par de engranes</h2></div><span class="result-status ${stateClass}">${status}</span></div>
+   <div class="result-metrics">
+    ${metric('Relación de transmisión',fmt(r.geometry.ratio,4)+' : 1')}
+    ${metric('Distancia entre centros',fmt(r.geometry.centerDistance)+' mm')}
+    ${metric('Velocidad de salida',fmt(r.kinematics.outputRPM,2)+' rpm')}
+    ${metric('Mayor esfuerzo Lewis',fmtMaybe(stressMax)+' MPa')}
+   </div>
+   <h3>Geometría del par</h3><div class="result-lines">
+    ${line('Diámetro primitivo piñón',fmt(r.geometry.pitch1)+' mm')}
+    ${line('Diámetro primitivo rueda',fmt(r.geometry.pitch2)+' mm')}
+    ${line('Diámetro exterior piñón / rueda',fmt(r.geometry.outside1)+' / '+fmt(r.geometry.outside2)+' mm')}
+    ${line('Diámetro raíz piñón / rueda',fmt(r.geometry.root1)+' / '+fmt(r.geometry.root2)+' mm')}
+    ${line('Relación de contacto εα',fmt(r.geometry.contactRatio,3))}
+    ${line('Velocidad periférica',fmt(r.kinematics.pitchVelocity,3)+' m/s')}
+   </div>
+   <h3>Velocidad, par y fuerzas</h3><div class="result-lines">
+    ${line('Par de entrada',fmt(r.kinematics.torque1,3)+' N·m')}
+    ${line('Par ideal de salida',fmt(r.kinematics.torque2,3)+' N·m')}
+    ${line('Fuerza tangencial Fₜ',fmt(r.forces.tangential)+' N')}
+    ${line('Fuerza radial Fᵣ',fmt(r.forces.radial)+' N')}
+    ${line('Fuerza axial Fₐ',fmt(r.forces.axial)+' N')}
+   </div>
+   <h3>Verificación preliminar a flexión · Lewis</h3><div class="result-lines">
+    ${line('Factor Lewis Y · piñón',fmtMaybe(r.bending.Y1,3))}
+    ${line('Factor Lewis Y · rueda',fmtMaybe(r.bending.Y2,3))}
+    ${line('Esfuerzo piñón',fmtMaybe(r.bending.stressPinion)+' MPa')}
+    ${line('Esfuerzo rueda',fmtMaybe(r.bending.stressGear)+' MPa')}
+    ${line('Factor de seguridad piñón',r.bending.fsPinion===null?'—':fmt(r.bending.fsPinion))}
+    ${line('Factor de seguridad rueda',r.bending.fsGear===null?'—':fmt(r.bending.fsGear))}
+    ${line('Factor combinado K',fmt(r.bending.K,3))}
+    ${line('Dientes mínimos aproximados',fmt(r.geometry.minTeeth,1)+' · 20° estándar')}
+   </div>
+   <h3>Comprobaciones</h3><div class="bearing-checks">
+    <span class="check-pill ${r.checks.contactRatio?'pass':'fail'}">CONTACTO ${r.checks.contactRatio?'OK':'REVISAR'}</span>
+    <span class="check-pill ${r.checks.undercut?'pass':'fail'}">SOCAVADO ${r.checks.undercut?'OK':'RIESGO'}</span>
+    <span class="check-pill ${r.checks.bending===null?'pending':r.checks.bending?'pass':'fail'}">FLEXIÓN ${r.checks.bending===null?'NO EVALUABLE':r.checks.bending?'CUMPLE':'NO CUMPLE'}</span>
+   </div>
+   <div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
+   <p class="bearing-conclusion">${r.bendingEvaluable?(r.passes?'Las verificaciones incluidas cumplen con los criterios introducidos. Esto no constituye una certificación del engrane.':'Al menos una verificación incluida no cumple o requiere revisión geométrica.'):'La geometría y las fuerzas se calcularon; la resistencia a flexión no es evaluable hasta completar los datos del material y disponer de factores Lewis dentro del rango tabulado.'}</p>
+  </section>`;
  }
  $('#gearCalculate').addEventListener('click',()=>{try{lastInput=input();const result=calculateSpurGearPair(lastInput);render(result);$('#gearErrors').textContent='';notify('Cálculo de engranes actualizado.')}catch(e){$('#gearErrors').textContent=e.message;$('#gearResults').innerHTML='<h2>Resultados del análisis</h2><div class="empty">No se pudo completar el cálculo con los datos actuales.</div>'; }},{signal});
  $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1}))$('#'+id).value=value;setMode('guided');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
