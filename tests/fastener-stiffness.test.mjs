@@ -322,6 +322,36 @@ test("two-layer material change affects compression stiffness through series fru
   assert.notEqual(mixed.loadFraction, steel.loadFraction);
 });
 
+
+test("zero shear makes slip verification not applicable and does not fail the joint", () => {
+  const result = analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, boltElasticModulus: 200000,
+    holeDiameter: 11, topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30, layers: [{ thickness: 30, elasticModulus: 200000 }],
+    axialLoad: 0, shearLoad: 0, frictionCoefficient: 0.15,
+    frictionPlanes: 1, requiredSafetyFactor: 2
+  });
+  assert.equal(result.slipApplicable, false);
+  assert.equal(result.slipSafetyFactor, NaN);
+  assert.equal(result.checks.slip, true);
+});
+
+test("nonzero shear keeps the slip safety-factor check active", () => {
+  const result = analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, boltElasticModulus: 200000,
+    holeDiameter: 11, topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30, layers: [{ thickness: 30, elasticModulus: 200000 }],
+    axialLoad: 0, shearLoad: 1000, frictionCoefficient: 0.15,
+    frictionPlanes: 1, requiredSafetyFactor: 2
+  });
+  assert.equal(result.slipApplicable, true);
+  assert.ok(Number.isFinite(result.slipSafetyFactor));
+});
+
 test("preloaded-joint engine rejects nonphysical cone geometry instead of extrapolating", () => {
   assert.throws(() => analyzePreloadedJoint({
     boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
