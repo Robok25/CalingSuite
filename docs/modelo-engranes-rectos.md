@@ -28,6 +28,20 @@ La ecuación entrega el esfuerzo de contacto del par. Se compara con los esfuerz
 
 **Alcance deliberadamente incompleto:** todavía no se automatizan los admisibles AGMA, el factor de ciclos de esfuerzo ZN, la relación de dureza CH, temperatura KT ni confiabilidad KR. Por ello, el esfuerzo puede calcularse aunque los FS superficiales queden NO EVALUABLE. La ecuación se restringe a relación de contacto transversal entre 1 y 2, dentro del alcance declarado por ANSI/AGMA 2101-D04. No representa una certificación AGMA completa ni sustituye el cálculo detallado con todos los factores y criterios de la norma.
 
+## Catálogo inicial de materiales
+
+Se añadió un selector independiente para piñón y rueda. La primera lista contiene acero genérico y condiciones concretas de AISI 1020, AISI 1045 y AISI 4140. Cada ficha distingue condición de suministro/tratamiento y muestra, cuando la fuente lo publica, límite elástico, resistencia a tracción y dureza. Los valores publicados son referencias de ficha técnica y pueden variar con diámetro, proceso, lote y proveedor.
+
+El selector completa únicamente E y ν para el cálculo del coeficiente elástico. Para los grados con datos publicados por condición se muestran las propiedades mecánicas como referencia informativa; **no se convierten en esfuerzo admisible de flexión ni de contacto**. Los valores de esfuerzo admisible σF y σH siguen siendo campos independientes que requieren fuente de diseño y condiciones de vida. El usuario puede editar E y ν después de elegir el material.
+
+Fuentes iniciales:
+- AISI 1020 normalizado: MatWeb, propiedades para condición normalizada, incluyendo E=186 GPa y ν=0.29: https://apm.matweb.com/search/datasheet.aspx?ckck=1&matguid=4072670e291540e5971a2cf398f06610&n=1
+- AISI 1045 normalizado y templado/revenido: ficha técnica Fushun Special Steel (propiedades por condición): https://www.fushunspecialsteel.com/wp-content/uploads/2026/11/Fushun-AISI-1045-Datasheet.pdf
+- AISI 4140 templado y revenido: ficha Aceros Levinson, que especifica mínimos y rango de dureza para condición QT: https://aceroslevinson.com/wp-content/uploads/2025/01/Acero-4140.pdf
+- AISI 1020 recocido, como referencia adicional de la variación de propiedades según condición: https://adler.cl/wp-content/uploads/2022/09/sae_1020.pdf
+
+Para los materiales sin E/ν publicados en la misma ficha, el catálogo usa valores elásticos típicos de acero (E=207 GPa, ν=0.30), identificados como aproximación genérica y editables. No deben interpretarse como valores certificados del lote.
+
 ## Ecuaciones
 - Relación: (i=z_2/z_1); (n_2=n_1/i).
 - Par: (T=9550P/n), con P en kW, n en rpm y T en N·m.
