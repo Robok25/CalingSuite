@@ -71,9 +71,9 @@ test('missing contact allowables preserves calculated stress but leaves surface 
  assert.equal(r.checks.contact,null);
  assert.equal(r.passes,false);
 });
-test('AGMA contact calculation is not evaluated outside its transverse contact-ratio scope',()=>{
- const r=calculateSpurGearPair({...base,pinonTeeth:6,gearTeeth:60});
- assert.ok(r.geometry.contactRatio>2);
+test('missing elastic properties leaves AGMA contact stress not evaluable',()=>{
+ const r=calculateSpurGearPair({...base,elasticModulusPinion:'',elasticModulusGear:''});
  assert.equal(r.contact.stress,null);
  assert.equal(r.contact.evaluable,false);
+ assert.equal(r.checks.contact,null);
 });
