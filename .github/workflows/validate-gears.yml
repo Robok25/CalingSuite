@@ -17,6 +17,8 @@ on:
     paths:
       - "assets/js/gears.mjs"
       - "assets/js/gears.js"
+      - "tests/gear-materials.test.mjs"
+      - "assets/js/gear-materials.js"
       - "assets/js/app.js"
       - "assets/js/data.js"
       - "tests/gears.test.mjs"
