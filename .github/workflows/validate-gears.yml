@@ -5,6 +5,8 @@ on:
     paths:
       - "assets/js/gears.mjs"
       - "assets/js/gears.js"
+      - "assets/js/gear-guided.mjs"
+      - "tests/gear-guided.test.mjs"
       - "assets/js/gear-materials.js"
       - "assets/js/app.js"
       - "assets/js/data.js"
@@ -37,6 +39,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Comprobar sintaxis del asistente guiado
+        run: node --check assets/js/gear-guided.mjs
+      - name: Ejecutar pruebas de propuesta guiada
+        run: node --test tests/gear-guided.test.mjs
       - name: Comprobar sintaxis del motor
         run: node --check assets/js/gears.mjs
       - name: Comprobar sintaxis de la interfaz
