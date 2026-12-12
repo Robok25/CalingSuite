@@ -12,6 +12,7 @@ export function mountFasteners(root,notify=()=>{}){
  <div class="mechanical-banner"><div><b>Etapa 1 · Resistencia del tornillo</b><p>Área resistente a tracción, propiedades mecánicas por clase y esfuerzo equivalente de von Mises.</p></div><span class="banner-tag">CÁLCULO BASE</span></div>
  <div class="fastener-stage-nav"><span>Etapa 1 de 2 · Resistencia estática del tornillo</span><button type="button" class="subtle-btn" id="fastenerStage2">Continuar a precarga y unión →</button></div>
  <div class="unit-toolbar"><span>Unidades de carga</span><div class="unit-switch"><button type="button" class="unit-option active" data-force-unit="N">N</button><button type="button" class="unit-option" data-force-unit="kN">kN</button></div><small>Las cargas totales se reparten uniformemente entre los tornillos.</small></div>
+ <div class="unit-toolbar fastener-mode-toolbar"><span>Nivel de uso</span><div class="unit-switch"><button type="button" class="unit-option active" data-fastener-mode="guided">Guiado</button><button type="button" class="unit-option" data-fastener-mode="advanced">Avanzado</button></div><small id="ftModeDescription">Ingresa las cargas y selecciona el tornillo; los detalles del modelo quedan disponibles en Avanzado.</small></div>
  <div class="shaft-grid">
  <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Condiciones de carga</h2><small>DATOS DE LA UNIÓN</small></div><div class="field-grid bearing-fields">
  <label><span>Número de tornillos</span><input id="ftCount" type="number" min="1" max="1000" step="1" value="4"></label>
@@ -21,7 +22,7 @@ export function mountFasteners(root,notify=()=>{}){
  <label><span>Diámetro nominal</span><select id="ftSize">${sizes.map(s=>`<option value="${s[0]}" ${s[0]==='M10'?'selected':''}>${s[0]}</option>`).join('')}</select></label>
  <label><span>Clase de propiedad ISO 898-1</span><select id="ftGrade">${Object.keys(grades).map(g=>`<option value="${g}" ${g==='8.8'?'selected':''}>${g}</option>`).join('')}</select></label>
  <label><span>Área resistente As (mm²)</span><input id="ftArea" type="number" readonly></label>
- <label><span>Ubicación del plano cortante</span><select id="ftShearPlane"><option value="thread">Rosca en el plano cortante</option><option value="shank">Vástago liso en el plano cortante</option></select></label>
+ <label class="fastener-advanced-only"><span>Ubicación del plano cortante</span><select id="ftShearPlane"><option value="thread">Rosca en el plano cortante</option><option value="shank">Vástago liso en el plano cortante</option></select></label>
  <label><span>Área a cortante Av (mm²)</span><input id="ftShearArea" type="number" readonly></label></div>
  <p class="hint">El modelo supone tornillos idénticos, reparto uniforme y carga centrada. No representa grupos sometidos a momento ni uniones con contacto/deslizamiento.</p></section>
  <section class="panel shaft-inputs"><div class="section-head"><h2>02 · Propiedades del material</h2><small>CLASE DEL TORNILLO</small></div><div class="result-lines fastener-properties" id="ftProperties"></div><p class="hint">Valores mínimos de referencia para clases métricas de acero conforme a ISO 898-1. La comparación combinada contra Sp se presenta como criterio conservador adicional de esta herramienta; no debe interpretarse como una verificación combinada prescrita directamente por ISO 898-1. Confirma siempre la norma de suministro y el certificado del elemento real.</p></section>
@@ -38,10 +39,18 @@ export function mountFasteners(root,notify=()=>{}){
   ftShearPlane:{title:'Ubicación del plano cortante',body:'Indica qué sección atraviesa el plano donde actúa el cortante: la zona roscada o el vástago liso. Selecciona según la geometría real de montaje.'},
   ftShearArea:{title:'Área resistente a cortante (Av)',body:'Área de la sección del tornillo que queda atravesada por el plano cortante. Depende de si el plano pasa por la rosca o por el vástago.'}
  });
- let unit='N';
+ let unit='N',mode='guided';
  const s=()=>sizes.find(x=>x[0]===$('#ftSize').value);
  const grade=()=>grades[$('#ftGrade').value];
  const loadFactor=()=>unit==='kN'?1000:1;
+ function applyMode(next){
+  mode=next;
+  root.querySelectorAll('[data-fastener-mode]').forEach(button=>button.classList.toggle('active',button.dataset.fastenerMode===mode));
+  root.querySelectorAll('.fastener-advanced-only,.fastener-advanced-results').forEach(element=>{element.hidden=mode!=='advanced';});
+  $('#ftModeDescription').textContent=mode==='guided'
+   ?'Modo guiado: cargas totales, cantidad de tornillos y selección del sujetador. Se supone que la rosca cruza el plano cortante; confirma esta condición antes de usar el resultado.'
+   :'Modo avanzado: permite indicar si el plano cortante atraviesa la rosca o el vástago y consultar el desglose matemático completo.';
+ }
  function update(){
   const item=s(),g=grade(),av=$('#ftShearPlane').value==='shank'?Math.PI*Number(item[0].slice(1))**2/4:item[1];
   $('#ftArea').value=item[1].toFixed(2);$('#ftShearArea').value=av.toFixed(2);
@@ -61,18 +70,20 @@ export function mountFasteners(root,notify=()=>{}){
   const recommended=sizes.find(x=>{const area=x[1],a=na/area,vArea=$('#ftShearPlane').value==='shank'?Math.PI*Number(x[0].slice(1))**2/4:area,t=nv/vArea;return Math.sqrt(a*a+3*t*t)<=Math.min(g.ry,g.proof)/fsReq;});
   out.innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Verificación del tornillo</h2></div><span class="result-status ${combinedOK?'ok':'bad'}">${combinedOK?'CUMPLE':'NO CUMPLE'}</span></div>
   <div class="result-metrics"><div><small>Esfuerzo equivalente von Mises</small><b>${fmt(vm)} MPa</b></div><div><small>FS respecto a Rp0.2</small><b>${Number.isFinite(fsYield)?fmt(fsYield):'∞'}</b></div><div><small>FS respecto a Sp</small><b>${Number.isFinite(fsProof)?fmt(fsProof):'∞'}</b></div><div><small>Esfuerzo axial</small><b>${fmt(sigma)} MPa</b></div><div><small>Esfuerzo cortante</small><b>${fmt(tau)} MPa</b></div></div>
-  <h3>Desglose por tornillo</h3><div class="result-lines"><div>Carga axial: <b>${fmt(na)} N</b></div><div>Carga cortante: <b>${fmt(nv)} N</b></div><div>Área resistente As: <b>${fmt(item[1])} mm²</b></div><div>Área a cortante Av: <b>${fmt(av)} mm²</b></div><div>Límite elástico Rp0.2: <b>${fmt(g.ry,0)} MPa</b></div><div>Esfuerzo de prueba Sp: <b>${fmt(g.proof,0)} MPa</b></div><div>Admisible Rp0.2/FS: <b>${fmt(allowYield)} MPa</b></div><div>Admisible Sp/FS: <b>${fmt(allowProof)} MPa</b></div></div>
+  <div class="fastener-advanced-results"><h3>Desglose por tornillo</h3><div class="result-lines"><div>Carga axial: <b>${fmt(na)} N</b></div><div>Carga cortante: <b>${fmt(nv)} N</b></div><div>Área resistente As: <b>${fmt(item[1])} mm²</b></div><div>Área a cortante Av: <b>${fmt(av)} mm²</b></div><div>Límite elástico Rp0.2: <b>${fmt(g.ry,0)} MPa</b></div><div>Esfuerzo de prueba Sp: <b>${fmt(g.proof,0)} MPa</b></div><div>Admisible Rp0.2/FS: <b>${fmt(allowYield)} MPa</b></div><div>Admisible Sp/FS: <b>${fmt(allowProof)} MPa</b></div></div></div>
   <h3>Comprobaciones</h3><div class="bearing-checks"><span class="check-pill ${axialOK?'pass':'fail'}">${axialOK?'CUMPLE':'NO CUMPLE'} · TENSIÓN AXIAL</span><span class="check-pill ${combinedYieldOK?'pass':'fail'}">${combinedYieldOK?'CUMPLE':'NO CUMPLE'} · VON MISES / Rp0.2</span><span class="check-pill ${combinedProofOK?'pass':'fail'}">${combinedProofOK?'CUMPLE':'NO CUMPLE'} · VON MISES / Sp</span></div>
   <div class="bearing-conclusion">${combinedOK?'El tornillo cumple el factor de seguridad solicitado respecto al límite elástico y al esfuerzo de prueba, bajo las hipótesis indicadas.':'El tornillo no cumple el factor de seguridad solicitado respecto a uno o ambos criterios (Rp0.2 y Sp). Aumenta el diámetro o selecciona una clase resistente superior.'} ${recommended?'Diámetro mínimo estimado para esta clase y estas cargas: <b>'+recommended[0]+'</b>.':'No se encontró un diámetro suficiente en la serie incluida (M3–M36).'}</div>
   <div class="bearing-warning">Esta etapa verifica únicamente la resistencia estática del tornillo bajo carga axial y cortante directa. No verifica precarga, par de apriete, separación de la unión, aplastamiento de placas, arrancamiento de rosca, deslizamiento, fatiga, carga excéntrica, flexión ni reparto no uniforme. No constituye una validación final de la unión.</div>
-  <h3>Modelo y ecuaciones</h3><div class="bearing-formulas"><p><b>Esfuerzo axial:</b> σ = Fa / (n · As)</p><p><b>Esfuerzo cortante:</b> τ = Fv / (n · Av)</p><p><b>Von Mises:</b> σVM = √(σ² + 3τ²)</p><p><b>Factor de seguridad a fluencia:</b> FSy = Rp0.2 / σVM</p><p><b>Factor respecto al esfuerzo de prueba:</b> FSp = Sp / σVM</p><p><b>Criterio:</b> se muestran ambas relaciones y se exige que ambas alcancen el FS solicitado. El esfuerzo de prueba es un límite especificado de ensayo, no debe confundirse con el límite elástico.</p><p><b>Áreas:</b> As según rosca métrica ISO de paso grueso. Av = As si la rosca cruza el plano cortante; Av = πd²/4 si cruza el vástago liso.</p></div></section>`;
+  <div class="fastener-advanced-results"><h3>Modelo y ecuaciones</h3><div class="bearing-formulas"><p><b>Esfuerzo axial:</b> σ = Fa / (n · As)</p><p><b>Esfuerzo cortante:</b> τ = Fv / (n · Av)</p><p><b>Von Mises:</b> σVM = √(σ² + 3τ²)</p><p><b>Factor de seguridad a fluencia:</b> FSy = Rp0.2 / σVM</p><p><b>Factor respecto al esfuerzo de prueba:</b> FSp = Sp / σVM</p><p><b>Criterio:</b> se muestran ambas relaciones y se exige que ambas alcancen el FS solicitado. El esfuerzo de prueba es un límite especificado de ensayo, no debe confundirse con el límite elástico.</p><p><b>Áreas:</b> As según rosca métrica ISO de paso grueso. Av = As si la rosca cruza el plano cortante; Av = πd²/4 si cruza el vástago liso.</p></div></div></section>`;
  }
  $('#fastenerStage2').addEventListener('click',()=>mountFastenerJoint(root,()=>mountFasteners(root,notify)));
+ root.querySelectorAll('[data-fastener-mode]').forEach(button=>button.addEventListener('click',()=>applyMode(button.dataset.fastenerMode)));
  $('#ftSize').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  $('#ftGrade').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  $('#ftShearPlane').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  root.querySelectorAll('[data-force-unit]').forEach(b=>b.addEventListener('click',()=>{const next=b.dataset.forceUnit,conversion=unit===next?1:(next==='kN'?0.001:1000);unit=next;root.querySelectorAll('[data-force-unit]').forEach(x=>x.classList.toggle('active',x===b));root.querySelectorAll('.ft-unit').forEach(x=>x.textContent=unit);$('#ftAxial').value=Number($('#ftAxial').value)*conversion;$('#ftShear').value=Number($('#ftShear').value)*conversion;}));
  $('#fastenerCalculate').addEventListener('click',()=>{const b=$('#fastenerCalculate');b.classList.remove('is-pressed');void b.offsetWidth;b.classList.add('is-pressed');calculate()});
  $('#fastenerResults').addEventListener('click',()=>{const selection=window.getSelection();if(!selection)return;const range=document.createRange();range.selectNodeContents($('#fastenerResults'));selection.removeAllRanges();selection.addRange(range);});
+ applyMode('guided');
  update();
 }
