@@ -19,7 +19,7 @@ export function mountGears(root,notify=()=>{}){
  <label>Velocidad de entrada <span>rpm</span><input id="gRPM" type="number" min=".1" step="any" value="1450"></label>
  <label>Dientes del piñón z₁ <span>—</span><input id="gZ1" type="number" min="6" step="1" value="20"></label>
  <label>Dientes de la rueda z₂ <span>—</span><input id="gZ2" type="number" min="6" step="1" value="60"></label>
- <label>Tamaño del diente (m) <span>mm</span><select id="gModule"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>2.5</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></label>
+ <label>Tamaño del diente (m) <span>mm</span><select id="gModule"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>2.5</option><option selected>3</option><option value="3.175">3.175 · 8 DP (conversión)</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></label>
  <label>Ancho de cara b <span>mm</span><input id="gWidth" type="number" min=".1" step="any" value="30"></label>
  <label>Ángulo de presión α <span>°</span><select id="gAngle"><option value="20" selected>20° · estándar</option><option value="14.5">14.5° · fuera de alcance</option><option value="25">25° · fuera de alcance</option></select></label>
  <label>FS requerido <span>—</span><input id="gFS" type="number" min="1" step="any" value="1.5"></label>
