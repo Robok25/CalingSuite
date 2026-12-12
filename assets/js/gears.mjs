@@ -13,7 +13,7 @@ const LEWIS_20_FULL_DEPTH = [
 
 export function lewisFormFactor20FullDepth(teeth){
   if(!Number.isFinite(teeth)||teeth<12)return null;
-  if(teeth>=400)return 0.485; // rack limit in Table 14-2
+  if(teeth>400)return 0.485; // rack limit in Table 14-2
   for(let i=0;i<LEWIS_20_FULL_DEPTH.length-1;i++){
     const [z0,y0]=LEWIS_20_FULL_DEPTH[i];
     const [z1,y1]=LEWIS_20_FULL_DEPTH[i+1];
