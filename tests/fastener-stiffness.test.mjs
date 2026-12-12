@@ -153,6 +153,39 @@ test("bolt stiffness combines threaded and shank segments in series", () => {
   assert.ok(Math.abs(k - expected) / expected < 1e-12);
 });
 
+test("preloaded joint bolt stiffness separates smooth shank and threaded grip lengths", () => {
+  const result = analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, threadedGripLength: 12,
+    boltElasticModulus: 200000, holeDiameter: 11,
+    topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30, layers: [{ thickness: 30, elasticModulus: 200000 }],
+    axialLoad: 0, shearLoad: 0
+  });
+  const shankArea = Math.PI * 10 ** 2 / 4;
+  const expectedCompliance =
+    18 / (200000 * shankArea) +
+    17 / (200000 * 58);
+  assert.equal(result.shankGripLength, 18);
+  assert.equal(result.threadedGripLength, 12);
+  assert.equal(result.effectiveThreadLength, 17);
+  assert.equal(result.boltGripLength, 35);
+  assert.equal(result.boltStiffnessSegments.length, 2);
+  assert.ok(Math.abs(result.boltStiffness - 1 / expectedCompliance) < 1e-9);
+});
+
+test("preloaded joint rejects threaded grip length greater than total grip", () => {
+  assert.throws(() => analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, threadedGripLength: 31,
+    boltElasticModulus: 200000, holeDiameter: 11,
+    topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30, layers: [{ thickness: 30, elasticModulus: 200000 }]
+  }), /threadedGripLength/);
+});
+
 test("load sharing uses explicit Ka and never substitutes Kc", () => {
   assert.equal(calculateLoadSharingFactor({
     boltStiffness: 1000,
