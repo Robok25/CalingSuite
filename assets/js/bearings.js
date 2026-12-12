@@ -1,5 +1,6 @@
 import {installFieldHelp} from './field-help.js';
 import {bearingCatalog, bearingBrands} from './bearing-catalog.js';
+import {installTechnicalVisual} from './technical-visuals.js';
 const $ = (root, selector) => root.querySelector(selector);
 const num = (root, id) => Number($(root, '#' + id).value);
 const fmt = (value, digits = 2) => Number(value).toLocaleString('es-MX', {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -39,6 +40,7 @@ export function mountBearings(root, notify = () => {}) {
   '<div class="field-note"><b>Importante</b><span>Los factores X/Y dependen del fabricante, tipo, juego y relación de cargas. La automatización solo se habilita cuando existe una tabla documentada para la referencia.</span></div><div class="field-note" id="brFactorNote"><b>Factores</b><span>Selecciona una referencia para conocer el método disponible.</span></div></div></section>',
   '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
   ].join('');
+  installTechnicalVisual(root,'bearing');
 
   installFieldHelp(root,{
    brFr:{title:'Carga radial (Fr)',body:'Fuerza perpendicular al eje del rodamiento. Introduce la carga que actúa sobre el rodamiento, no la carga total de toda la máquina si se reparte entre varios apoyos.'},
