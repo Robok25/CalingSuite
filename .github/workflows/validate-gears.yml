@@ -1,0 +1,41 @@
+name: Validación de engranes cilíndricos rectos
+
+on:
+  push:
+    paths:
+      - "assets/js/gears.mjs"
+      - "assets/js/gears.js"
+      - "assets/js/app.js"
+      - "assets/js/data.js"
+      - "tests/gears.test.mjs"
+      - "docs/modelo-engranes-rectos.md"
+      - ".github/workflows/validate-gears.yml"
+  pull_request:
+    paths:
+      - "assets/js/gears.mjs"
+      - "assets/js/gears.js"
+      - "assets/js/app.js"
+      - "assets/js/data.js"
+      - "tests/gears.test.mjs"
+      - "docs/modelo-engranes-rectos.md"
+      - ".github/workflows/validate-gears.yml"
+  workflow_dispatch:
+
+jobs:
+  spur-gears:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Comprobar sintaxis del motor
+        run: node --check assets/js/gears.mjs
+      - name: Comprobar sintaxis de la interfaz
+        run: node --input-type=module --check < assets/js/gears.js
+      - name: Comprobar integración de la aplicación
+        run: node --input-type=module --check < assets/js/app.js
+      - name: Ejecutar pruebas del módulo
+        run: node --test tests/gears.test.mjs
