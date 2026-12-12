@@ -1,3 +1,4 @@
+import {installFieldHelp} from './field-help.js';
 import {mountFastenerJoint} from './fastener-joint.js';
 const $=(r,s)=>r.querySelector(s);
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -24,6 +25,17 @@ export function mountFasteners(root,notify=()=>{}){
  <p class="hint">El modelo supone tornillos idénticos, reparto uniforme y carga centrada. No representa grupos sometidos a momento ni uniones con contacto/deslizamiento.</p></section>
  <section class="panel shaft-inputs"><div class="section-head"><h2>02 · Propiedades del material</h2><small>CLASE DEL TORNILLO</small></div><div class="result-lines fastener-properties" id="ftProperties"></div><p class="hint">Valores mínimos de referencia para clases métricas de acero conforme a ISO 898-1. La comparación combinada contra Sp se presenta como criterio conservador adicional de esta herramienta; no debe interpretarse como una verificación combinada prescrita directamente por ISO 898-1. Confirma siempre la norma de suministro y el certificado del elemento real.</p></section>
  <section class="panel shaft-action"><div><b>Verificación de resistencia</b><p>Esfuerzos por tornillo, von Mises y factor de seguridad estático.</p></div><button type="button" class="primary-btn" id="fastenerCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="fastenerResults" aria-live="polite"></div>`;
+ installFieldHelp(root,{
+  ftCount:{title:'Número de tornillos',body:'Cantidad de tornillos que comparten la carga. El modelo supone reparto uniforme y no contempla momentos ni distribución desigual.'},
+  ftAxial:{title:'Carga axial total',body:'Fuerza total paralela al eje de los tornillos que tiende a separar o comprimir la unión.'},
+  ftShear:{title:'Carga cortante total',body:'Fuerza total perpendicular al eje de los tornillos que intenta deslizar las piezas una respecto a otra.'},
+  ftFsReq:{title:'Factor de seguridad requerido',body:'Margen mínimo solicitado frente a los límites resistentes considerados por esta etapa.'},
+  ftSize:{title:'Diámetro nominal del tornillo',body:'Designación métrica del tamaño de rosca. Por ejemplo, M10 corresponde a un diámetro nominal de 10 mm; el área resistente de rosca es menor que el área circular nominal.'},
+  ftGrade:{title:'Clase de propiedad ISO 898-1',body:'Identifica la clase resistente del tornillo de acero. Debe coincidir con el marcado y certificado del sujetador real.'},
+  ftArea:{title:'Área resistente a tracción (As)',body:'Área efectiva normalizada de la rosca que resiste la carga axial. Se calcula a partir de la designación y el paso de rosca.'},
+  ftShearPlane:{title:'Ubicación del plano cortante',body:'Indica qué sección atraviesa el plano donde actúa el cortante: la zona roscada o el vástago liso. Selecciona según la geometría real de montaje.'},
+  ftShearArea:{title:'Área resistente a cortante (Av)',body:'Área de la sección del tornillo que queda atravesada por el plano cortante. Depende de si el plano pasa por la rosca o por el vástago.'}
+ });
  let unit='N';
  const s=()=>sizes.find(x=>x[0]===$('#ftSize').value);
  const grade=()=>grades[$('#ftGrade').value];
