@@ -65,7 +65,7 @@ export function calculateSpurGearPair(input){
   const allowable2=input.allowableBendingGear===""||input.allowableBendingGear==null?null:positive(input.allowableBendingGear,"Esfuerzo admisible de la rueda");
   const fs1=allowable1===null||bendingStress1===null?null:allowable1/bendingStress1;
   const fs2=allowable2===null||bendingStress2===null?null:allowable2/bendingStress2;
-  const requiredFS=positive(input.requiredSafetyFactor??1.5,"Factor de seguridad requerido");
+  const requiredFS=positive(input.requiredSafetyFactor??1.5,"Factor de seguridad a flexión requerido");\n  const requiredContactFS=positive(input.requiredContactSafetyFactor??requiredFS,"Factor de seguridad superficial requerido");
   // AGMA 2101-D04 contact-stress equation for external spur gears (SI).
   const E1=input.elasticModulusPinion===""||input.elasticModulusPinion==null?null:positive(input.elasticModulusPinion,"Módulo de elasticidad del piñón");
   const E2=input.elasticModulusGear===""||input.elasticModulusGear==null?null:positive(input.elasticModulusGear,"Módulo de elasticidad de la rueda");
@@ -89,7 +89,7 @@ export function calculateSpurGearPair(input){
     contactRatio:contactRatio>=1,
     undercut:!undercutRisk1&&!undercutRisk2,
     bending:bendingEvaluable?(fs1>=requiredFS&&fs2>=requiredFS):null,
-    contact:contactEvaluable?(contactFSPinion>=requiredFS&&contactFSGear>=requiredFS):null
+    contact:contactEvaluable?(contactFSPinion>=requiredContactFS&&contactFSGear>=requiredContactFS):null
   };
   const warnings=[];
   if(undercutRisk1||undercutRisk2)warnings.push(`Riesgo geométrico de socavado: dientes mínimos aproximados ${minTeeth.toFixed(1)} para perfil estándar 20°.`);
@@ -106,7 +106,7 @@ export function calculateSpurGearPair(input){
     kinematics:{inputRPM,outputRPM,torque1,torque2,pitchVelocity},
     forces:{tangential,radial,axial:0,designTangential},
     bending:{Y1,Y2,stressPinion:bendingStress1,stressGear:bendingStress2,allowablePinion:allowable1,allowableGear:allowable2,fsPinion:fs1,fsGear:fs2,requiredFS,K},
-    contact:{geometryFactor:contactGeometry,elasticCoefficient,stress:contactStress,allowablePinion:allowableContact1,allowableGear:allowableContact2,fsPinion:contactFSPinion,fsGear:contactFSGear,requiredFS,sizeFactor,surfaceFactor,evaluable:contactEvaluable},
+    contact:{geometryFactor:contactGeometry,elasticCoefficient,stress:contactStress,allowablePinion:allowableContact1,allowableGear:allowableContact2,fsPinion:contactFSPinion,fsGear:contactFSGear,requiredFS:requiredContactFS,sizeFactor,surfaceFactor,evaluable:contactEvaluable},
     checks,warnings,bendingEvaluable,passes:Object.values(checks).every(v=>v===true)
   };
 }
