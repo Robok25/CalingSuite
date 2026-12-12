@@ -40,7 +40,7 @@ export function mountGears(root,notify=()=>{}){
   <div class="form-actions"><button type="button" class="primary-btn" id="gearGuidedCalculate">Calcular esta propuesta</button></div>
  </section>
  <div class="shaft-grid">
- <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Datos de operación y geometría</h2><small>ENTRADAS</small></div>
+ <section class="panel shaft-inputs" hidden><div class="section-head"><h2>01 · Datos de operación y geometría</h2><small>ENTRADAS</small></div>
  <div id="gearDetailedInputs" hidden>
  <div class="field-grid bearing-fields">
  <label>Potencia transmitida <span>kW</span><input id="gPower" type="number" min=".001" step="any" value="1.5"></label>
