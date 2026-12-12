@@ -246,3 +246,5 @@ input,select,textarea,button{font-family:var(--font-ui)}
 #gearResults.gear-guided-results:not(.show-detail) .result-metrics>div{background:#172633}
 @media(max-width:900px){.gear-guide-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.gear-guide-fields{grid-template-columns:1fr}}
+
+.gear-guided-panel:not([hidden]) ~ .shaft-grid #gearCalculate{display:none}
