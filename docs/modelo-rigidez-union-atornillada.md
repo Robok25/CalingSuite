@@ -144,7 +144,7 @@ Para una unión con dos planos de introducción de carga, se distinguen:
 - (K_comp): rigidez de las regiones comprimidas fuera de esos planos.
 - (K_b): rigidez axial del tornillo.
 
-El factor de introducción de carga basado en rigidez es (n = K_a/K_rel). El factor de rigidez es (φ = K_b/(K_b + K_a)). La fracción de carga externa que incrementa la tensión del tornillo es (nφ).
+El factor de introducción de carga basado en rigidez es (n = K_a/K_rel). El factor de rigidez es (φ = K_b/(K_b + K_{comp})), donde (K_{comp}=QK_a) es la rigidez de la región comprimida, sin incluir el tornillo. La fracción de carga externa que incrementa la tensión del tornillo es (nφ).
 
 Antes de separación, para una carga externa axial (P) por unión:
 
@@ -164,7 +164,7 @@ Se incorporó en `assets/js/fastener-stiffness.mjs` la función `calculateSblif`
 - Flexibilidad del camino de alivio: `1/Krel = integral[l2,l4] dx / (E(x) A(x))`.
 - Factor SBLIF: `n = Ka/Krel = integral[l2,l4] dx/(E A) / integral[0,L] dx/(E A)`.
 
-El camino comprimido restante se obtiene de los tramos fuera de los planos de carga; permite comprobar de forma independiente la identidad `n = 1 - Ka/Kcomp`. El factor de rigidez es `phi = Kb/(Kb + Ka)` y la fracción de carga externa que incrementa la tensión del tornillo es `n*phi`.
+El camino comprimido restante se obtiene de los tramos fuera de los planos de carga; permite comprobar de forma independiente la identidad `n = 1 - Ka/Kcomp`. El factor de rigidez es `phi = Kb/(Kb + Kcomp)`, donde `Kcomp = Q·Ka` es la rigidez de la región comprimida excluyendo el tornillo (NASA/TM-20250005284, Ec. 25). La fracción de carga externa que incrementa la tensión del tornillo es `n*phi`.
 
 ### 6.2 Aproximación SBLIF a partir de la zona comprimida
 
