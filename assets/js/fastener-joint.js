@@ -54,11 +54,22 @@ export function mountFastenerJoint(root,back){
  </div><p class="hint">Se supone carga axial y cortante centradas, reparto uniforme entre tornillos y una misma precarga inicial. Para la resistencia del tornillo se adopta conservadoramente que toda la carga cortante externa actúa directamente sobre los tornillos, aunque la comprobación de fricción resulte suficiente. No se modelan momentos, excentricidad ni pérdida de precarga por asentamiento.</p></section>
  <section class="panel shaft-action"><div><b>Análisis de la unión precargada</b><p>Calcula la carga en el tornillo, fuerza de apriete remanente y margen frente a separación y deslizamiento.</p></div><button type="button" class="primary-btn" id="jointCalculate">CALCULAR UNIÓN ↗</button></section></div>
  <div id="jointResults" aria-live="polite"></div>`;
- let unit='N';
+ let unit='N',mode='guided';
  const selected=()=>boltSizes.find(item=>item[0]===$('#jSize').value);
  const grade=()=>boltGrades[$('#jGrade').value];
  const factor=()=>unit==='kN'?1000:1;
  const updateMaterial=()=>{const item=selected(),g=grade();$('#jAs').value=item[1].toFixed(2);$('#jSp').value=g.proof.toFixed(0);};
+ const applyMode=next=>{
+  mode=next;
+  root.querySelectorAll('[data-joint-mode]').forEach(button=>button.classList.toggle('active',button.dataset.jointMode===mode));
+  $('#jAdvancedFields').hidden=mode!=='advanced';
+  $('#jMemberLength').closest('label').hidden=mode==='advanced';
+  $('#jEm').closest('label').hidden=mode==='advanced';
+  $('#jModeDescription').textContent=mode==='guided'
+   ?'Modo guiado: una capa homogénea, módulo elástico propuesto de 200 GPa y ángulo de expansión de 30°. Confirma los diámetros reales de apoyo y agujero antes de usar el resultado.'
+   :'Modo avanzado: dos capas con módulos y espesores independientes; puedes ajustar el ángulo y la ubicación de los planos de carga. Se conserva la aproximación Ka ≈ Kc.';
+ };
+
  const nfmt=(v)=>Number.isFinite(v)?fmt(v):'∞';
  function calculate(){
   const count=Number($('#jCount').value),item=selected(),g=grade(),d=Number(item[0].slice(1)),as=item[1],pct=Number($('#jPreloadPct').value)/100,K=Number($('#jK').value),grip=Number($('#jGrip').value),Eb=Number($('#jEb').value),hole=Number($('#jHoleDiameter').value),topSupport=Number($('#jTopSupport').value),bottomSupport=Number($('#jBottomSupport').value),Fa=Number($('#jAxial').value)*factor(),Fv=Number($('#jShear').value)*factor(),mu=Number($('#jMu').value),planes=Number($('#jPlanes').value),fsReq=Number($('#jFsReq').value),out=$('#jointResults'),errors=[];
@@ -134,10 +145,11 @@ export function mountFastenerJoint(root,back){
   <p class="hint">Referencias de método: NASA RP-1228, NASA TM-106943 y NASA/TM-2025-0005284. Esta herramienta es de predimensionamiento y no sustituye una verificación normativa completa. El estado CUMPLE se limita a las comprobaciones implementadas y a las hipótesis declaradas.</p></section>`;
  }
 
- $('#jSize').addEventListener('change',updateMaterial);$('#jGrade').addEventListener('change',updateMaterial);
+ root.querySelectorAll('[data-joint-mode]').forEach(button=>button.addEventListener('click',()=>{applyMode(button.dataset.jointMode);if($('#jointResults').innerHTML)runCalculation();}));
+  $('#jSize').addEventListener('change',updateMaterial);$('#jGrade').addEventListener('change',updateMaterial);
  root.querySelectorAll('[data-joint-unit]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.jointUnit,conversion=unit===next?1:(next==='kN'?.001:1000);unit=next;root.querySelectorAll('[data-joint-unit]').forEach(x=>x.classList.toggle('active',x===button));root.querySelectorAll('.j-unit').forEach(x=>x.textContent=unit);$('#jAxial').value=Number($('#jAxial').value)*conversion;$('#jShear').value=Number($('#jShear').value)*conversion;}));
  const runCalculation=()=>{try{calculate();}catch(error){console.error('Error en cálculo de unión atornillada:',error);const out=$('#jointResults');if(out)out.innerHTML='<section class="panel result-panel fastener-errors"><b>No se pudo completar el cálculo.</b><p>'+String(error?.message||error)+'</p><p>Revisa los datos e inténtalo nuevamente.</p></section>';}};
  $('#jointCalculate').addEventListener('click',event=>{event.preventDefault();const button=$('#jointCalculate');button.classList.remove('is-pressed');void button.offsetWidth;button.classList.add('is-pressed');runCalculation();});
  $('#jointResults').addEventListener('click',()=>{const selection=window.getSelection();if(!selection)return;const range=document.createRange();range.selectNodeContents($('#jointResults'));selection.removeAllRanges();selection.addRange(range);});
- $('#fastenerBack').addEventListener('click',back);updateMaterial();
+ $('#fastenerBack').addEventListener('click',back);updateMaterial();applyMode('guided');
 }
