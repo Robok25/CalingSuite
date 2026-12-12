@@ -21,11 +21,11 @@ Los valores iniciales de la interfaz son un ejemplo editable, no una selección 
 - Distancia entre centros: (a=m(z_1+z_2)/2).
 - Fuerzas en engranes rectos: (F_t=2T_1/d_1), (F_r=F_t\tan\alpha), (F_a=0).
 - Relación de contacto transversal: longitud de trayectoria de contacto dividida entre paso base.
-- Lewis preliminar para dentado estándar de 20°: (Y=0.484-2.87/z); (sigma_F=F_tK_oK_vK_m/(bmY)). Se evalúa cada rueda con su propio factor Y y esfuerzo admisible.
+- Lewis preliminar para dentado estándar de 20°: (sigma_F=F_tK_oK_vK_m/(bmY)). El factor Y se obtiene de la tabla 14-2 de Shigley (20° full-depth), con interpolación lineal entre cantidades de dientes tabuladas; para 400 dientes o más se usa el límite de cremallera Y=0.485. No se extrapola por debajo de 12 dientes.
 
 ## Validación numérica independiente
 
-Se añadió `tests/gears-reference.test.mjs`, que compara el motor con resultados numéricos calculados independientemente a partir de las ecuaciones anteriores. Caso patrón:
+Se añadió `tests/gears-reference.test.mjs`, que compara el motor con resultados numéricos calculados independientemente a partir de las ecuaciones anteriores y de los factores Lewis tabulados de Shigley. Caso patrón:
 
 - Potencia: 1.5 kW; velocidad de entrada: 1450 rpm.
 - Piñón: 20 dientes; rueda: 60 dientes.
@@ -48,10 +48,12 @@ Resultados de referencia (tolerancias explícitas en la prueba):
 | Fuerza radial | 119.859163 N |
 | Fuerza axial | 0 N |
 | Relación de contacto transversal | 1.670776 |
-| Factor Lewis piñón / rueda | 0.340500 / 0.436167 |
-| Esfuerzo Lewis piñón / rueda | 10.745973 / 8.389004 MPa |
+| Factor Lewis tabulado piñón / rueda | 0.322 / 0.422 |
+| Esfuerzo Lewis piñón / rueda | 11.363366 / 8.670625 MPa |
 
-La prueba también comprueba conservación de potencia ideal (T₁n₁ = T₂n₂), efecto proporcional de los factores de carga, umbral aproximado de socavado y que la resistencia no se declare aprobada si faltan esfuerzos admisibles.
+La prueba también comprueba conservación de potencia ideal (T₁n₁ = T₂n₂), efecto proporcional de los factores de carga, umbral aproximado de socavado, interpolación y límites de la tabla Lewis y que la resistencia no se declare aprobada si faltan esfuerzos admisibles o el factor no está tabulado.
+
+Referencia del factor Lewis: Budynas y Nisbett, *Shigley's Mechanical Engineering Design*, 8.ª ed., McGraw-Hill, capítulo 14, tabla 14-2 y ecuaciones 14-1 a 14-8. La tabla indica factores para dientes de 20° de altura completa; los valores intermedios se interpolan linealmente. La ecuación lineal empírica Y=0.484−2.87/z también aparece en bibliografía de diseño, pero no reproduce exactamente todos los valores tabulados de Shigley; por eso esta implementación fija y declara la tabla elegida.
 
 Estos benchmarks verifican la implementación de las ecuaciones del modelo preliminar. No constituyen una validación experimental ni sustituyen la comparación contra un software comercial o una norma completa de capacidad de carga.
 
