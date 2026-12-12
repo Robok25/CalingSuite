@@ -26,6 +26,7 @@ export function mountGears(root,notify=()=>{}){
    <label>Módulo del diente <span>mm</span><select id="guideModule"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>2.5</option><option selected>3</option><option value="3.175">3.175 · equivalente 8 DP</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></label>
    <label>Ancho de cara del engrane <span>mm</span><input id="guideWidth" type="number" min=".1" step="any" value="30"></label>
   </div>
+  <p class="hint" id="gearGuidedLoadFactorNote">Para este predimensionamiento se utiliza un factor combinado de carga propuesto K = 1.65. Es una hipótesis inicial, no un valor normativo ni una selección automática.</p>
   <div class="gear-proposal" id="gearProposal" aria-live="polite"><b>Propuesta inicial:</b> piñón de 20 dientes y rueda de 60 dientes. Relación resultante 3.000 : 1.</div>
   <p class="hint">El módulo y el ancho de cara son dimensiones físicas que influyen en el tamaño y la resistencia. Los valores iniciales son ejemplos editables, no recomendaciones universales. Si sustituyes engranes existentes, utiliza sus planos o mediciones.</p>
   <div class="gear-guide-materials">
@@ -166,7 +167,7 @@ export function mountGears(root,notify=()=>{}){
    const proposal=deriveGuidedGearPair({targetRatio:num(root,'guideRatio'),pinionTeeth:num(root,'guidePinionTeeth')});
    $('#gZ1').value=proposal.pinionTeeth;$('#gZ2').value=proposal.gearTeeth;
    $('#gPower').value=val(root,'guidePower');$('#gRPM').value=val(root,'guideRPM');
-   $('#gModule').value=val(root,'guideModule');$('#gWidth').value=val(root,'guideWidth');$('#gAngle').value='20';
+   $('#gModule').value=val(root,'guideModule');$('#gWidth').value=val(root,'guideWidth');$('#gAngle').value='20';\n   $('#gearGuidedLoadFactorNote').textContent='Factor combinado de carga utilizado: K = '+fmt(num(root,'gCombined'),3)+'. Es una hipótesis propuesta para predimensionamiento; confirma o desglosa sus componentes en Avanzado.';
    $('#gearProposal').innerHTML='<b>Propuesta geométrica:</b> piñón de '+proposal.pinionTeeth+' dientes y rueda de '+proposal.gearTeeth+' dientes. Relación resultante '+fmt(proposal.actualRatio,3)+' : 1 (diferencia respecto al objetivo: '+fmt(proposal.deviationPercent,2)+' %). <span>Comprueba espacio disponible, dimensiones y compatibilidad antes de fabricar.</span>';
    return proposal;
   }catch(error){$('#gearProposal').textContent='No se puede proponer la geometría: '+error.message;return null;}
