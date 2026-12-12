@@ -147,6 +147,7 @@ function buildCompressionStack({
       cuts.push(intersectionPosition);
     }
     cuts.push(z1);
+    cuts.sort((a, b) => a - b);
 
     for (let index = 0; index < cuts.length - 1; index += 1) {
       const start = cuts[index];
