@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { calculateSpurGearPair } from '../assets/js/gears.mjs';
+import { calculateSpurGearPair, lewisFormFactor20FullDepth } from '../assets/js/gears.mjs';
 
 // Numerical benchmark independently evaluated from the equations documented in
 // docs/modelo-engranes-rectos.md. Units: kW, rpm, mm, N, N·m and MPa.
@@ -55,11 +55,11 @@ test('benchmark independiente: geometría, cinemática y fuerzas', () => {
 test('benchmark independiente: Lewis y esfuerzos de flexión', () => {
   const r = calculateSpurGearPair(benchmark);
 
-  close(r.bending.Y1, 0.3405, 1e-12, 'factor geométrico Lewis piñón');
-  close(r.bending.Y2, 0.43616666666666665, 1e-12, 'factor geométrico Lewis rueda');
-  close(r.bending.stressPinion, 10.745973073179513, 1e-10, 'esfuerzo Lewis piñón');
-  close(r.bending.stressGear, 8.389003816777128, 1e-10, 'esfuerzo Lewis rueda');
-  close(r.bending.fsPinion, 46.528, 0.01, 'FS piñón');
+  close(r.bending.Y1, 0.322, 1e-12, 'factor tabulado Lewis piñón');
+  close(r.bending.Y2, 0.422, 1e-12, 'factor tabulado Lewis rueda');
+  close(r.bending.stressPinion, 11.363365936079578, 1e-10, 'esfuerzo Lewis piñón');
+  close(r.bending.stressGear, 8.670625192932759, 1e-10, 'esfuerzo Lewis rueda');
+  close(r.bending.fsPinion, 44.00104712041885, 1e-10, 'FS piñón');
   assert.equal(r.bendingEvaluable, true);
   assert.equal(r.checks.bending, true);
 });
@@ -107,6 +107,25 @@ test('sin admisibles de material la resistencia no se declara evaluada ni aproba
     allowableBendingGear: ''
   });
 
+  assert.equal(r.bendingEvaluable, false);
+  assert.equal(r.checks.bending, null);
+  assert.equal(r.passes, false);
+});
+
+test('tabla Lewis de Shigley: interpolación, límites y asíntota de cremallera', () => {
+  close(lewisFormFactor20FullDepth(12), 0.245, 1e-12, 'Y para 12 dientes');
+  close(lewisFormFactor20FullDepth(23), 0.334, 1e-12, 'interpolación entre 22 y 24 dientes');
+  close(lewisFormFactor20FullDepth(60), 0.422, 1e-12, 'Y para 60 dientes');
+  close(lewisFormFactor20FullDepth(400), 0.480, 1e-12, 'Y para 400 dientes');
+  close(lewisFormFactor20FullDepth(401), 0.485, 1e-12, 'límite de cremallera');
+  assert.equal(lewisFormFactor20FullDepth(11), null);
+});
+
+test('fuera del rango tabulado la flexión queda no evaluable, sin extrapolación', () => {
+  const r = calculateSpurGearPair({ ...benchmark, pinonTeeth: 10 });
+  assert.equal(r.bending.Y1, null);
+  assert.equal(r.bending.stressPinion, null);
+  assert.equal(r.bending.fsPinion, null);
   assert.equal(r.bendingEvaluable, false);
   assert.equal(r.checks.bending, null);
   assert.equal(r.passes, false);
