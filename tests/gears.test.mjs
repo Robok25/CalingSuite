@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculateSpurGearPair} from '../assets/js/gears.mjs';
-const base={powerKW:1.5,inputRPM:1450,pinonTeeth:20,gearTeeth:60,module:3,faceWidth:30,pressureAngleDeg:20,serviceFactor:1,dynamicFactor:1,loadDistributionFactor:1,requiredSafetyFactor:1.5,allowableBendingPinion:200,allowableBendingGear:200};
+const base={powerKW:1.5,inputRPM:1450,pinonTeeth:20,gearTeeth:60,module:3,faceWidth:30,pressureAngleDeg:20,serviceFactor:1,dynamicFactor:1,loadDistributionFactor:1,requiredSafetyFactor:1.5,allowableBendingPinion:200,allowableBendingGear:200,elasticModulusPinion:207000,poissonPinion:0.3,elasticModulusGear:207000,poissonGear:0.3,allowableContactPinion:500,allowableContactGear:500,contactSizeFactor:1,surfaceConditionFactor:1};
 test('spur pair computes ratio, center distance, speeds, torque and forces',()=>{
  const r=calculateSpurGearPair(base);
  assert.equal(r.geometry.ratio,3);
@@ -47,4 +47,33 @@ test('rejects invalid module, width, tooth count and unsupported pressure angle'
  assert.throws(()=>calculateSpurGearPair({...base,faceWidth:0.5}),/ancho de cara/);
  assert.throws(()=>calculateSpurGearPair({...base,pinonTeeth:20.5}),/entero/);
  assert.throws(()=>calculateSpurGearPair({...base,pressureAngleDeg:25}),/limitada/);
+});
+
+test('AGMA contact stress evaluates elastic coefficient, geometry and safety factors',()=>{
+ const r=calculateSpurGearPair(base);
+ assert.ok(Math.abs(r.contact.elasticCoefficient-190.27185068963752)<1e-10);
+ assert.ok(Math.abs(r.contact.geometryFactor-0.12052267681622614)<1e-12);
+ assert.ok(r.contact.stress>0);
+ assert.equal(r.contact.evaluable,true);
+ assert.equal(r.checks.contact,true);
+});
+test('contact stress scales with load factors and remains separate from Lewis bending',()=>{
+ const a=calculateSpurGearPair(base);
+ const b=calculateSpurGearPair({...base,serviceFactor:1.5,dynamicFactor:1.2,loadDistributionFactor:1.1});
+ assert.ok(Math.abs(b.contact.stress/a.contact.stress-Math.sqrt(1.5*1.2*1.1))<1e-12);
+ assert.ok(Math.abs(b.bending.stressPinion/a.bending.stressPinion-(1.5*1.2*1.1))<1e-12);
+});
+test('missing contact allowables preserves calculated stress but leaves surface safety not evaluable',()=>{
+ const r=calculateSpurGearPair({...base,allowableContactPinion:'',allowableContactGear:''});
+ assert.ok(r.contact.stress>0);
+ assert.equal(r.contact.evaluable,false);
+ assert.equal(r.contact.fsPinion,null);
+ assert.equal(r.checks.contact,null);
+ assert.equal(r.passes,false);
+});
+test('AGMA contact calculation is not evaluated outside its transverse contact-ratio scope',()=>{
+ const r=calculateSpurGearPair({...base,pinonTeeth:6,gearTeeth:60});
+ assert.ok(r.geometry.contactRatio>2);
+ assert.equal(r.contact.stress,null);
+ assert.equal(r.contact.evaluable,false);
 });
