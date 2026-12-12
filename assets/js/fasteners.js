@@ -1,5 +1,6 @@
 import {installFieldHelp} from './field-help.js';
 import {mountFastenerJoint} from './fastener-joint.js';
+import {installTechnicalVisual} from './technical-visuals.js';
 const $=(r,s)=>r.querySelector(s);
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const sizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
@@ -25,6 +26,7 @@ export function mountFasteners(root,notify=()=>{}){
  <p class="hint">El modelo supone tornillos idénticos, reparto uniforme y carga centrada. No representa grupos sometidos a momento ni uniones con contacto/deslizamiento.</p></section>
  <section class="panel shaft-inputs"><div class="section-head"><h2>02 · Propiedades del material</h2><small>CLASE DEL TORNILLO</small></div><div class="result-lines fastener-properties" id="ftProperties"></div><p class="hint">Valores mínimos de referencia para clases métricas de acero conforme a ISO 898-1. La comparación combinada contra Sp se presenta como criterio conservador adicional de esta herramienta; no debe interpretarse como una verificación combinada prescrita directamente por ISO 898-1. Confirma siempre la norma de suministro y el certificado del elemento real.</p></section>
  <section class="panel shaft-action"><div><b>Verificación de resistencia</b><p>Esfuerzos por tornillo, von Mises y factor de seguridad estático.</p></div><button type="button" class="primary-btn" id="fastenerCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="fastenerResults" aria-live="polite"></div>`;
+ installTechnicalVisual(root,'fastener');
  installFieldHelp(root,{
   ftCount:{title:'Número de tornillos',body:'Cantidad de tornillos que comparten la carga. El modelo supone reparto uniforme y no contempla momentos ni distribución desigual.'},
   ftAxial:{title:'Carga axial total',body:'Fuerza total paralela al eje de los tornillos que tiende a separar o comprimir la unión.'},
