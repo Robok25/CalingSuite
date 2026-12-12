@@ -66,23 +66,46 @@ export function calculateSpurGearPair(input){
   const fs1=allowable1===null||bendingStress1===null?null:allowable1/bendingStress1;
   const fs2=allowable2===null||bendingStress2===null?null:allowable2/bendingStress2;
   const requiredFS=positive(input.requiredSafetyFactor??1.5,"Factor de seguridad requerido");
+  // AGMA 2101-D04 contact-stress equation for external spur gears (SI).
+  const E1=input.elasticModulusPinion===""||input.elasticModulusPinion==null?null:positive(input.elasticModulusPinion,"Módulo de elasticidad del piñón");
+  const E2=input.elasticModulusGear===""||input.elasticModulusGear==null?null:positive(input.elasticModulusGear,"Módulo de elasticidad de la rueda");
+  const nu1=input.poissonPinion===""||input.poissonPinion==null?null:finite(input.poissonPinion,"Poisson del piñón");
+  const nu2=input.poissonGear===""||input.poissonGear==null?null:finite(input.poissonGear,"Poisson de la rueda");
+  if(nu1!==null&&(nu1<=0||nu1>=0.5))throw new Error("Poisson del piñón debe estar entre 0 y 0.5.");
+  if(nu2!==null&&(nu2<=0||nu2>=0.5))throw new Error("Poisson de la rueda debe estar entre 0 y 0.5.");
+  const allowableContact1=input.allowableContactPinion===""||input.allowableContactPinion==null?null:positive(input.allowableContactPinion,"Esfuerzo admisible de contacto del piñón");
+  const allowableContact2=input.allowableContactGear===""||input.allowableContactGear==null?null:positive(input.allowableContactGear,"Esfuerzo admisible de contacto de la rueda");
+  const sizeFactor=positive(input.contactSizeFactor??1,"Factor de tamaño de contacto");
+  const surfaceFactor=positive(input.surfaceConditionFactor??1,"Factor de condición superficial");
+  const contactGeometry=Math.cos(alpha)*Math.sin(alpha)/2*(ratio/(ratio+1));
+  const elasticComplete=E1!==null&&E2!==null&&nu1!==null&&nu2!==null;
+  const elasticCoefficient=elasticComplete?Math.sqrt(1/(Math.PI*((1-nu1**2)/E1+(1-nu2**2)/E2))):null;
+  const contactStress=elasticComplete?elasticCoefficient*Math.sqrt((tangential*K*sizeFactor*loadDistributionFactor)/(pitch1*faceWidth)*surfaceFactor/contactGeometry):null;
+  const contactEvaluable=contactStress!==null&&allowableContact1!==null&&allowableContact2!==null;
+  const contactFSPinion=contactEvaluable?allowableContact1/contactStress:null;
+  const contactFSGear=contactEvaluable?allowableContact2/contactStress:null;
   const bendingEvaluable=allowable1!==null&&allowable2!==null&&Number.isFinite(bendingStress1)&&Number.isFinite(bendingStress2);
   const checks={
     contactRatio:contactRatio>=1,
     undercut:!undercutRisk1&&!undercutRisk2,
-    bending:bendingEvaluable?(fs1>=requiredFS&&fs2>=requiredFS):null
+    bending:bendingEvaluable?(fs1>=requiredFS&&fs2>=requiredFS):null,
+    contact:contactEvaluable?(contactFSPinion>=requiredFS&&contactFSGear>=requiredFS):null
   };
   const warnings=[];
   if(undercutRisk1||undercutRisk2)warnings.push(`Riesgo geométrico de socavado: dientes mínimos aproximados ${minTeeth.toFixed(1)} para perfil estándar 20°.`);
   if(contactRatio<1)warnings.push("La relación de contacto calculada es menor que 1; la geometría no mantiene contacto continuo ideal.");
   if(Y1===null||Y2===null)warnings.push("Flexión Lewis no evaluable: la tabla de referencia cubre de 12 dientes a cremallera; no se extrapola por debajo de 12 dientes.");
   if(!bendingEvaluable)warnings.push("Resistencia a flexión no evaluable: introduce esfuerzos admisibles para ambos engranes y confirma que sus factores Lewis estén dentro del intervalo tabulado.");
+  if(!elasticComplete)warnings.push("Esfuerzo de contacto AGMA no evaluable: introduce E y Poisson para ambos engranes.");
+  else if(allowableContact1===null||allowableContact2===null)warnings.push("Factor de seguridad superficial no evaluable: introduce los esfuerzos admisibles de contacto de ambos engranes, respaldados por material, dureza, tratamiento y vida.");
+  warnings.push("La verificación superficial implementa el esfuerzo de contacto AGMA fundamental; los admisibles de contacto son datos introducidos y aún no incorporan automáticamente factores de vida, dureza, temperatura ni confiabilidad.");
   warnings.push("La ecuación Lewis es una estimación preliminar; no sustituye AGMA/ISO 6336 ni incluye fatiga, picadura, scuffing, lubricación, calidad real, error de montaje o concentración en raíz.");
   return {
     geometry:{ratio,pitch1,pitch2,base1,base2,outside1,outside2,root1,root2,centerDistance,contactRatio,minTeeth,undercutRisk1,undercutRisk2},
     kinematics:{inputRPM,outputRPM,torque1,torque2,pitchVelocity},
     forces:{tangential,radial,axial:0,designTangential},
     bending:{Y1,Y2,stressPinion:bendingStress1,stressGear:bendingStress2,allowablePinion:allowable1,allowableGear:allowable2,fsPinion:fs1,fsGear:fs2,requiredFS,K},
+    contact:{geometryFactor:contactGeometry,elasticCoefficient,stress:contactStress,allowablePinion:allowableContact1,allowableGear:allowableContact2,fsPinion:contactFSPinion,fsGear:contactFSGear,requiredFS,sizeFactor,surfaceFactor,evaluable:contactEvaluable},
     checks,warnings,bendingEvaluable,passes:Object.values(checks).every(v=>v===true)
   };
 }
