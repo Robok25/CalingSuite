@@ -303,7 +303,7 @@ Los resultados muestran (K_c), rigidez del tornillo, (φ), SBLIF, fracción de c
 
 **Importante:** el modelo de camino a tensión explícito `calculateSblif` está disponible en el motor y tiene pruebas, pero todavía no es el método de producción de la interfaz. El piloto de interfaz utiliza el método de frustas de compresión con aproximación NASA. No se debe confundir el modo Avanzado con una solución tridimensional exacta.
 
-El factor de carga efectivo es (C=nφ), por lo que las expresiones anteriores de precarga y separación utilizan esa fracción. Se mantiene la hipótesis de carga axial centrada y reparto uniforme entre tornillos. No se han añadido todavía momentos, excentricidad, *prying*, cálculo de grupo, flexión de placas ni distribución no uniforme.
+El factor de carga efectivo es (C=nφ), por lo que las expresiones anteriores de precarga y separación utilizan esa fracción. La PWA incrementa la versión de caché e incluye el nuevo módulo JavaScript para que el motor también quede disponible después de la primera instalación/actualización en línea. Se mantiene la hipótesis de carga axial centrada y reparto uniforme entre tornillos. No se han añadido todavía momentos, excentricidad, *prying*, cálculo de grupo, flexión de placas ni distribución no uniforme.
 
 ### Criterios de aceptación del piloto
 
@@ -311,7 +311,7 @@ El factor de carga efectivo es (C=nφ), por lo que las expresiones anteriores de
 - [x] Mismos datos físicos efectivos producen los mismos resultados independientemente del modo.
 - [x] Cambio de modo conserva los datos avanzados.
 - [x] El modelo geométrico sustituye el antiguo campo `Aeq` en la etapa 2.
-- [x] La interfaz muestra procedencia/alcance de las hipótesis y rechaza geometría no evaluable.
+- [x] La interfaz identifica como «Propuesto · confirmar» los datos geométricos iniciales y cambia a «Introducido» cuando el usuario los edita; los resultados calculados se muestran como tales. También declara el alcance de las hipótesis y rechaza geometría no evaluable.
 - [ ] Validación física independiente del campo de compresión y de SBLIF frente a FEA o ensayo.
 - [ ] Camino de carga a tensión derivado de geometría real de bridas, alas y zonas de aplicación.
 - [ ] Arandelas, avellanados, múltiples agujeros y recorte de borde con geometría general.
