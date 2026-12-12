@@ -105,7 +105,12 @@ Se agregaron referencias de material para AISI 8620 cementado y templado, AISI 9
 
 **Edición normativa:** ANSI/AGMA 2101-E25 es la edición vigente identificada por AGMA y revisa ANSI/AGMA 2101-D04. La implementación existente de contacto se conserva como cálculo preliminar; no se declara compatible con E25. Los factores de vida y esfuerzos admisibles se mantienen NO EVALUABLES hasta incorporar las ecuaciones/tablas verificadas de E25, sus factores aplicables y el grado de calidad metalúrgica correspondiente.
 
-Fuentes técnicas de selección de material: Ellwood Specialty Metals Mexico y MatWeb para AISI 8620; Carpenter Technology / Latrobe y Aircraft Materials para 9310; voestalpine HPM para aptitud de AISI 4140 a nitruración.
+Fuentes técnicas de selección de material:
+- AISI 8620, Ellwood Specialty Metals Mexico: https://esmx.elwd.com/product/8620/
+- AISI 8620 cementado, MatWeb (condición de probeta específica): https://www.matweb.com/search/datasheettext.aspx?matid=8298
+- AISI 9310 VAC-ARC, Carpenter Technology / Latrobe: https://www.carpentertechnology.com/hubfs/7407324/Material%20Saftey%20Data%20Sheets/9310.pdf
+- AISI 9310, Aircraft Materials: https://www.aircraftmaterials.com/data/alstst/9310.html
+- AISI 4140, voestalpine HPM (incluye aptitud para nitruración): https://www.voestalpine.com/highperformancemetals/australia/en-au/products/aisi-4140/
 
 ## Limitaciones importantes
 La implementación de contacto es una etapa inicial de la ecuación AGMA fundamental, no una calificación completa AGMA 2101 ni ISO 6336. No incluye cálculo automático de admisibles ni factores de vida de ANSI/AGMA 2101-E25; tampoco CH, KT, KR ni esfuerzo de contacto corregido por vida, fatiga detallada, desgaste, scuffing, lubricación, calidad de precisión, errores de transmisión, modificación de perfil, backlash, interferencia de herramienta específica, dinámica torsional, ejes, rodamientos, carcasa ni análisis térmico. La regla de dientes mínimos es una alerta aproximada de socavado para cremallera estándar, no sustituye el análisis de herramienta y corrección de perfil. El factor Lewis es una estimación de flexión de raíz, no una resistencia admisible de material; el usuario debe introducir valores admisibles respaldados por material, tratamiento y criterio de vida.
