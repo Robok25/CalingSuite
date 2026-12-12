@@ -428,7 +428,7 @@ function analyzePreloadedJoint(input) {
     boltCount, nominalDiameter, tensileStressArea, proofStrength, yieldStrength,
     preloadPercent, nutFactor, gripLength, threadedGripLength = gripLength, boltElasticModulus,
     holeDiameter, topSupportDiameter, bottomSupportDiameter, coneAngleDeg = 30,
-    layers, loadingPlaneStart = 0, loadingPlaneEnd,
+    layers, tensilePathMembers = null, loadingPlaneStart = 0, loadingPlaneEnd,
     axialLoad = 0, shearLoad = 0, frictionCoefficient = 0.15,
     frictionPlanes = 1, requiredSafetyFactor = 2, shearPlane = "thread"
   } = input ?? {};
@@ -485,9 +485,25 @@ function analyzePreloadedJoint(input) {
   });
   const boltGripLength = gripLength + 0.5 * nominalDiameter;
   const boltStiffness = calculateBoltAxialStiffness(boltStiffnessSegments);
-  const loadIntroduction = calculateSblifUsingCompressionApproximation({
-    compressionStack, loadingPlaneStart, loadingPlaneEnd: loadEnd, boltStiffness
-  });
+  let loadIntroduction;
+  if (tensilePathMembers !== null) {
+    if (!Array.isArray(tensilePathMembers) || tensilePathMembers.length === 0) {
+      throw new TypeError("tensilePathMembers must be a nonempty array when supplied.");
+    }
+    const tensilePathThickness = tensilePathMembers.reduce((sum, member) => sum + member.thickness, 0);
+    if (!Number.isFinite(tensilePathThickness) ||
+        Math.abs(tensilePathThickness - compressionStack.totalThickness) >
+          1e-8 * Math.max(1, compressionStack.totalThickness)) {
+      throw new RangeError("Tensile-path member thicknesses must sum to the compressed package thickness.");
+    }
+    loadIntroduction = calculateSblif({
+      members: tensilePathMembers, loadingPlaneStart, loadingPlaneEnd: loadEnd, boltStiffness
+    });
+  } else {
+    loadIntroduction = calculateSblifUsingCompressionApproximation({
+      compressionStack, loadingPlaneStart, loadingPlaneEnd: loadEnd, boltStiffness
+    });
+  }
   const phi = loadIntroduction.stiffnessFactor;
   const loadFraction = loadIntroduction.boltLoadFraction;
   const preload = preloadPercent * proofStrength * tensileStressArea;
@@ -519,8 +535,8 @@ function analyzePreloadedJoint(input) {
     slip: !slipApplicable || separated || slipSafetyFactor >= requiredSafetyFactor
   };
   return {
-    method: "compression-frustum-with-sblif-surrogate",
-    isApproximation: true,
+    method: loadIntroduction.method,
+    isApproximation: Boolean(loadIntroduction.isApproximation),
     compressionStack,
     loadIntroduction,
     boltGripLength,
