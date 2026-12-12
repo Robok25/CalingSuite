@@ -80,7 +80,7 @@ export function calculateSpurGearPair(input){
   const contactGeometry=Math.cos(alpha)*Math.sin(alpha)/2*(ratio/(ratio+1));
   const elasticComplete=E1!==null&&E2!==null&&nu1!==null&&nu2!==null;
   const elasticCoefficient=elasticComplete?Math.sqrt(1/(Math.PI*((1-nu1**2)/E1+(1-nu2**2)/E2))):null;
-  const contactStress=elasticComplete?elasticCoefficient*Math.sqrt((tangential*K*sizeFactor*loadDistributionFactor)/(pitch1*faceWidth)*surfaceFactor/contactGeometry):null;
+  const contactStress=elasticComplete?elasticCoefficient*Math.sqrt((tangential*K*sizeFactor)/(pitch1*faceWidth)*surfaceFactor/contactGeometry):null;
   const contactEvaluable=contactStress!==null&&allowableContact1!==null&&allowableContact2!==null;
   const contactFSPinion=contactEvaluable?allowableContact1/contactStress:null;
   const contactFSGear=contactEvaluable?allowableContact2/contactStress:null;
