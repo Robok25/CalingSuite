@@ -65,7 +65,8 @@ export function calculateSpurGearPair(input){
   const allowable2=input.allowableBendingGear===""||input.allowableBendingGear==null?null:positive(input.allowableBendingGear,"Esfuerzo admisible de la rueda");
   const fs1=allowable1===null||bendingStress1===null?null:allowable1/bendingStress1;
   const fs2=allowable2===null||bendingStress2===null?null:allowable2/bendingStress2;
-  const requiredFS=positive(input.requiredSafetyFactor??1.5,"Factor de seguridad a flexión requerido");\n  const requiredContactFS=positive(input.requiredContactSafetyFactor??requiredFS,"Factor de seguridad superficial requerido");
+  const requiredFS=positive(input.requiredSafetyFactor??1.5,"Factor de seguridad a flexión requerido");
+  const requiredContactFS=positive(input.requiredContactSafetyFactor??requiredFS,"Factor de seguridad superficial requerido");
   // AGMA 2101-D04 contact-stress equation for external spur gears (SI).
   const E1=input.elasticModulusPinion===""||input.elasticModulusPinion==null?null:positive(input.elasticModulusPinion,"Módulo de elasticidad del piñón");
   const E2=input.elasticModulusGear===""||input.elasticModulusGear==null?null:positive(input.elasticModulusGear,"Módulo de elasticidad de la rueda");
