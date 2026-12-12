@@ -83,7 +83,8 @@ function buildCompressionStack({
   topSupportDiameter,
   bottomSupportDiameter,
   coneAngleDeg = 30,
-  layers
+  layers,
+  splitPositions = []
 }) {
   assertFinitePositive(holeDiameter, "holeDiameter");
   assertFinitePositive(topSupportDiameter, "topSupportDiameter");
@@ -96,7 +97,14 @@ function buildCompressionStack({
   }
 
   const stack = validateLayers(layers);
+  if (!Array.isArray(splitPositions) || splitPositions.some(x => !Number.isFinite(x) || x < 0)) {
+    throw new RangeError("splitPositions must be an array of nonnegative finite coordinates.");
+  }
   const totalThickness = stack.reduce((sum, layer) => sum + layer.thickness, 0);
+  if (splitPositions.some(x => x > totalThickness)) {
+    throw new RangeError("Every split position must lie inside the member stack.");
+  }
+  const normalizedSplits = [...new Set(splitPositions)].sort((a, b) => a - b);
   const theta = coneAngleDeg * Math.PI / 180;
   const tanTheta = Math.tan(theta);
   let intersectionPosition = null;
@@ -130,6 +138,9 @@ function buildCompressionStack({
   for (const layer of stack) {
     const z1 = z0 + layer.thickness;
     const cuts = [z0];
+    for (const split of normalizedSplits) {
+      if (split > z0 + 1e-10 && split < z1 - 1e-10) cuts.push(split);
+    }
     if (intersectionPosition !== null &&
         intersectionPosition > z0 + 1e-10 &&
         intersectionPosition < z1 - 1e-10) {
@@ -196,6 +207,7 @@ function buildCompressionStack({
     coneAngleDeg,
     intersectionPosition,
     maximumDiameter,
+    splitPositions: normalizedSplits,
     segments,
     compressionStiffness,
     compressionCompliance: totalCompliance
@@ -321,10 +333,92 @@ function calculateSblif({ members, loadingPlaneStart, loadingPlaneEnd, boltStiff
   };
 }
 
+/**
+ * NASA-style analytical approximation: use the compression-zone frusta as
+ * surrogates for Ka and its subregions. This is explicitly approximate.
+ * Loading planes must coincide with segment boundaries; pass them as
+ * splitPositions to buildCompressionStack.
+ */
+function calculateSblifUsingCompressionApproximation({
+  compressionStack,
+  loadingPlaneStart,
+  loadingPlaneEnd,
+  boltStiffness
+}) {
+  if (!compressionStack || !Array.isArray(compressionStack.segments) ||
+      compressionStack.segments.length === 0) {
+    throw new TypeError("compressionStack must be a result from buildCompressionStack.");
+  }
+  assertFinitePositive(boltStiffness, "boltStiffness");
+  const totalThickness = compressionStack.totalThickness;
+  if (!Number.isFinite(loadingPlaneStart) || !Number.isFinite(loadingPlaneEnd) ||
+      loadingPlaneStart < 0 || loadingPlaneEnd > totalThickness ||
+      loadingPlaneEnd <= loadingPlaneStart) {
+    throw new RangeError("Loading planes must satisfy 0 <= start < end <= totalThickness.");
+  }
+  const tol = 1e-8 * Math.max(1, totalThickness);
+  const boundaries = new Set([0, totalThickness]);
+  for (const segment of compressionStack.segments) {
+    boundaries.add(segment.zStart);
+    boundaries.add(segment.zEnd);
+  }
+  const isBoundary = (x) => [...boundaries].some(b => Math.abs(b - x) <= tol);
+  if (!isBoundary(loadingPlaneStart) || !isBoundary(loadingPlaneEnd)) {
+    const error = new RangeError("Loading planes must coincide with segment boundaries; rebuild with splitPositions.");
+    error.code = "LOAD_PLANES_MUST_SPLIT_ELEMENTS";
+    throw error;
+  }
+
+  let totalCompliance = 0;
+  let relievingCompliance = 0;
+  let compressedCompliance = 0;
+  const relievingSegments = [];
+  const compressedSegments = [];
+  for (const segment of compressionStack.segments) {
+    const flexibility = 1 / segment.stiffness;
+    totalCompliance += flexibility;
+    if (segment.zStart >= loadingPlaneStart - tol &&
+        segment.zEnd <= loadingPlaneEnd + tol) {
+      relievingCompliance += flexibility;
+      relievingSegments.push(segment);
+    } else {
+      compressedCompliance += flexibility;
+      compressedSegments.push(segment);
+    }
+  }
+  const relievingLength = relievingSegments.reduce((sum, s) => sum + s.thickness, 0);
+  if (Math.abs(relievingLength - (loadingPlaneEnd - loadingPlaneStart)) > tol) {
+    throw new RangeError("Compression segments do not continuously cover the relieving load path.");
+  }
+  const Kc = 1 / totalCompliance;
+  const Krel = 1 / relievingCompliance;
+  const Kcomp = compressedCompliance === 0 ? Infinity : 1 / compressedCompliance;
+  const n = Kc / Krel;
+  const nCheck = compressedCompliance === 0 ? 1 : 1 - Kc / Kcomp;
+  if (!Number.isFinite(n) || n <= 0 || n > 1 + 1e-10 || Math.abs(n - nCheck) > 1e-9) {
+    throw new RangeError("Compression-zone SBLIF approximation is not physically consistent.");
+  }
+  const phi = boltStiffness / (boltStiffness + Kc);
+  return {
+    method: "compression-zone-surrogate-sblif",
+    isApproximation: true,
+    compressionStiffness: Kc,
+    relievingPathStiffness: Krel,
+    compressedRegionStiffness: Kcomp,
+    sblif: Math.min(1, n),
+    stiffnessFactor: phi,
+    boltLoadFraction: Math.min(1, n) * phi,
+    relievingSegments,
+    compressedSegments,
+    warning: "Ka is approximated by Kc and the tensile load-path subregions by compression-zone frusta. This is not a physically exact tensile-path model."
+  };
+}
+
 export {
   frustumStiffness,
   buildCompressionStack,
   calculateBoltAxialStiffness,
   calculateLoadSharingFactor,
-  calculateSblif
+  calculateSblif,
+  calculateSblifUsingCompressionApproximation
 };
