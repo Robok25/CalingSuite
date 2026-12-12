@@ -230,3 +230,19 @@ input,select,textarea,button{font-family:var(--font-ui)}
 .visual-legend .legend-gear{background:#71899a}.visual-legend .legend-pitch{background:#f2a16f}
 .visual-legend .legend-bearing{background:#d07a43}.visual-legend .legend-cyan{background:#59c6d8}
 @media(max-width:680px){.technical-visual-panel .visual-heading{flex-direction:column}.technical-drawing svg{min-width:540px}.field-grid.bearing-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Módulo 04 · experiencia guiada y presentación progresiva */
+.gear-guided-panel{margin-bottom:14px}
+.gear-guide-intro{max-width:820px;color:#c3d0da;font-size:12px;line-height:1.65;margin:8px 0 16px}
+.gear-guide-fields{grid-template-columns:repeat(3,minmax(0,1fr))}
+.gear-proposal{margin-top:14px;padding:13px 15px;border:1px solid #765338;background:#2b261f;border-radius:9px;color:#f2d1ad;font-size:12px;line-height:1.6}
+.gear-proposal b{color:#ffb17e}
+.gear-proposal span{display:block;color:#c8b9a8;margin-top:3px}
+.gear-guide-materials{margin-top:18px;padding-top:14px;border-top:1px solid #304453}
+.gear-detail-toggle{margin-top:14px}
+#gearResults.gear-guided-results:not(.show-detail) .result-lines,
+#gearResults.gear-guided-results:not(.show-detail) h3{display:none}
+#gearResults.gear-guided-results:not(.show-detail) .result-metrics{margin-bottom:12px}
+#gearResults.gear-guided-results:not(.show-detail) .result-metrics>div{background:#172633}
+@media(max-width:900px){.gear-guide-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.gear-guide-fields{grid-template-columns:1fr}}
