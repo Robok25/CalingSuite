@@ -487,14 +487,14 @@ function analyzePreloadedJoint(input) {
   const separationSafetyFactor = axialLoad === 0 ? Infinity : separationLoad / axialLoad;
   const totalClamp = boltCount * clampPerBolt;
   const slipCapacity = frictionCoefficient * totalClamp * frictionPlanes;
-  const slipSafetyFactor = separated ? NaN : (shearLoad === 0 ? Infinity : slipCapacity / shearLoad);
+  const slipApplicable = shearLoad > 0;\n  const slipSafetyFactor = !slipApplicable || separated ? NaN : slipCapacity / shearLoad;
   const yieldSafetyFactor = vonMises === 0 ? Infinity : yieldStrength / vonMises;
   const proofSafetyFactor = vonMises === 0 ? Infinity : proofStrength / vonMises;
   const checks = {
     boltYield: yieldSafetyFactor >= requiredSafetyFactor,
     boltProof: proofSafetyFactor >= requiredSafetyFactor,
     separation: !separated && separationSafetyFactor >= requiredSafetyFactor,
-    slip: !separated && slipSafetyFactor >= requiredSafetyFactor
+    slip: !slipApplicable || (!separated && slipSafetyFactor >= requiredSafetyFactor)
   };
   return {
     method: "compression-frustum-with-sblif-surrogate",
