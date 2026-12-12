@@ -159,3 +159,14 @@
 #gearResults .bearing-warning ul{padding-left:18px;margin:7px 0 0}
 #gearResults .bearing-warning li{margin:5px 0}
 @media(max-width:680px){#gearResults .result-grid{grid-template-columns:1fr}}
+
+/* Ayuda contextual reutilizable para campos técnicos */
+.field-help{position:relative;display:inline-flex;vertical-align:middle;margin-left:6px;z-index:3}
+.field-help-trigger{display:inline-grid;place-items:center;width:17px;height:17px;padding:0;border:1px solid #7890a3;border-radius:50%;background:transparent;color:#b9c9d6;font-size:11px;font-weight:700;line-height:1;cursor:help}
+.field-help-trigger:hover,.field-help-trigger:focus-visible,.field-help.is-open .field-help-trigger{border-color:var(--orange);color:var(--orange2);outline:none}
+.field-help-popover{display:none;position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);width:min(290px,calc(100vw - 48px));padding:11px 12px;border:1px solid #40576a;border-radius:9px;background:#101c27;color:var(--text);box-shadow:0 10px 28px #0008;font-size:12px;font-weight:400;line-height:1.5;white-space:normal;z-index:30}
+.field-help-popover b,.field-help-popover span,.field-help-popover small{display:block}
+.field-help-popover b{margin-bottom:5px;color:#fff;font-size:12px}
+.field-help-popover small{margin-top:6px;color:var(--orange2);font-size:11px}
+.field-help:hover .field-help-popover,.field-help:focus-within .field-help-popover,.field-help.is-open .field-help-popover{display:block}
+@media(max-width:640px){.field-help-popover{left:0;transform:none}.field-help-trigger{width:21px;height:21px;font-size:12px}}
