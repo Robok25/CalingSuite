@@ -17,7 +17,15 @@ const benchmark = {
   loadDistributionFactor: 1,
   requiredSafetyFactor: 1.5,
   allowableBendingPinion: 500,
-  allowableBendingGear: 500
+  allowableBendingGear: 500,
+  elasticModulusPinion: 207000,
+  poissonPinion: 0.3,
+  elasticModulusGear: 207000,
+  poissonGear: 0.3,
+  allowableContactPinion: 500,
+  allowableContactGear: 500,
+  contactSizeFactor: 1,
+  surfaceConditionFactor: 1
 };
 
 function close(actual, expected, tolerance, label) {
