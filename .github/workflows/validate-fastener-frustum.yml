@@ -9,11 +9,17 @@ on:
       - "assets/js/fastener-stiffness.mjs"
       - "assets/js/fastener-joint.js"
       - "assets/css/styles.css"
+      - "sw.js"
       - ".github/workflows/validate-fastener-frustum.yml"
   pull_request:
     paths:
       - "tests/validate_frustum_stiffness.py"
       - "tests/validate_nasa_appendix_c_geometry.py"
+      - "tests/fastener-stiffness.test.mjs"
+      - "assets/js/fastener-stiffness.mjs"
+      - "assets/js/fastener-joint.js"
+      - "assets/css/styles.css"
+      - "sw.js"
       - ".github/workflows/validate-fastener-frustum.yml"
   workflow_dispatch:
 
