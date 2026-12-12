@@ -135,3 +135,6 @@
 
 /* Un poco más de aire entre la marca y la navegación principal */
 .sidebar>.brand{margin-bottom:clamp(6px,1vh,10px)}
+
+/* Ocultar controles avanzados mientras se usa el modo guiado. */
+[hidden]{display:none!important}
