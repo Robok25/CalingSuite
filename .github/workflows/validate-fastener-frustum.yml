@@ -8,6 +8,7 @@ on:
       - "tests/fastener-stiffness.test.mjs"
       - "assets/js/fastener-stiffness.mjs"
       - "assets/js/fastener-joint.js"
+      - "assets/js/fasteners.js"
       - "assets/css/styles.css"
       - "sw.js"
       - ".github/workflows/validate-fastener-frustum.yml"
@@ -35,7 +36,9 @@ jobs:
         with:
           node-version: "22"
       - name: Comprobar sintaxis de la integración web
-        run: node --check assets/js/fastener-joint.js
+        run: |
+          node --check assets/js/fasteners.js
+          node --check assets/js/fastener-joint.js
       - name: Ejecutar pruebas del motor JavaScript
         run: node --test tests/fastener-stiffness.test.mjs
       - name: Configurar Python
