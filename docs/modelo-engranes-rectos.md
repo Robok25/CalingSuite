@@ -92,8 +92,23 @@ Estos benchmarks verifican la implementación de las ecuaciones del modelo preli
 - `tests/gears-reference.test.mjs`: valores numéricos de referencia independientes y pruebas de invariantes.
 - GitHub Actions ejecuta ambos grupos de pruebas además de las comprobaciones de sintaxis.
 
+## Vida objetivo, ciclos de carga y aceros endurecidos superficialmente
+
+La interfaz permite especificar una vida objetivo en horas y muestra el conteo cinemático de ciclos por diente:
+
+- Piñón: `NL1 = n1 × 60 × horas`.
+- Rueda: `NL2 = n2 × 60 × horas`.
+
+Se asume funcionamiento continuo a la velocidad introducida, carga permanente y sentido constante. No incluye espectro de cargas, ciclos parciales, arranques/paros, inversión de giro ni factor de vida. El conteo no aplica `ZN` ni altera los esfuerzos admisibles.
+
+Se agregaron referencias de material para AISI 8620 cementado y templado, AISI 9310 cementado y templado y AISI 4140 nitrurado. El selector identifica el proceso y muestra advertencias de especificación. No fija dureza superficial, dureza de núcleo ni profundidad efectiva de capa, ya que dependen de sección, ciclo térmico, proveedor y requisitos del componente. Deben obtenerse del certificado de tratamiento y verificarse en la zona correcta del diente. Tampoco se deduce automáticamente un esfuerzo admisible de contacto o flexión.
+
+**Edición normativa:** ANSI/AGMA 2101-E25 es la edición vigente identificada por AGMA y revisa ANSI/AGMA 2101-D04. La implementación existente de contacto se conserva como cálculo preliminar; no se declara compatible con E25. Los factores de vida y esfuerzos admisibles se mantienen NO EVALUABLES hasta incorporar las ecuaciones/tablas verificadas de E25, sus factores aplicables y el grado de calidad metalúrgica correspondiente.
+
+Fuentes técnicas de selección de material: Ellwood Specialty Metals Mexico y MatWeb para AISI 8620; Carpenter Technology / Latrobe y Aircraft Materials para 9310; voestalpine HPM para aptitud de AISI 4140 a nitruración.
+
 ## Limitaciones importantes
-La implementación de contacto es una etapa inicial de la ecuación AGMA fundamental, no una calificación completa AGMA 2101 ni ISO 6336. No incluye cálculo automático de admisibles, ZN, CH, KT, KR ni esfuerzo de contacto corregido por vida, fatiga detallada, desgaste, scuffing, lubricación, calidad de precisión, errores de transmisión, modificación de perfil, backlash, interferencia de herramienta específica, dinámica torsional, ejes, rodamientos, carcasa ni análisis térmico. La regla de dientes mínimos es una alerta aproximada de socavado para cremallera estándar, no sustituye el análisis de herramienta y corrección de perfil. El factor Lewis es una estimación de flexión de raíz, no una resistencia admisible de material; el usuario debe introducir valores admisibles respaldados por material, tratamiento y criterio de vida.
+La implementación de contacto es una etapa inicial de la ecuación AGMA fundamental, no una calificación completa AGMA 2101 ni ISO 6336. No incluye cálculo automático de admisibles ni factores de vida de ANSI/AGMA 2101-E25; tampoco CH, KT, KR ni esfuerzo de contacto corregido por vida, fatiga detallada, desgaste, scuffing, lubricación, calidad de precisión, errores de transmisión, modificación de perfil, backlash, interferencia de herramienta específica, dinámica torsional, ejes, rodamientos, carcasa ni análisis térmico. La regla de dientes mínimos es una alerta aproximada de socavado para cremallera estándar, no sustituye el análisis de herramienta y corrección de perfil. El factor Lewis es una estimación de flexión de raíz, no una resistencia admisible de material; el usuario debe introducir valores admisibles respaldados por material, tratamiento y criterio de vida.
 
 ## Criterio de estado
 La geometría y cinemática pueden calcularse sin propiedades del material. La verificación a flexión permanece **NO EVALUABLE** hasta que se introduzcan ambos esfuerzos admisibles. Las alertas geométricas no deben interpretarse como certificación.
