@@ -1,0 +1,47 @@
+name: Validación de rodamientos
+
+on:
+  push:
+    paths:
+      - "assets/js/bearings.js"
+      - "assets/js/bearing-guided.mjs"
+      - "assets/js/bearing-catalog.js"
+      - "tests/bearing-guided.test.mjs"
+      - "tests/bearings-reference.test.mjs"
+      - "docs/modelo-rodamientos.md"
+      - "assets/js/app.js"
+      - ".github/workflows/validate-bearings.yml"
+  pull_request:
+    paths:
+      - "assets/js/bearings.js"
+      - "assets/js/bearing-guided.mjs"
+      - "assets/js/bearing-catalog.js"
+      - "tests/bearing-guided.test.mjs"
+      - "tests/bearings-reference.test.mjs"
+      - "docs/modelo-rodamientos.md"
+      - "assets/js/app.js"
+      - ".github/workflows/validate-bearings.yml"
+  workflow_dispatch:
+
+jobs:
+  bearings:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Comprobar sintaxis de la lógica guiada
+        run: node --check assets/js/bearing-guided.mjs
+      - name: Comprobar sintaxis de la interfaz
+        run: node --input-type=module --check < assets/js/bearings.js
+      - name: Comprobar sintaxis del catálogo
+        run: node --input-type=module --check < assets/js/bearing-catalog.js
+      - name: Comprobar integración de la aplicación
+        run: node --input-type=module --check < assets/js/app.js
+      - name: Probar reglas de evaluabilidad
+        run: node --test tests/bearing-guided.test.mjs
+      - name: Ejecutar benchmark numérico independiente
+        run: node --test tests/bearings-reference.test.mjs
