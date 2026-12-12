@@ -117,3 +117,12 @@ La implementación de contacto es una etapa inicial de la ecuación AGMA fundame
 
 ## Criterio de estado
 La geometría y cinemática pueden calcularse sin propiedades del material. La verificación a flexión permanece **NO EVALUABLE** hasta que se introduzcan ambos esfuerzos admisibles. Las alertas geométricas no deben interpretarse como certificación.
+
+
+## Registro manual de factores y trazabilidad (preparación AGMA E25)
+
+La interfaz incluye un registro documental opcional para capturar valores de referencia asociados a vida a flexión (YN), vida a contacto (ZN), temperatura (KT), confiabilidad (KR), condición superficial (ZR), geometría de flexión (J) y geometría de contacto (I). Cada valor tiene un estado de procedencia: no definido, introducido, catálogo/fuente o estimado/propuesto. Se registra además una referencia documental común (documento, edición, tabla, página o certificado).
+
+**Estos campos son exclusivamente de trazabilidad y no participan en el motor de cálculo.** No se validan sus rangos ni su aplicabilidad normativa. La nomenclatura y cada ecuación deben cotejarse con ANSI/AGMA 2101-E25 antes de conectarlos al cálculo. Capturar un número o marcarlo como procedente de catálogo no implica que haya sido verificado.
+
+La ecuación preliminar de contacto, el cálculo Lewis y sus pruebas de referencia permanecen sin cambios. El resultado no debe interpretarse como una calificación completa E25. Para habilitar esa calificación todavía se requiere confirmar ecuaciones, tablas, condiciones de aplicación, factores y esfuerzos admisibles de la edición E25.
