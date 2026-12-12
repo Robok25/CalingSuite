@@ -72,6 +72,17 @@ Resultados de referencia:
 
 Este caso valida el cálculo radial básico; no valida automáticamente otros fabricantes, familias, factores, condiciones de lubricación o montajes.
 
+Caso axial SKF automático, validado funcionalmente en la PWA publicada:
+- Rodamiento: SKF 6205 rígido de bolas, CN; Fr = 2 500 N; Fa = 500 N y 3 000 N.
+- n = 1 450 rpm; vida requerida = 2 000 h; C = 14.8 kN; C0 = 7.8 kN; f0 = 14.
+- La relación se calcula con unidades coherentes: f0 Fa/C0, usando Fa y C0 ambos en N (o ambos en kN). No debe aplicarse una conversión adicional a C0.
+- Para Fa = 500 N: f0 Fa/C0 = 0.8974; e = 0.2722; X = 0.5600; Y = 1.6122; Fa/Fr = 0.20 ≤ e; P = Fr = 2.500 kN; L10 = 207.47 Mrev; L10h ≈ 2 385 h; s0 = 3.12. Resultado: CUMPLE.
+- Para Fa = 3 000 N: f0 Fa/C0 = 5.3846; e = 0.4225; X = 0.5600; Y = 1.0350; Fa/Fr = 1.20 > e; P = X Fr + Y Fa = 4.505 kN; L10 = 35.46 Mrev; L10h ≈ 408 h; s0 = 2.60. Resultado: NO CUMPLE vida; CUMPLE estática y velocidad.
+- Ambos resultados fueron introducidos y comprobados por el usuario en la aplicación publicada. Las pruebas automatizadas de referencia axial también pasan en GitHub Actions.
+
+La prueba confirma la selección de rama de la tabla SKF y la coherencia dimensional para estos dos casos; no sustituye la validación de otras holguras, referencias, familias o condiciones de aplicación.
+
+
 ## Fuentes técnicas
 
 1. SKF, *Deep groove ball bearings – Loads*: carga dinámica equivalente, carga estática equivalente, factores f0/X/Y y restricciones de carga axial. https://www.skf.com/lt/products/rolling-bearings/ball-bearings/deep-groove-ball-bearings/loads
@@ -82,4 +93,4 @@ La ficha/catálogo del fabricante enlazado para cada producto es la fuente prima
 
 ## Estado
 
-La adaptación Guiado/Avanzado requiere pruebas automatizadas y aceptación funcional conjunta en la PWA publicada. No declarar el módulo aceptado hasta completar ambas.
+La adaptación Guiado/Avanzado y los casos de referencia radial y axial descritos cuentan con pruebas automatizadas y aceptación funcional conjunta en la PWA publicada. El módulo permanece como herramienta de predimensionamiento con los alcances y limitaciones documentados; no equivale a una selección integral certificada.
