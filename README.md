@@ -5,3 +5,7 @@ Suite para calculos de ingenieria y diseño
 ## Estándar de cálculo
 
 La suite utiliza dos niveles de uso —Guiado y Avanzado— sobre un mismo motor de cálculo. Consulta el [estándar de niveles de cálculo](docs/estandar-niveles-calculo.md) para conocer los principios, el contrato de datos/resultados y el plan de implementación.
+
+## Validación de uniones atornilladas
+
+La especificación del modelo geométrico de rigidez de miembros, sus ecuaciones, referencias y pruebas de aceptación está en [modelo verificable de rigidez para uniones atornilladas](docs/modelo-rigidez-union-atornillada.md). Es una especificación previa a implementación; el cálculo actual con área equivalente sigue siendo una aproximación.
