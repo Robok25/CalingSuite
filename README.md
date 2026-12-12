@@ -10,4 +10,4 @@ La suite utiliza dos niveles de uso —Guiado y Avanzado— sobre un mismo motor
 
 La especificación del modelo geométrico de rigidez de miembros, sus ecuaciones, referencias y pruebas de aceptación está en [modelo verificable de rigidez para uniones atornilladas](docs/modelo-rigidez-union-atornillada.md). Es una especificación previa a implementación; el cálculo actual con área equivalente sigue siendo una aproximación.
 
-Para ejecutar el oráculo independiente de la rigidez frustal: `python3 tests/validate_frustum_stiffness.py`. Consulta el [script de pruebas](tests/validate_frustum_stiffness.py).
+Para ejecutar el oráculo independiente de la rigidez frustal: `python3 tests/validate_frustum_stiffness.py`. Consulta el [script de pruebas](tests/validate_frustum_stiffness.py). GitHub Actions ejecuta estas pruebas automáticamente cuando cambia el oráculo de validación.
