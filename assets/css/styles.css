@@ -254,3 +254,6 @@ input,select,textarea,button{font-family:var(--font-ui)}
 /* En Guiado, los registros normativos documentales y las notas de conteo detallado quedan en el desarrollo técnico. */
 #gearResults.gear-guided-results:not(.show-detail) .gear-e25-result,
 #gearResults.gear-guided-results:not(.show-detail) .gear-technical-detail{display:none}
+
+/* El panel de parámetros completos solo pertenece al nivel Avanzado. */
+.shaft-inputs[hidden]{display:none!important}
