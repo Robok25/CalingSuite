@@ -415,11 +415,128 @@ function calculateSblifUsingCompressionApproximation({
   };
 }
 
+/**
+ * Complete linear-elastic preloaded-joint analysis used by the UI.
+ * This first production integration uses the explicitly labelled Ka ≈ Kc
+ * compression-cone surrogate for SBLIF; it is not a 3-D tensile-path solution.
+ * Units: N, mm, MPa -> N/mm, N·mm, MPa.
+ */
+function analyzePreloadedJoint(input) {
+  const {
+    boltCount, nominalDiameter, tensileStressArea, proofStrength, yieldStrength,
+    preloadPercent, nutFactor, gripLength, boltElasticModulus,
+    holeDiameter, topSupportDiameter, bottomSupportDiameter, coneAngleDeg = 30,
+    layers, loadingPlaneStart = 0, loadingPlaneEnd,
+    axialLoad = 0, shearLoad = 0, frictionCoefficient = 0.15,
+    frictionPlanes = 1, requiredSafetyFactor = 2, shearPlane = "thread"
+  } = input ?? {};
+
+  for (const [value, name] of [
+    [boltCount, "boltCount"], [nominalDiameter, "nominalDiameter"],
+    [tensileStressArea, "tensileStressArea"], [proofStrength, "proofStrength"],
+    [yieldStrength, "yieldStrength"], [nutFactor, "nutFactor"],
+    [gripLength, "gripLength"], [boltElasticModulus, "boltElasticModulus"],
+    [holeDiameter, "holeDiameter"], [topSupportDiameter, "topSupportDiameter"],
+    [bottomSupportDiameter, "bottomSupportDiameter"], [requiredSafetyFactor, "requiredSafetyFactor"]
+  ]) assertFinitePositive(value, name);
+  if (!Number.isInteger(boltCount)) throw new RangeError("boltCount must be an integer.");
+  if (!Number.isFinite(preloadPercent) || preloadPercent < 0.1 || preloadPercent > 0.85) {
+    throw new RangeError("preloadPercent must be between 0.1 and 0.85.");
+  }
+  if (!Number.isFinite(axialLoad) || axialLoad < 0 || !Number.isFinite(shearLoad) || shearLoad < 0) {
+    throw new RangeError("External loads must be finite and nonnegative.");
+  }
+  if (!Number.isFinite(frictionCoefficient) || frictionCoefficient < 0 || frictionCoefficient > 1) {
+    throw new RangeError("frictionCoefficient must be between 0 and 1.");
+  }
+  if (!Number.isInteger(frictionPlanes) || frictionPlanes < 1) {
+    throw new RangeError("frictionPlanes must be a positive integer.");
+  }
+  if (!["thread", "shank"].includes(shearPlane)) throw new RangeError("shearPlane must be thread or shank.");
+  const totalThickness = layers?.reduce((sum, layer) => sum + layer.thickness, 0);
+  const loadEnd = loadingPlaneEnd ?? totalThickness;
+  const compressionStack = buildCompressionStack({
+    holeDiameter, topSupportDiameter, bottomSupportDiameter, coneAngleDeg, layers,
+    splitPositions: [loadingPlaneStart, loadEnd]
+  });
+  const boltGripLength = gripLength + 0.5 * nominalDiameter;
+  const boltStiffness = calculateBoltAxialStiffness([
+    { length: gripLength, area: tensileStressArea, elasticModulus: boltElasticModulus },
+    { length: 0.5 * nominalDiameter, area: tensileStressArea, elasticModulus: boltElasticModulus }
+  ]);
+  const loadIntroduction = calculateSblifUsingCompressionApproximation({
+    compressionStack, loadingPlaneStart, loadingPlaneEnd: loadEnd, boltStiffness
+  });
+  const phi = loadIntroduction.stiffnessFactor;
+  const loadFraction = loadIntroduction.boltLoadFraction;
+  const preload = preloadPercent * proofStrength * tensileStressArea;
+  const torque = nutFactor * preload * nominalDiameter / 1000;
+  const axialPerBolt = axialLoad / boltCount;
+  const shearPerBolt = shearLoad / boltCount;
+  const clampTheoretical = preload - (1 - loadFraction) * axialPerBolt;
+  const separated = clampTheoretical <= 0;
+  const clampPerBolt = Math.max(0, clampTheoretical);
+  const boltTension = separated ? axialPerBolt : preload + loadFraction * axialPerBolt;
+  const shearArea = shearPlane === "shank"
+    ? Math.PI * nominalDiameter ** 2 / 4
+    : tensileStressArea;
+  const axialStress = boltTension / tensileStressArea;
+  const shearStress = shearPerBolt / shearArea;
+  const vonMises = Math.sqrt(axialStress ** 2 + 3 * shearStress ** 2);
+  const separationLoad = boltCount * preload / (1 - loadFraction);
+  const separationSafetyFactor = axialLoad === 0 ? Infinity : separationLoad / axialLoad;
+  const totalClamp = boltCount * clampPerBolt;
+  const slipCapacity = frictionCoefficient * totalClamp * frictionPlanes;
+  const slipSafetyFactor = separated ? NaN : (shearLoad === 0 ? Infinity : slipCapacity / shearLoad);
+  const yieldSafetyFactor = vonMises === 0 ? Infinity : yieldStrength / vonMises;
+  const proofSafetyFactor = vonMises === 0 ? Infinity : proofStrength / vonMises;
+  const checks = {
+    boltYield: yieldSafetyFactor >= requiredSafetyFactor,
+    boltProof: proofSafetyFactor >= requiredSafetyFactor,
+    separation: !separated && separationSafetyFactor >= requiredSafetyFactor,
+    slip: !separated && slipSafetyFactor >= requiredSafetyFactor
+  };
+  return {
+    method: "compression-frustum-with-sblif-surrogate",
+    isApproximation: true,
+    compressionStack,
+    loadIntroduction,
+    boltGripLength,
+    boltStiffness,
+    compressionStiffness: compressionStack.compressionStiffness,
+    sblif: loadIntroduction.sblif,
+    stiffnessFactor: phi,
+    loadFraction,
+    preload,
+    torque,
+    axialPerBolt,
+    shearPerBolt,
+    clampTheoretical,
+    separated,
+    clampPerBolt,
+    boltTension,
+    shearArea,
+    axialStress,
+    shearStress,
+    vonMises,
+    separationLoad,
+    separationSafetyFactor,
+    totalClamp,
+    slipCapacity,
+    slipSafetyFactor,
+    yieldSafetyFactor,
+    proofSafetyFactor,
+    checks,
+    passes: Object.values(checks).every(Boolean)
+  };
+}
+
 export {
   frustumStiffness,
   buildCompressionStack,
   calculateBoltAxialStiffness,
   calculateLoadSharingFactor,
   calculateSblif,
-  calculateSblifUsingCompressionApproximation
+  calculateSblifUsingCompressionApproximation,
+  analyzePreloadedJoint
 };
