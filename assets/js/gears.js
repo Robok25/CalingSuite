@@ -167,7 +167,8 @@ export function mountGears(root,notify=()=>{}){
    const proposal=deriveGuidedGearPair({targetRatio:num(root,'guideRatio'),pinionTeeth:num(root,'guidePinionTeeth')});
    $('#gZ1').value=proposal.pinionTeeth;$('#gZ2').value=proposal.gearTeeth;
    $('#gPower').value=val(root,'guidePower');$('#gRPM').value=val(root,'guideRPM');
-   $('#gModule').value=val(root,'guideModule');$('#gWidth').value=val(root,'guideWidth');$('#gAngle').value='20';\n   $('#gearGuidedLoadFactorNote').textContent='Factor combinado de carga utilizado: K = '+fmt(num(root,'gCombined'),3)+'. Es una hipótesis propuesta para predimensionamiento; confirma o desglosa sus componentes en Avanzado.';
+   $('#gModule').value=val(root,'guideModule');$('#gWidth').value=val(root,'guideWidth');$('#gAngle').value='20';
+   $('#gearGuidedLoadFactorNote').textContent='Factor combinado de carga utilizado: K = '+fmt(num(root,'gCombined'),3)+'. Es una hipótesis propuesta para predimensionamiento; confirma o desglosa sus componentes en Avanzado.';
    $('#gearProposal').innerHTML='<b>Propuesta geométrica:</b> piñón de '+proposal.pinionTeeth+' dientes y rueda de '+proposal.gearTeeth+' dientes. Relación resultante '+fmt(proposal.actualRatio,3)+' : 1 (diferencia respecto al objetivo: '+fmt(proposal.deviationPercent,2)+' %). <span>Comprueba espacio disponible, dimensiones y compatibilidad antes de fabricar.</span>';
    return proposal;
   }catch(error){$('#gearProposal').textContent='No se puede proponer la geometría: '+error.message;return null;}
