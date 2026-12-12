@@ -1,6 +1,7 @@
 import {installFieldHelp} from './field-help.js';
 import {bearingCatalog, bearingBrands} from './bearing-catalog.js';
 import {installTechnicalVisual} from './technical-visuals.js';
+import {isGuidedBearingLifeEvaluable} from './bearing-guided.mjs';
 const $ = (root, selector) => root.querySelector(selector);
 const num = (root, id) => Number($(root, '#' + id).value);
 const fmt = (value, digits = 2) => Number(value).toLocaleString('es-MX', {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -10,6 +11,8 @@ export function mountBearings(root, notify = () => {}) {
   root.innerHTML = [
   '<div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Selección y verificación de rodamientos</h1><p class="view-copy">Evalúa la capacidad dinámica, vida nominal, capacidad estática y velocidad de un rodamiento a partir de sus datos de catálogo.</p></div><span class="banner-tag">MÓDULO 02</span></div>',
   '<div class="mechanical-banner"><div><b>Modelo de vida nominal ISO 281</b><p>Utiliza las capacidades y factores X, Y, X₀, Y₀ publicados por el fabricante para el rodamiento seleccionado.</p></div><span class="banner-tag">CÁLCULO BASE</span></div>',
+  '<div class="bearing-mode-switch"><div><b>Nivel de uso</b><small>Elige cuánta información técnica deseas controlar.</small></div><div class="mode-switch-buttons"><button type="button" class="mode-option active" id="bearingGuidedMode" aria-pressed="true">Guiado</button><button type="button" class="mode-option" id="bearingAdvancedMode" aria-pressed="false">Avanzado</button></div></div>',
+  '<section class="panel bearing-guided-intro" id="bearingGuidedIntro"><b>Verifica un rodamiento para tu aplicación</b><p>Indica las cargas que recibe, su velocidad y la vida que necesitas. Después selecciona una referencia del catálogo para revisar su capacidad.</p><p class="hint">El criterio inicial de seguridad estática es s₀ = 1.5. Es una hipótesis de partida, no un valor universal; puedes revisarlo en Avanzado según las condiciones de servicio.</p></section>',
   '<div class="unit-toolbar"><span>Unidades de carga</span><div class="unit-switch"><button type="button" class="unit-option active" data-load-unit="N">N</button><button type="button" class="unit-option" data-load-unit="kN">kN</button></div><small>Las capacidades de catálogo se capturan en kN y las cargas se muestran en la unidad elegida.</small></div>',
   '<div class="shaft-grid bearing-grid">',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>01 · Condiciones de operación</h2><small>DATOS DE LA APLICACIÓN</small></div><div class="field-grid bearing-fields">',
@@ -17,21 +20,21 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Carga axial Fa (<b class="bearing-load-unit">N</b>)</span><input id="brFa" type="number" min="0" step="any" value="0"></label>',
   '<label><span>Velocidad de giro (rpm)</span><input id="brRpm" type="number" min="0" step="any" value="1450"></label>',
   '<label><span>Vida requerida (h)</span><input id="brHours" type="number" min="0" step="any" value="2000"></label>',
-  '<label><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas máximas que actúan simultáneamente sobre el rodamiento. Para cargas variables o ciclos de trabajo, se requiere un cálculo de carga equivalente ponderada.</p></section>',
-  '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Datos del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
+  '<label class="bearing-advanced-only"><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas máximas que actúan simultáneamente sobre el rodamiento. Para cargas variables o ciclos de trabajo, se requiere un cálculo de carga equivalente ponderada.</p></section>',
+  '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Selección del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
   '<label><span>Fabricante</span><select id="brBrand">'+bearingBrands.map(b=>'<option value="'+b+'">'+b+'</option>').join('')+'</select></label>',
-  '<label><span>Buscar por designación o medida</span><input id="brCatalogSearch" type="search" placeholder="Ej. 6205, 25, 52 o 15 mm"></label>',
+  '<label><span>Buscar por modelo o diámetro del eje</span><input id="brCatalogSearch" type="search" placeholder="Ej. 6205 o diámetro 25 mm"></label>',
   '<label><span>Designación de catálogo</span><select id="brCatalog"><option value="">Selecciona una referencia</option></select></label>',
-  '<label><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option></select></label>',
-  '<label><span>Juego radial</span><select id="brClearance"><option value="CN">Normal (CN)</option><option value="C3">C3</option><option value="C4">C4</option></select></label>',
-  '<label><span>Factor de cálculo f₀</span><input id="brF0" type="number" min="0" step="any" value="14"></label>',
-  '<label><span>Designación / referencia</span><input id="brDesignation" type="text" placeholder="Ej. 6205 / NU205"></label>',
-  '<label><span>Capacidad dinámica C (kN)</span><input id="brC" type="number" min="0" step="any" value="14.8"></label>',
-  '<label><span>Capacidad estática C₀ (kN)</span><input id="brC0" type="number" min="0" step="any" value="7.8"></label>',
-  '<label><span>Velocidad límite (rpm)</span><input id="brNlim" type="number" min="0" step="any" value="18000"></label>',
-  '<label><span>Velocidad de referencia (rpm)</span><input id="brNref" type="number" min="0" step="any" value="28000" readonly></label></div>',
+  '<label class="bearing-advanced-only"><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option></select></label>',
+  '<label class="bearing-advanced-only"><span>Juego radial</span><select id="brClearance"><option value="CN">Normal (CN)</option><option value="C3">C3</option><option value="C4">C4</option></select></label>',
+  '<label class="bearing-advanced-only"><span>Factor de cálculo f₀</span><input id="brF0" type="number" min="0" step="any" value="14"></label>',
+  '<label class="bearing-advanced-only"><span>Designación / referencia</span><input id="brDesignation" type="text" placeholder="Ej. 6205 / NU205"></label>',
+  '<label class="bearing-advanced-only"><span>Capacidad dinámica C (kN)</span><input id="brC" type="number" min="0" step="any" value="14.8"></label>',
+  '<label class="bearing-advanced-only"><span>Capacidad estática C₀ (kN)</span><input id="brC0" type="number" min="0" step="any" value="7.8"></label>',
+  '<label class="bearing-advanced-only"><span>Velocidad límite (rpm)</span><input id="brNlim" type="number" min="0" step="any" value="18000"></label>',
+  '<label class="bearing-advanced-only"><span>Velocidad de referencia (rpm)</span><input id="brNref" type="number" min="0" step="any" value="28000" readonly></label></div>',
   '<div class="bearing-dimensions" id="brDimensions"><span>Diámetro interior d: <b>25 mm</b></span><span>Diámetro exterior D: <b>52 mm</b></span><span>Ancho B: <b>15 mm</b></span></div><p class="hint" id="brSpeedNote"></p><p class="hint" id="brCatalogSource">Selecciona una referencia para cargar sus datos dimensionales y capacidades. También puedes introducir datos manualmente.</p></section>',
-  '<section class="panel shaft-inputs"><div class="section-head"><h2>03 · Factores de carga del fabricante</h2><small>PARA CARGAS COMBINADAS</small></div><div class="field-grid bearing-fields">',
+  '<section class="panel shaft-inputs bearing-advanced-only"><div class="section-head"><h2>03 · Factores de carga del fabricante</h2><small>PARA CARGAS COMBINADAS</small></div><div class="field-grid bearing-fields">',
   '<label><span>Modo de factores</span><select id="brFactorMode"><option value="auto">Automático · catálogo</option><option value="manual">Manual</option></select></label>',
   '<label><span>Factor dinámico X</span><input id="brX" type="number" min="0" step="any" value="1"></label>',
   '<label><span>Factor dinámico Y</span><input id="brY" type="number" min="0" step="any" value="0"></label>',
@@ -41,6 +44,12 @@ export function mountBearings(root, notify = () => {}) {
   '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
   ].join('');
   installTechnicalVisual(root,'bearing');
+  let experienceMode='guided';
+  const guidedButton=$(root,'#bearingGuidedMode'), advancedButton=$(root,'#bearingAdvancedMode'), guidedIntro=$(root,'#bearingGuidedIntro');
+  function setExperienceMode(next){experienceMode=next;const advanced=next==='advanced';root.querySelectorAll('.bearing-advanced-only').forEach(el=>{el.hidden=!advanced;});guidedIntro.hidden=advanced;guidedButton.classList.toggle('active',!advanced);advancedButton.classList.toggle('active',advanced);guidedButton.setAttribute('aria-pressed',String(!advanced));advancedButton.setAttribute('aria-pressed',String(advanced));root.classList.toggle('bearing-guided',!advanced);root.classList.toggle('bearing-advanced',advanced);}
+  guidedButton.addEventListener('click',()=>setExperienceMode('guided'));
+  advancedButton.addEventListener('click',()=>setExperienceMode('advanced'));
+  setExperienceMode('guided');
 
   installFieldHelp(root,{
    brFr:{title:'Carga radial (Fr)',body:'Fuerza perpendicular al eje del rodamiento. Introduce la carga que actúa sobre el rodamiento, no la carga total de toda la máquina si se reparte entre varios apoyos.'},
@@ -190,20 +199,24 @@ export function mountBearings(root, notify = () => {}) {
     const requiredRevsMillion = 60*rpm*targetHours/1e6;
     const requiredC = P*Math.pow(requiredRevsMillion,1/p);
     const s0 = C0/P0;
-    const lifeOK = L10h >= targetHours, staticOK = s0 >= s0req, speedOK = rpm <= nLimit;
-    const allOK = lifeOK && staticOK && speedOK, ratio = Math.min(100, L10h/targetHours*100);
+    const lifeEvaluable = isGuidedBearingLifeEvaluable({radialLoad:Fr,axialLoad:Fa,mode:experienceMode,factorMode,manufacturer:selectedItem?.brand,family:selectedItem?.family,f0:Number($(root,'#brF0').value)});
+    const lifeOK = lifeEvaluable && L10h >= targetHours, staticOK = s0 >= s0req, speedOK = rpm <= nLimit;
+    const allOK = lifeEvaluable && lifeOK && staticOK && speedOK, ratio = lifeEvaluable ? Math.min(100, L10h/targetHours*100) : 0;
     const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
     const bearingLabel = designation ? esc(designation) : 'Rodamiento sin designación';
     const warn = (Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y está en cero. Confirma los factores del fabricante.</div>' : '') + (family === 'ball' && Fr === 0 && Fa > 0.5*C0 ? '<div class="bearing-warning"><b>Revisar carga axial pura:</b> supera el límite de 0.5·C₀ indicado para rodamientos rígidos de bolas SKF. Se requiere revisar la aplicación y el catálogo.</div>' : '');
     out.innerHTML = [
-      '<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación · '+bearingLabel+'</h2></div><span class="result-status '+(allOK?'ok':'bad')+'">'+(allOK?'CUMPLE':'NO CUMPLE')+'</span></div>',
-      '<div class="result-metrics bearing-metrics"><div><small>Vida nominal básica L₁₀</small><b>'+fmt(L10,2)+' Mrev</b></div><div><small>Vida nominal L₁₀h</small><b>'+fmt(L10h,0)+' h</b></div><div><small>Carga dinámica equivalente P</small><b>'+fmt(P/1000,3)+' kN</b></div><div><small>Seguridad estática s₀</small><b>'+fmt(s0,2)+'</b></div></div>',
-      '<h3>Verificaciones</h3><div class="bearing-checks">'+status(lifeOK,'Vida nominal')+' '+status(staticOK,'Capacidad estática')+' '+status(speedOK,'Velocidad límite')+'</div>'+warn,
+      '<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación · '+bearingLabel+'</h2></div><span class="result-status '+(lifeEvaluable?(allOK?'ok':'bad'):'pending')+'">'+(!lifeEvaluable?'NO EVALUABLE':allOK?'CUMPLE':'NO CUMPLE')+'</span></div>',
+      '<div class="result-metrics bearing-metrics"><div><small>Vida nominal básica L₁₀</small><b>'+(lifeEvaluable?fmt(L10,2)+' Mrev':'NO EVALUABLE')+'</b></div><div><small>Vida nominal L₁₀h</small><b>'+(lifeEvaluable?fmt(L10h,0)+' h':'—')+'</b></div><div><small>Carga dinámica equivalente P</small><b>'+(lifeEvaluable?fmt(P/1000,3)+' kN':'—')+'</b></div><div><small>Seguridad estática s₀</small><b>'+fmt(s0,2)+'</b></div></div>',
+      '<h3>Verificaciones</h3><div class="bearing-checks">'+(lifeEvaluable?status(lifeOK,'Vida nominal'):'<span class="check-pill pending">NO EVALUABLE · Vida nominal (faltan factores X/Y del fabricante)</span>')+' '+status(staticOK,'Capacidad estática')+' '+status(speedOK,'Velocidad límite')+'</div>'+warn, 
       '<div class="bearing-life-track"><div><span>Vida calculada respecto a la requerida</span><b>'+fmt(ratio,0)+'%</b></div><div class="track"><i style="width:'+ratio+'%"></i></div></div>',
       '<h3>Desglose de cálculo</h3><div class="result-lines"><div>Carga radial Fr: <b>'+fmt(Fr/1000,3)+' kN</b></div><div>Carga axial Fa: <b>'+fmt(Fa/1000,3)+' kN</b></div><div>Carga estática equivalente P₀: <b>'+fmt(P0/1000,3)+' kN</b></div><div>Capacidad dinámica requerida Creq: <b>'+fmt(requiredC/1000,3)+' kN</b></div><div>Exponente de vida p: <b>'+fmt(p,4)+'</b></div><div>Velocidad límite catálogo: <b>'+fmt(nLimit,0)+' rpm</b></div></div>',
       '<h3>Procedimiento y ecuaciones</h3><div class="bearing-formulas"><p><b>Carga dinámica equivalente:</b> '+esc(factorExplanation)+' P = '+fmt(P/1000,3)+' kN</p><p><b>Carga estática equivalente:</b> '+(family==='ball'?'P₀ = máx(Fr, 0.6·Fr + 0.5·Fa)':'P₀ = máx(Fr, X₀·Fr + Y₀·Fa)')+' = '+fmt(P0/1000,3)+' kN</p><p><b>Vida nominal:</b> L₁₀ = (C / P)ᵖ = '+fmt(L10,2)+' millones de revoluciones</p><p><b>Vida en horas:</b> L₁₀h = (10⁶ · L₁₀) / (60 · n) = '+fmt(L10h,0)+' h</p><p><b>Seguridad estática:</b> s₀ = C₀ / P₀ = '+fmt(s0,2)+' · Requerida: '+fmt(s0req,2)+'</p><p><b>Capacidad dinámica requerida:</b> Creq = P · (60 · n · Lh / 10⁶)^(1/p) = '+fmt(requiredC/1000,3)+' kN</p></div>',
-      '<p class="bearing-conclusion">'+(allOK?'El rodamiento cumple los criterios introducidos de vida nominal, capacidad estática y velocidad límite.':'El rodamiento no cumple uno o más criterios. Revisa las verificaciones marcadas y selecciona una referencia con capacidad suficiente.')+'</p>',
+      '<p class="bearing-conclusion">'+(!lifeEvaluable?'La vida nominal no se puede verificar en modo Guiado porque esta referencia no tiene factores dinámicos automáticos documentados para la carga axial introducida. Cambia a Avanzado y captura los factores X/Y del fabricante, o selecciona una referencia con factores disponibles.':allOK?'El rodamiento cumple los criterios introducidos de vida nominal, capacidad estática y velocidad límite.':'El rodamiento no cumple uno o más criterios. Revisa las verificaciones marcadas y selecciona una referencia con capacidad suficiente.')+'</p>',
       '<p class="hint">Alcance: vida básica L₁₀ (confiabilidad nominal del 90 %) según el modelo ISO 281. No incluye vida modificada por confiabilidad, lubricación, contaminación, desalineación, precarga, temperatura, montaje, cargas variables ni validación de catálogo. La velocidad límite y los factores X/Y/X₀/Y₀ deben obtenerse del fabricante.</p></section>'
+      '<button type="button" class="subtle-btn bearing-detail-toggle" id="bearingDetailToggle">Ver desarrollo técnico completo</button>',
     ].join('');
+    const detailToggle=$(root,'#bearingDetailToggle');
+    detailToggle.addEventListener('click',()=>{const show=out.classList.toggle('show-detail');detailToggle.textContent=show?'Ocultar desarrollo técnico':'Ver desarrollo técnico completo';});
   }
 }
