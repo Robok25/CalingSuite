@@ -1,3 +1,4 @@
+import {installFieldHelp} from './field-help.js';
 const $ = (s, root=document) => root.querySelector(s);
 const state = { unit:'mm', loads:[], supports:[] };
 const num = (v, fallback=0) => Number.isFinite(Number(v)) ? Number(v) : fallback;
@@ -99,6 +100,14 @@ export function mountShaft(root,notify){
  <section class="panel"><h2>03 · Cargas aplicadas</h2><p class="hint">Fuerzas Fy y Fz en N; torque en N·m; fuerza axial en N. Convención de signos: positiva hacia +Y, +Z y +X.</p><div class="table-wrap"><table class="shaft-table"><thead><tr><th>X (<span class="unit-label">mm</span>)</th><th>Fy (N)</th><th>Fz (N)</th><th>T (N·m)</th><th>Fx (N)</th><th></th></tr></thead><tbody id="loadRows"></tbody></table></div><button type="button" class="subtle-btn" id="addLoad">＋ Agregar carga</button></section>
  <section class="panel shaft-action"><div><b>Modelo de análisis</b><p>Viga Euler–Bernoulli en dos planos independientes. Los apoyos simples restringen desplazamiento y permiten giro; los empotramientos restringen ambos.</p></div><button class="primary-btn" id="runShaft">CALCULAR Y VERIFICAR ↗</button></section>
  </div><section class="panel shaft-visual-panel"><div class="visual-heading"><div><div class="eyebrow">VISTA DINÁMICA DEL MODELO</div><h2>Representación del eje</h2><p class="hint">La geometría, los apoyos, las cotas y las cargas se actualizan al modificar los datos.</p></div><span class="visual-live"><i></i> EN VIVO</span></div><div id="shaftDrawing" class="shaft-drawing" role="img" aria-label="Diagrama técnico del eje con apoyos, cotas y cargas"></div><div class="visual-legend"><span><i class="legend-support"></i> Apoyos</span><span><i class="legend-force"></i> Fuerza Fy</span><span><i class="legend-force-z"></i> Fuerza Fz</span><span><i class="legend-torque"></i> Torque</span></div></section><div id="shaftResults"></div>`;
+ installFieldHelp(root,{
+  shMaterial:{title:'Material del eje',body:'Selecciona el material real o más cercano al componente. La selección propone propiedades elásticas y de resistencia; confirma condición, tratamiento y certificado.'},
+  shL:{title:'Longitud del eje',body:'Distancia entre los extremos del modelo del eje. Las posiciones de apoyos y cargas se miden desde el extremo izquierdo.',example:'1000 mm.'},
+  shD:{title:'Diámetro del eje',body:'Diámetro de la sección circular maciza y uniforme que representa este modelo. Si el eje tiene escalones, chaveteros o cambios de sección, este modelo no los representa.',example:'30 mm.'},
+  shE:{title:'Módulo de elasticidad (E)',body:'Propiedad del material que relaciona esfuerzo y deformación elástica. Se usa para calcular la deflexión. Normalmente se obtiene de la ficha técnica del material.'},
+  shSy:{title:'Límite de fluencia (Sy)',body:'Esfuerzo a partir del cual el material comienza a deformarse permanentemente. Se usa para la verificación estática; depende del material y su condición.'},
+  shN:{title:'Factor de seguridad objetivo',body:'Margen mínimo que deseas exigir frente al inicio de fluencia bajo el modelo estático. No cubre por sí solo fatiga, impacto ni concentraciones de esfuerzo.'}
+ });
  const syncRowsFromDOM=()=>{
   root.querySelectorAll('[data-support]').forEach(el=>{
    const i=Number(el.dataset.support);
