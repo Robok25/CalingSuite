@@ -424,7 +424,7 @@ function calculateSblifUsingCompressionApproximation({
 function analyzePreloadedJoint(input) {
   const {
     boltCount, nominalDiameter, tensileStressArea, proofStrength, yieldStrength,
-    preloadPercent, nutFactor, gripLength, boltElasticModulus,
+    preloadPercent, nutFactor, gripLength, threadedGripLength = gripLength, boltElasticModulus,
     holeDiameter, topSupportDiameter, bottomSupportDiameter, coneAngleDeg = 30,
     layers, loadingPlaneStart = 0, loadingPlaneEnd,
     axialLoad = 0, shearLoad = 0, frictionCoefficient = 0.15,
@@ -453,17 +453,36 @@ function analyzePreloadedJoint(input) {
     throw new RangeError("frictionPlanes must be a positive integer.");
   }
   if (!["thread", "shank"].includes(shearPlane)) throw new RangeError("shearPlane must be thread or shank.");
+  if (!Number.isFinite(threadedGripLength) || threadedGripLength < 0 || threadedGripLength > gripLength) {
+    throw new RangeError("threadedGripLength must satisfy 0 <= threadedGripLength <= gripLength.");
+  }
   const totalThickness = layers?.reduce((sum, layer) => sum + layer.thickness, 0);
   const loadEnd = loadingPlaneEnd ?? totalThickness;
   const compressionStack = buildCompressionStack({
     holeDiameter, topSupportDiameter, bottomSupportDiameter, coneAngleDeg, layers,
     splitPositions: [loadingPlaneStart, loadEnd]
   });
+  // Shigley-style effective bolt length: grip plus half a nominal diameter.
+  // The 0.5d head/nut engagement allowance is assigned to the threaded segment.
+  const shankGripLength = gripLength - threadedGripLength;
+  const effectiveThreadLength = threadedGripLength + 0.5 * nominalDiameter;
+  const boltStiffnessSegments = [];
+  if (shankGripLength > 0) {
+    boltStiffnessSegments.push({
+      id: "smooth-shank",
+      length: shankGripLength,
+      area: Math.PI * nominalDiameter ** 2 / 4,
+      elasticModulus: boltElasticModulus
+    });
+  }
+  boltStiffnessSegments.push({
+    id: "threaded-section-and-engagement",
+    length: effectiveThreadLength,
+    area: tensileStressArea,
+    elasticModulus: boltElasticModulus
+  });
   const boltGripLength = gripLength + 0.5 * nominalDiameter;
-  const boltStiffness = calculateBoltAxialStiffness([
-    { length: gripLength, area: tensileStressArea, elasticModulus: boltElasticModulus },
-    { length: 0.5 * nominalDiameter, area: tensileStressArea, elasticModulus: boltElasticModulus }
-  ]);
+  const boltStiffness = calculateBoltAxialStiffness(boltStiffnessSegments);
   const loadIntroduction = calculateSblifUsingCompressionApproximation({
     compressionStack, loadingPlaneStart, loadingPlaneEnd: loadEnd, boltStiffness
   });
@@ -503,6 +522,10 @@ function analyzePreloadedJoint(input) {
     compressionStack,
     loadIntroduction,
     boltGripLength,
+    threadedGripLength,
+    shankGripLength,
+    effectiveThreadLength,
+    boltStiffnessSegments,
     boltStiffness,
     compressionStiffness: compressionStack.compressionStiffness,
     sblif: loadIntroduction.sblif,
