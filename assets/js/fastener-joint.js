@@ -1,5 +1,6 @@
 import {installFieldHelp} from './field-help.js';
 import {analyzePreloadedJoint} from './fastener-stiffness.mjs';
+import {installTechnicalVisual} from './technical-visuals.js';
 const fmt=(value,digits=2)=>Number(value).toLocaleString('es-MX',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const boltSizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
 const boltGrades={'4.6':{yield:240,proof:225},'5.8':{yield:400,proof:380},'8.8':{yield:640,proof:580},'10.9':{yield:900,proof:830},'12.9':{yield:1080,proof:970}};
@@ -59,6 +60,7 @@ export function mountFastenerJoint(root,back){
  </div><p class="hint">Se supone carga axial y cortante centradas, reparto uniforme entre tornillos y una misma precarga inicial. Para la resistencia del tornillo se adopta conservadoramente que toda la carga cortante externa actúa directamente sobre los tornillos, aunque la comprobación de fricción resulte suficiente. No se modelan momentos, excentricidad ni pérdida de precarga por asentamiento.</p></section>
  <section class="panel shaft-action"><div><b>Análisis de la unión precargada</b><p>Calcula la carga en el tornillo, fuerza de apriete remanente y margen frente a separación y deslizamiento.</p></div><button type="button" class="primary-btn" id="jointCalculate">CALCULAR UNIÓN ↗</button></section></div>
  <div id="jointResults" aria-live="polite"></div>`;
+ installTechnicalVisual(root,'joint');
  installFieldHelp(root,{
   jCount:{title:'Número de tornillos',body:'Cantidad de tornillos de la unión. El modelo reparte la carga uniformemente entre ellos y no representa efectos de momento o interacción entre tornillos.'},
   jSize:{title:'Diámetro nominal del tornillo',body:'Tamaño nominal de la rosca métrica. La designación M10, por ejemplo, corresponde a 10 mm de diámetro nominal.'},
