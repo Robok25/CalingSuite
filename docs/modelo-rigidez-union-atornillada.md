@@ -323,7 +323,7 @@ La etapa 2 de tornillería ya utiliza el motor geométrico en lugar del parámet
 
 Los resultados muestran (K_c), (K_a), rigidez del camino que se descarga (K_rel), rigidez del tornillo, (φ), SBLIF, fracción de carga (nφ), posición de intersección de conos, diámetro máximo y rigidez de cada segmento. El SBLIF y (φ) se calculan con el camino de tensión explícito 1D a partir de las áreas introducidas. La geometría de compresión que no satisface el alcance del algoritmo produce «Geometría no evaluable» y no se fuerza un resultado.
 
-**Importante:** el modelo de camino a tensión explícito `calculateSblif` está disponible en el motor y tiene pruebas, pero todavía no es el método de producción de la interfaz. El piloto de interfaz utiliza el método de frustas de compresión con aproximación NASA. No se debe confundir el modo Avanzado con una solución tridimensional exacta.
+**Integración actual:** la interfaz de producción llama a `analyzePreloadedJoint` con `tensilePathMembers` y utiliza `calculateSblif` para determinar (K_a), SBLIF y (φ) a partir de áreas efectivas introducidas. La aproximación de frustas comprimidas se conserva como método de comparación/regresión, pero no se usa cuando se suministra el camino de tensión explícito. Este método sigue siendo un modelo axial 1D y no es una solución tridimensional exacta.
 
 El factor de carga efectivo es (C=nφ), por lo que las expresiones anteriores de precarga y separación utilizan esa fracción. La PWA incrementa la versión de caché e incluye el nuevo módulo JavaScript para que el motor también quede disponible después de la primera instalación/actualización en línea. Se mantiene la hipótesis de carga axial centrada y reparto uniforme entre tornillos. No se han añadido todavía momentos, excentricidad, *prying*, cálculo de grupo, flexión de placas ni distribución no uniforme.
 
@@ -353,17 +353,17 @@ El factor de carga efectivo es (C=nφ), por lo que las expresiones anteriores de
 
 El estado de estos casos debe ser «no evaluable con el modelo actual», nunca «cumple».
 
-## 10. Criterios de aceptación antes de programar
+## 10. Criterios de aceptación y estado de implementación
 
-No iniciar integración en la interfaz hasta que se cumplan todos:
+La integración del camino a tensión explícito 1D ya está realizada. Para declarar validado el comportamiento físico de una unión real todavía deben cumplirse los siguientes puntos:
 
 1. La ecuación de cada elemento esté revisada contra NASA/TM-2025-0005284, Apéndice F, y el ejemplo del Apéndice C.
 2. La fórmula cerrada coincida con integración numérica independiente.
 3. La segmentación geométrica de capas, arandelas y conos esté definida con dibujos de casos.
-4. Se haya decidido cómo se determina (K_a) y el factor de introducción (n) para el caso piloto; no reutilizar (K_c) por conveniencia.
-5. Exista un caso completo de unión publicado o una solución independiente verificable para validar el ensamble, no solo la fórmula unitaria.
-6. Las pruebas de límites, unidades, geometría inválida y regresión estén definidas.
-7. El resultado muestre método, ángulo, hipótesis, procedencia y fenómenos excluidos.
+4. [x] Definición del camino de tensión por miembros, áreas efectivas y planos de carga; no reutilizar (K_c) para obtener (K_a).
+5. [ ] Contrastar un caso completo de unión contra un caso publicado o solución independiente verificable, no solo las fórmulas unitarias.
+6. [x] Pruebas de límites, unidades, geometría inválida y regresión del motor axial.
+7. [x] La interfaz muestra método, rigideces, áreas efectivas, hipótesis y fenómenos excluidos.
 
 ## 11. Referencias técnicas
 
