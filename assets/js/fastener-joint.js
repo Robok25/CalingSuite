@@ -1,3 +1,4 @@
+import {installFieldHelp} from './field-help.js';
 import {analyzePreloadedJoint} from './fastener-stiffness.mjs';
 const fmt=(value,digits=2)=>Number(value).toLocaleString('es-MX',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const boltSizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
@@ -19,7 +20,7 @@ export function mountFastenerJoint(root,back){
  <label><span>Factor de tuerca K</span><input id="jK" type="number" min="0.05" max="0.5" step="0.01" value="0.20"></label>
  <label><span>Longitud de apriete / grip (mm)</span><input id="jGrip" type="number" min="1" step="any" value="30"></label>
  <label><span>Longitud roscada dentro del agarre (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jThreadGrip" type="number" min="0" step="any" value="30"></label>
- <label><span>Módulo del tornillo Eb (MPa)</span><input id="jEb" type="number" min="1000" step="any" value="200000"></label>
+ <label><span>Módulo de elasticidad del tornillo (Eb) (MPa)</span><input id="jEb" type="number" min="1000" step="any" value="200000"></label>
  <label><span>Área resistente As (mm²)</span><input id="jAs" type="number" readonly></label>
  <label><span>Esfuerzo de prueba Sp (MPa)</span><input id="jSp" type="number" readonly></label>
  </div><p class="hint">Indica cuánto de la longitud de agarre está roscada; el resto se modela como vástago liso. La longitud roscada no puede superar el grip. Se añade 0.5·d como longitud elástica equivalente de cabeza/tuerca y se asigna al tramo roscado. Si no conoces la geometría, confirma la longitud real antes de usar el resultado.</p><p class="hint">El porcentaje de precarga es editable y no representa una recomendación universal. K agrupa los efectos de fricción en rosca y apoyo; debe ajustarse a lubricación, recubrimiento y método de montaje.</p></section>
@@ -58,6 +59,35 @@ export function mountFastenerJoint(root,back){
  </div><p class="hint">Se supone carga axial y cortante centradas, reparto uniforme entre tornillos y una misma precarga inicial. Para la resistencia del tornillo se adopta conservadoramente que toda la carga cortante externa actúa directamente sobre los tornillos, aunque la comprobación de fricción resulte suficiente. No se modelan momentos, excentricidad ni pérdida de precarga por asentamiento.</p></section>
  <section class="panel shaft-action"><div><b>Análisis de la unión precargada</b><p>Calcula la carga en el tornillo, fuerza de apriete remanente y margen frente a separación y deslizamiento.</p></div><button type="button" class="primary-btn" id="jointCalculate">CALCULAR UNIÓN ↗</button></section></div>
  <div id="jointResults" aria-live="polite"></div>`;
+ installFieldHelp(root,{
+  jCount:{title:'Número de tornillos',body:'Cantidad de tornillos de la unión. El modelo reparte la carga uniformemente entre ellos y no representa efectos de momento o interacción entre tornillos.'},
+  jSize:{title:'Diámetro nominal del tornillo',body:'Tamaño nominal de la rosca métrica. La designación M10, por ejemplo, corresponde a 10 mm de diámetro nominal.'},
+  jGrade:{title:'Clase de propiedad',body:'Clase resistente del tornillo según ISO 898-1. Usa la clase marcada en la cabeza o indicada en su certificado.'},
+  jPreloadPct:{title:'Precarga objetivo',body:'Porcentaje del esfuerzo de prueba que se pretende utilizar como tensión inicial del tornillo al apretar. No es un valor universal: depende del método de montaje, dispersión y aplicación.'},
+  jK:{title:'Factor de tuerca (K)',body:'Coeficiente empírico que relaciona el par de apriete con la precarga. Agrupa la fricción en la rosca y bajo la cabeza o tuerca; cambia con lubricación, recubrimiento y acabado.'},
+  jGrip:{title:'Longitud de agarre',body:'Espesor total de las piezas sujetadas entre las superficies de apoyo de la cabeza/arandela y la tuerca/arandela. No incluye la longitud libre fuera de la unión.'},
+  jThreadGrip:{title:'Longitud roscada dentro del agarre',body:'Parte de la longitud de agarre ocupada por la rosca. El resto se modela como vástago liso. Confirma la longitud real del tornillo.'},
+  jEb:{title:'Módulo de elasticidad del tornillo (Eb)',body:'Rigidez elástica del material del tornillo. Para acero suele estar cerca de 200 000 MPa, pero debe corresponder al material considerado.'},
+  jHoleDiameter:{title:'Diámetro del agujero pasante',body:'Diámetro real del orificio en las piezas por donde atraviesa el tornillo. No es el diámetro nominal de la rosca.'},
+  jTopSupport:{title:'Diámetro efectivo de apoyo superior',body:'Diámetro de la zona por la que la cabeza o arandela transmite compresión a la primera pieza. Usa la superficie de apoyo real.'},
+  jBottomSupport:{title:'Diámetro efectivo de apoyo inferior',body:'Diámetro de la zona por la que la tuerca o arandela transmite compresión a la última pieza. Usa la superficie de apoyo real.'},
+  jMemberLength:{title:'Espesor de las piezas sujetadas',body:'Espesor total del paquete de piezas comprimidas por la unión. En el modo guiado corresponde al espesor de la capa homogénea.'},
+  jEm:{title:'Módulo de elasticidad de las piezas (Em)',body:'Propiedad elástica del material de las piezas sujetadas. Se obtiene de la ficha del material y controla cuánto se deforman bajo compresión.'},
+  jTensileArea:{title:'Área efectiva a tensión por tornillo',body:'Área tributaria efectiva de las piezas que participa en el camino de carga a tensión de cada tornillo, perpendicular al eje del tornillo. Debe obtenerse de la geometría real; no es el área de la arandela ni la del tornillo.'},
+  jLayer1Thickness:{title:'Espesor de la primera capa',body:'Espesor real de la primera pieza o material dentro del paquete sujetado.'},
+  jLayer1E:{title:'Módulo de elasticidad de la primera capa',body:'Módulo elástico del material de esta capa, tomado de su ficha técnica.'},
+  jLayer1TensileArea:{title:'Área efectiva a tensión de la primera capa',body:'Área tributaria de esta capa que participa en el camino de carga a tensión por tornillo. Debe derivarse de la geometría de la unión.'},
+  jLayer2Thickness:{title:'Espesor de la segunda capa',body:'Espesor real de la segunda pieza o material dentro del paquete sujetado.'},
+  jLayer2E:{title:'Módulo de elasticidad de la segunda capa',body:'Módulo elástico del material de esta capa, tomado de su ficha técnica.'},
+  jLayer2TensileArea:{title:'Área efectiva a tensión de la segunda capa',body:'Área tributaria de esta capa que participa en el camino de carga a tensión por tornillo. Debe derivarse de la geometría de la unión.'},
+  jConeAngle:{title:'Ángulo de expansión de la zona comprimida',body:'Ángulo usado para representar cómo se abre el cono de compresión desde las superficies de apoyo. El valor inicial es una hipótesis geométrica, no una constante universal.'},
+  jAxial:{title:'Carga axial separadora total',body:'Fuerza externa paralela al eje de los tornillos que intenta separar las piezas sujetadas.'},
+  jShear:{title:'Carga cortante total',body:'Fuerza externa perpendicular al eje de los tornillos que intenta deslizar las piezas.'},
+  jMu:{title:'Coeficiente de fricción (μ)',body:'Valor estimado o medido de fricción entre las superficies de contacto. Depende de material, acabado, limpieza y lubricación; no lo supongas sin justificación.'},
+  jPlanes:{title:'Planos de fricción',body:'Cantidad de interfaces de contacto en las que puede desarrollarse resistencia por fricción. Cuenta los planos reales que resisten el deslizamiento.'},
+  jFsReq:{title:'Factor de seguridad requerido',body:'Margen mínimo solicitado para las comprobaciones de esta unión.'},
+  jShearPlane:{title:'Plano cortante',body:'Indica si el cortante atraviesa la zona roscada o el vástago liso del tornillo.'}
+ });
  let unit='N',mode='guided';
  const selected=()=>boltSizes.find(item=>item[0]===$('#jSize').value);
  const grade=()=>boltGrades[$('#jGrade').value];
