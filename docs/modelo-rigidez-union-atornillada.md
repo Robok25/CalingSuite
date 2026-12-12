@@ -160,21 +160,13 @@ Para grupos de tornillos, el reparto uniforme solo se permite si la geometría, 
 
 Se incorporó en `assets/js/fastener-stiffness.mjs` la función `calculateSblif`. Recibe una secuencia de miembros con espesor, módulo elástico y área efectiva del **camino de carga a tensión**, más las coordenadas de los dos planos de introducción. Divide automáticamente las capas cuando un plano cae dentro de una capa y calcula las flexibilidades por integración exacta de cada tramo de sección constante:
 
-\[
-`1/Ka = integral[0,L] dx/(E(x) A(x))`
-\qquad
-`1/Krel = integral[l2,l4] dx/(E(x) A(x))`
-\]
+- Flexibilidad del camino completo: `1/Ka = integral[0,L] dx / (E(x) A(x))`.
+- Flexibilidad del camino de alivio: `1/Krel = integral[l2,l4] dx / (E(x) A(x))`.
+- Factor SBLIF: `n = Ka/Krel = integral[l2,l4] dx/(E A) / integral[0,L] dx/(E A)`.
 
-\[
-n=\frac{K_a}{K_{rel}}
-=\frac{\int_{l_2}^{l_4}dx/[E(x)A(x)]}
-{\int_0^L dx/[E(x)A(x)]}
-\]
+El camino comprimido restante se obtiene de los tramos fuera de los planos de carga; permite comprobar de forma independiente la identidad `n = 1 - Ka/Kcomp`. El factor de rigidez es `phi = Kb/(Kb + Ka)` y la fracción de carga externa que incrementa la tensión del tornillo es `n*phi`.
 
-El camino comprimido restante se obtiene de los tramos fuera de los planos de carga; permite comprobar de forma independiente la identidad (n = 1 − K_a/K_comp). El factor de rigidez es (φ=K_b/(K_b+K_a)) y la fracción de carga externa que incrementa la tensión del tornillo es (nφ).
-
-Este método corresponde al modelo axial unidimensional de NASA/TM-20250005284, Ec. (30)–(33) y (51)–(53). Los planos de carga siguen requiriendo criterio de ingeniería; las áreas efectivas deben proceder de la geometría real del miembro y no del campo de compresión. El método no representa flexión de placas, *prying*, trayectorias múltiples ni concentraciones locales. El documento NASA advierte que sustituir (K_a) por (K_c) es una aproximación porque el camino de carga a tensión incorpora también la estructura entre la zona comprimida y el punto donde se aplica la carga.
+Este método corresponde al modelo axial unidimensional de NASA/TM-20250005284, ecuaciones (30)–(33) y (51)–(53). Los planos de carga siguen requiriendo criterio de ingeniería; las áreas efectivas deben proceder de la geometría real del miembro y no del campo de compresión. El método no representa flexión de placas, *prying*, trayectorias múltiples ni concentraciones locales. NASA advierte que sustituir `Ka` por `Kc` es una aproximación porque el camino de carga a tensión incorpora también la estructura entre la zona comprimida y el punto donde se aplica la carga.
 
 ## 7. Precarga y torque: tratamiento separado
 
