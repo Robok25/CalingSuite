@@ -1,3 +1,4 @@
+import {installFieldHelp} from './field-help.js';
 import {calculateSpurGearPair} from './gears.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const val=(root,id)=>root.querySelector('#'+id)?.value??'';
@@ -16,7 +17,7 @@ export function mountGears(root,notify=()=>{}){
  <label>Velocidad de entrada <span>rpm</span><input id="gRPM" type="number" min=".1" step="any" value="1450"></label>
  <label>Dientes del piñón z₁ <span>—</span><input id="gZ1" type="number" min="6" step="1" value="20"></label>
  <label>Dientes de la rueda z₂ <span>—</span><input id="gZ2" type="number" min="6" step="1" value="60"></label>
- <label>Módulo normalizado m <span>mm</span><select id="gModule"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>2.5</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></label>
+ <label>Tamaño del diente (m) <span>mm</span><select id="gModule"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>2.5</option><option selected>3</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></label>
  <label>Ancho de cara b <span>mm</span><input id="gWidth" type="number" min=".1" step="any" value="30"></label>
  <label>Ángulo de presión α <span>°</span><select id="gAngle"><option value="20" selected>20° · estándar</option><option value="14.5">14.5° · fuera de alcance</option><option value="25">25° · fuera de alcance</option></select></label>
  <label>FS requerido <span>—</span><input id="gFS" type="number" min="1" step="any" value="1.5"></label>
@@ -41,6 +42,20 @@ export function mountGears(root,notify=()=>{}){
  <p><b>Flexión Lewis preliminar:</b> σF = Fₜ Kₒ Kᵥ Kₘ /(b m Y), con Y = 0.484 − 2.87/z para dentado estándar de 20°.</p>
  <p><b>Relación de contacto:</b> εα = longitud de trayectoria de contacto / paso base. Se busca εα ≥ 1.</p>
  <p><b>No incluido:</b> verificación de contacto/picadura, AGMA 2001/2101 o ISO 6336, fatiga detallada, lubricación, desgaste, temperatura, interferencia por herramienta específica, corrección de perfil, backlash, tolerancias, ejes, rodamientos ni carcasa.</p></section>`;
+ installFieldHelp(root,{
+  gZ1:{title:'Cantidad de dientes del piñón',body:'Cuenta los dientes del engrane pequeño que transmite el movimiento. El subíndice 1 identifica al piñón.',example:'20 dientes.'},
+  gZ2:{title:'Cantidad de dientes de la rueda',body:'Cuenta los dientes del engrane conducido. Junto con los dientes del piñón determina la relación de transmisión.',example:'60 dientes.'},
+  gModule:{title:'Tamaño del diente (módulo, m)',body:'El módulo indica el tamaño de los dientes y debe ser igual en ambos engranes para que engranen correctamente. Si partes de un engrane existente, consulta su plano o catálogo.',example:'3 mm.'},
+  gWidth:{title:'Ancho de la cara del engrane (b)',body:'Es el ancho axial de la zona dentada que está en contacto. Se mide paralelo al eje del engrane.',example:'30 mm.'},
+  gAngle:{title:'Ángulo de presión (α)',body:'Es el ángulo que define la dirección de la fuerza de contacto entre dientes. En este modelo se utiliza el perfil estándar de 20°.',example:'20°.'},
+  gFS:{title:'Factor de seguridad requerido',body:'Margen mínimo que deseas exigir entre el esfuerzo admisible introducido y el esfuerzo calculado. No sustituye los factores de carga.'},
+  gAllow1:{title:'Esfuerzo admisible a flexión del piñón (σF)',body:'Límite de esfuerzo de flexión permitido para el material y tratamiento del piñón. Debe obtenerse de una fuente técnica compatible con la vida y condiciones de servicio.'},
+  gAllow2:{title:'Esfuerzo admisible a flexión de la rueda (σF)',body:'Límite de esfuerzo de flexión permitido para el material y tratamiento de la rueda. No lo deduzcas directamente de la dureza o resistencia última.'},
+  gCombined:{title:'Factor combinado de carga (K)',body:'Multiplica la carga nominal para representar efectos de servicio, dinámica y distribución. El valor inicial es solo un ejemplo y debe justificarse.'},
+  gService:{title:'Factor de servicio (Kₒ)',body:'Considera la severidad de la aplicación, arranques, impactos y variación de carga. Selecciónalo según el tipo de máquina y accionamiento.'},
+  gDynamic:{title:'Factor dinámico (Kᵥ)',body:'Representa cargas adicionales asociadas con errores de fabricación, vibración y dinámica del engrane. No se determina solo con las RPM.'},
+  gDistribution:{title:'Factor de distribución de carga (Kₘ)',body:'Considera que la carga puede no repartirse uniformemente a lo largo del ancho del diente por desalineación o deformación.'}
+ });
  const guided=$('#gearGuided'),advanced=$('#gearAdvanced'),advancedFields=$('#gearAdvancedFields'),guidedFactor=$('#gearGuidedFactor');
  function setMode(next){if(next===mode)return;if(next==='advanced'){const combined=num(root,'gCombined');$('#gService').value=combined;$('#gDynamic').value=1;$('#gDistribution').value=1;}else{const combined=num(root,'gService')*num(root,'gDynamic')*num(root,'gDistribution');$('#gCombined').value=combined;}mode=next;guided.classList.toggle('active',mode==='guided');advanced.classList.toggle('active',mode==='advanced');advancedFields.hidden=mode!=='advanced';guidedFactor.hidden=mode!=='guided';}
  guided.addEventListener('click',()=>setMode('guided'),{signal});advanced.addEventListener('click',()=>setMode('advanced'),{signal});
