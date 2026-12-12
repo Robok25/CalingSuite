@@ -19,6 +19,7 @@ on:
       - "tests/fastener-stiffness.test.mjs"
       - "assets/js/fastener-stiffness.mjs"
       - "assets/js/fastener-joint.js"
+      - "assets/js/fasteners.js"
       - "assets/css/styles.css"
       - "sw.js"
       - ".github/workflows/validate-fastener-frustum.yml"
