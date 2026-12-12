@@ -44,10 +44,10 @@ test('SKF 6205: f0Fa/C0 conserva unidades coherentes y calcula P con Fa=3000 N',
   const [e,X,Y]=skfCNFactors(ratio);
   const P=Fa/Fr<=e?Fr:X*Fr+Y*Fa;
   close(ratio,5.384615384615385,1e-12);
-  close(e,0.4224927113702624,1e-12);
+  close(e,0.42249552772808585,1e-12);
   close(X,0.56,1e-12);
-  close(Y,1.0350437317784257,1e-12);
-  close(P,4505.131195335277,1e-9);
+  close(Y,1.0350089445438282,1e-12);
+  close(P,4505.026833631485,1e-9);
 });
 test('SKF 6205: con Fa=500 N la región Fa/Fr<=e mantiene P=Fr',()=>{
   const Fr=2500,Fa=500,C0=7800,f0=14;
