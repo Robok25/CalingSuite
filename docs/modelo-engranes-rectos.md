@@ -126,3 +126,16 @@ La interfaz incluye un registro documental opcional para capturar valores de ref
 **Estos campos son exclusivamente de trazabilidad y no participan en el motor de cálculo.** No se validan sus rangos ni su aplicabilidad normativa. La nomenclatura y cada ecuación deben cotejarse con ANSI/AGMA 2101-E25 antes de conectarlos al cálculo. Capturar un número o marcarlo como procedente de catálogo no implica que haya sido verificado.
 
 La ecuación preliminar de contacto, el cálculo Lewis y sus pruebas de referencia permanecen sin cambios. El resultado no debe interpretarse como una calificación completa E25. Para habilitar esa calificación todavía se requiere confirmar ecuaciones, tablas, condiciones de aplicación, factores y esfuerzos admisibles de la edición E25.
+
+
+## Adaptación de experiencia · Guiado / Avanzado
+
+La interfaz incorpora una entrada Guiada orientada al problema: potencia, velocidad de entrada, relación de reducción deseada, dientes del piñón, módulo y ancho de cara. A partir de la relación objetivo propone el entero de dientes de la rueda más cercano, informa la relación real y el porcentaje de diferencia. Esta operación es una propuesta geométrica explícita; no selecciona automáticamente módulo, ancho, material ni dimensiones por espacio disponible y no representa una recomendación de diseño validada.
+
+El modo Guiado permite seleccionar materiales para completar únicamente las propiedades elásticas documentadas. No infiere esfuerzos admisibles de flexión o contacto. Si estos admisibles no se introducen en Avanzado, las verificaciones resistentes permanecen NO EVALUABLE y la conclusión no se presenta como cumplimiento.
+
+El modo Avanzado conserva el acceso a los parámetros independientes, factores, propiedades, esfuerzos admisibles y registro documental E25. Cambiar entre modos conserva los datos efectivos; la propuesta Guiada se sincroniza con los campos técnicos del mismo motor. No se modifica `calculateSpurGearPair` ni sus ecuaciones.
+
+La salida Guiada prioriza métricas principales, estado de verificaciones y conclusión. El desarrollo detallado puede desplegarse bajo demanda. Las advertencias y verificaciones no evaluables permanecen visibles.
+
+Pruebas añadidas para la propuesta de dientes: relación exacta 3:1, redondeo de rueda para relaciones no enteras y rechazo de entradas inválidas.
