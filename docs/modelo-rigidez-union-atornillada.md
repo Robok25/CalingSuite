@@ -388,3 +388,17 @@ La integración del camino a tensión explícito 1D ya está realizada. Para dec
 ---
 
 **Regla de publicación:** hasta completar y aprobar las pruebas de esta especificación, el cálculo actual con (A_{eq}) debe identificarse como aproximación de rigidez equivalente y no como un cálculo geométrico validado de la unión.
+
+
+## 8.9 Experiencia progresiva de la etapa 1: resistencia estática
+
+La etapa 1 incorpora los mismos niveles de experiencia que el resto de CalingSuite, sin duplicar ni modificar las ecuaciones del cálculo:
+
+- **Guiado (predeterminado):** solicita cantidad de tornillos, carga axial y cortante totales, diámetro nominal, clase de propiedad y factor de seguridad requerido. Se adopta como hipótesis visible que la rosca cruza el plano cortante; el usuario debe confirmar que esa condición corresponde al montaje.
+- **Avanzado:** permite seleccionar si el plano cortante atraviesa la rosca o el vástago liso y muestra el desglose por tornillo, áreas, esfuerzos admisibles, ecuaciones y criterios completos.
+- Cambiar de nivel conserva las entradas y el resultado se vuelve a calcular con el mismo motor. El nivel solo cambia la presentación y la exposición de la hipótesis del plano cortante; no cambia el método ni las propiedades del sujetador.
+- En ambos niveles se conserva la conclusión, las comprobaciones esenciales y las advertencias de alcance. El detalle matemático no se elimina: queda disponible en Avanzado.
+
+La etapa 2 (precarga y comportamiento de la unión) mantiene su selector Guiado/Avanzado y el mismo motor geométrico. La etapa 1 verifica resistencia directa del sujetador; la etapa 2 analiza la interacción elástica de una unión precargada. Ninguna sustituye a la otra y un resultado favorable de la etapa 1 no valida por sí solo la unión completa.
+
+**Limitación de la ruta Guiada:** asumir rosca en el plano cortante no significa que sea la configuración real ni la más desfavorable en todos los casos. Si la geometría del montaje no está confirmada, el resultado debe interpretarse como predimensionamiento condicionado y no como liberación para fabricación.
