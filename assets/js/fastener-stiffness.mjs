@@ -495,7 +495,7 @@ function analyzePreloadedJoint(input) {
     boltYield: yieldSafetyFactor >= requiredSafetyFactor,
     boltProof: proofSafetyFactor >= requiredSafetyFactor,
     separation: !separated && separationSafetyFactor >= requiredSafetyFactor,
-    slip: !slipApplicable || (!separated && slipSafetyFactor >= requiredSafetyFactor)
+    slip: !slipApplicable || separated || slipSafetyFactor >= requiredSafetyFactor
   };
   return {
     method: "compression-frustum-with-sblif-surrogate",
