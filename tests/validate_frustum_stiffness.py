@@ -134,7 +134,7 @@ class FrustumStiffnessTests(unittest.TestCase):
             0.21 * inch_to_mm,
             math.radians(30))
         # N/mm to lbf/in conversion: multiply by 4.4482216152605 / 25.4.
-        n_per_mm_to_lbf_per_in = 4.4482216152605 / 25.4
+        n_per_mm_to_lbf_per_in = 25.4 / 4.4482216152605
         self.assertAlmostEqual(
             metric * n_per_mm_to_lbf_per_in, imperial, delta=imperial * 2e-12)
 
