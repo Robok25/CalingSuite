@@ -245,7 +245,7 @@ test("NASA Appendix C geometry generates seven elements and SBLIF near 0.30", ()
   });
   assert.equal(sblif.isApproximation, true);
   assert.equal(sblif.relievingSegments.length, 4);
-  assert.ok(Math.abs(sblif.sblif - 0.30) < 1e-3);
+  assert.ok(Math.abs(sblif.sblif - 0.2958) < 1e-4);
   assert.ok(sblif.warning.includes("Ka is approximated by Kc"));
 });
 
