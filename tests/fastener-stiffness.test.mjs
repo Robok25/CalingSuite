@@ -331,6 +331,55 @@ test("guided and advanced representations produce identical results for identica
   assert.deepEqual(guided.checks, advanced.checks);
 });
 
+test("preloaded joint integrates the explicit tensile path for Ka, SBLIF and phi", () => {
+  const result = analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, threadedGripLength: 12,
+    boltElasticModulus: 200000, holeDiameter: 11,
+    topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30,
+    layers: [
+      { id: "plate", thickness: 15, elasticModulus: 200000 },
+      { id: "frame", thickness: 15, elasticModulus: 200000 }
+    ],
+    tensilePathMembers: [
+      { id: "plate", thickness: 15, elasticModulus: 200000, tensileArea: 1000 },
+      { id: "frame", thickness: 15, elasticModulus: 200000, tensileArea: 2000 }
+    ],
+    loadingPlaneStart: 5, loadingPlaneEnd: 25,
+    axialLoad: 20000, shearLoad: 0
+  });
+  const fullCompliance =
+    15 / (200000 * 1000) +
+    15 / (200000 * 2000);
+  const relievingCompliance =
+    10 / (200000 * 1000) +
+    10 / (200000 * 2000);
+  const expectedKa = 1 / fullCompliance;
+  const expectedKrel = 1 / relievingCompliance;
+  const expectedN = expectedKa / expectedKrel;
+  const expectedPhi = result.boltStiffness / (result.boltStiffness + expectedKa);
+  assert.equal(result.isApproximation, false);
+  assert.equal(result.method, "stiffness-based-load-introduction-factor");
+  assert.ok(Math.abs(result.loadIntroduction.totalPathStiffness - expectedKa) / expectedKa < 1e-12);
+  assert.ok(Math.abs(result.loadIntroduction.relievingPathStiffness - expectedKrel) / expectedKrel < 1e-12);
+  assert.ok(Math.abs(result.sblif - expectedN) < 1e-12);
+  assert.ok(Math.abs(result.stiffnessFactor - expectedPhi) < 1e-12);
+  assert.ok(Math.abs(result.loadFraction - expectedN * expectedPhi) < 1e-12);
+});
+
+test("preloaded joint rejects tensile path thickness inconsistent with compression stack", () => {
+  assert.throws(() => analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, boltElasticModulus: 200000,
+    holeDiameter: 11, topSupportDiameter: 18, bottomSupportDiameter: 18,
+    layers: [{ thickness: 30, elasticModulus: 200000 }],
+    tensilePathMembers: [{ thickness: 29, elasticModulus: 200000, tensileArea: 1000 }]
+  }), /thicknesses must sum/);
+});
+
 test("two-layer material change affects compression stiffness through series frusta", () => {
   const common = {
     boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
