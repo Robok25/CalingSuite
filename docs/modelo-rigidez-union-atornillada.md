@@ -137,31 +137,22 @@ No se debe usar el área nominal del vástago para toda la longitud cuando parte
 
 El modelo de resortes lineales solo se aplica después de identificar correctamente los caminos de carga.
 
-Para el caso elemental de carga axial centrada introducida en los planos definidos por el modelo, con factor de introducción (n=1), el factor de rigidez es:
+Para una unión con dos planos de introducción de carga, se distinguen:
 
-[
-phi=rac{K_b}{K_b+K_a}
-]
+- (K_a): rigidez del camino completo de los miembros bajo carga a tensión.
+- (K_rel): rigidez del camino de alivio entre los dos planos de introducción.
+- (K_comp): rigidez de las regiones comprimidas fuera de esos planos.
+- (K_b): rigidez axial del tornillo.
 
-Antes de separación, para una carga externa (P) por unión:
+El factor de introducción de carga basado en rigidez es (n = K_a/K_rel). El factor de rigidez es (φ = K_b/(K_b + K_a)). La fracción de carga externa que incrementa la tensión del tornillo es (nφ).
 
-[
-P_b=P_0+phi P
-]
+Antes de separación, para una carga externa axial (P) por unión:
 
-[
-P_c=P_0-(1-phi)P
-]
+- Carga en el tornillo: (P_b = P_0 + nφP).
+- Compresión remanente en el camino de alivio: (P_r = P_0 − (1−nφ)P).
+- Carga de separación ideal: (P_sep = P_0/(1−nφ)).
 
-La separación ideal ocurre cuando (P_c=0):
-
-[
-P_{sep}=rac{P_0}{1-phi}
-]
-
-Estas expresiones son únicamente para el caso ideal descrito. Cuando la carga entra en otros planos, se necesita el factor de introducción de carga (n) y el camino de carga a tensión (K_a); la forma general de la carga del tornillo debe seguir la formulación de referencia elegida, no asumir (n=1). La NASA/TM-2025-0005284 desarrolla el factor de introducción de carga basado en rigideces (SBLIF) y distingue expresamente (K_a) de (K_c).
-
-Después de la separación, el modelo lineal de contacto previo deja de ser válido. El módulo deberá informar el cambio de estado y usar únicamente una formulación post-separación expresamente validada; no extrapolar silenciosamente las ecuaciones pre-separación.
+Estas expresiones corresponden al modelo lineal de dos planos de carga. Las posiciones de los planos requieren criterio de ingeniería. No se supondrá automáticamente (n=1), salvo cuando los planos de carga coincidan con los límites del camino completo modelado. El cálculo post-separación requiere un régimen específico y no se extrapolará silenciosamente el modelo anterior.
 
 Para grupos de tornillos, el reparto uniforme solo se permite si la geometría, rigidez, precarga y aplicación de carga son simétricas. Si no, se requiere análisis del grupo.
 
@@ -170,9 +161,9 @@ Para grupos de tornillos, el reparto uniforme solo se permite si la geometría, 
 Se incorporó en `assets/js/fastener-stiffness.mjs` la función `calculateSblif`. Recibe una secuencia de miembros con espesor, módulo elástico y área efectiva del **camino de carga a tensión**, más las coordenadas de los dos planos de introducción. Divide automáticamente las capas cuando un plano cae dentro de una capa y calcula las flexibilidades por integración exacta de cada tramo de sección constante:
 
 \[
-\frac{1}{K_a}=\int_0^L\frac{dx}{E(x)A(x)}
+`1/Ka = integral[0,L] dx/(E(x) A(x))`
 \qquad
-\frac{1}{K_{rel}}=\int_{l_2}^{l_4}\frac{dx}{E(x)A(x)}
+`1/Krel = integral[l2,l4] dx/(E(x) A(x))`
 \]
 
 \[
@@ -181,7 +172,7 @@ n=\frac{K_a}{K_{rel}}
 {\int_0^L dx/[E(x)A(x)]}
 \]
 
-El camino comprimido restante se obtiene de los tramos fuera de los planos de carga; permite comprobar de forma independiente la identidad (n=1−K_a/K_{comp}). El factor de rigidez es (φ=K_b/(K_b+K_a)) y la fracción de carga externa que incrementa la tensión del tornillo es (nφ).
+El camino comprimido restante se obtiene de los tramos fuera de los planos de carga; permite comprobar de forma independiente la identidad (n = 1 − K_a/K_comp). El factor de rigidez es (φ=K_b/(K_b+K_a)) y la fracción de carga externa que incrementa la tensión del tornillo es (nφ).
 
 Este método corresponde al modelo axial unidimensional de NASA/TM-20250005284, Ec. (30)–(33) y (51)–(53). Los planos de carga siguen requiriendo criterio de ingeniería; las áreas efectivas deben proceder de la geometría real del miembro y no del campo de compresión. El método no representa flexión de placas, *prying*, trayectorias múltiples ni concentraciones locales. El documento NASA advierte que sustituir (K_a) por (K_c) es una aproximación porque el camino de carga a tensión incorpora también la estructura entre la zona comprimida y el punto donde se aplica la carga.
 
