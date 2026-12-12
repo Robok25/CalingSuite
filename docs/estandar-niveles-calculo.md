@@ -206,3 +206,67 @@ Un módulo se considera alineado cuando:
 - mantiene referencias verificables y edición;
 - dispone de pruebas reproducibles;
 - no promete un alcance normativo superior al realmente implementado.
+
+
+## 13. Estándar visual y de interacción compartido
+
+Todos los módulos deben sentirse parte de una misma suite, no como calculadoras independientes con convenciones distintas.
+
+- Mantener la estructura visual común de CalingSuite: navegación lateral consistente, área de trabajo clara, encabezados y secciones numeradas, paneles de entrada y resultados, jerarquía tipográfica y espaciado uniforme.
+- La navegación lateral conserva su propio desplazamiento; el contenido principal no debe provocar desplazamientos horizontales. En pantallas pequeñas se usa navegación móvil y los formularios/resultados se apilan de forma legible.
+- Mantener el diseño responsive para escritorio, tablet y móvil, incluyendo ventanas de poca altura.
+- Usar nombres comprensibles primero y el símbolo técnico después, por ejemplo: «Diámetro del eje (d)». Las unidades deben estar explícitas y visibles junto al dato.
+- Conservar términos universales como RPM, voltaje, corriente, diámetro y longitud; explicar los términos especializados.
+- La ayuda contextual se solicita mediante «?» y debe funcionar con ratón, teclado y tacto. No abrir explicaciones emergentes automáticamente.
+- Los controles, botones, estados, tablas, diagramas y resultados deben mantener los patrones visuales comunes. No introducir estilos aislados sin necesidad funcional.
+- Los resultados deben conservar el formato común: conclusión/estado visible, magnitudes principales con unidades, verificaciones, procedimiento y referencias.
+- Las ilustraciones y diagramas deben representar el modelo físico y actualizarse con los datos cuando corresponda; deben incluir leyendas, ejes, unidades y convenciones claras. Un dibujo esquemático no debe aparentar precisión geométrica que no tiene.
+- Mantener legibilidad, contraste y áreas táctiles adecuadas. No sacrificar información técnica importante para compactar la pantalla.
+
+## 14. Protocolo obligatorio de pruebas colaborativas
+
+Cada módulo nuevo y cada adaptación sustancial de un módulo existente debe probarse por dos vías: validación técnica automatizada y prueba funcional conjunta entre el asistente y el usuario. Un módulo no se declara terminado solo porque compile o pase GitHub Actions.
+
+### 14.1 Responsabilidades
+
+**Asistente**
+- Implementar el módulo y preparar casos de prueba reproducibles.
+- Ejecutar pruebas unitarias, de integración, sintaxis y validación disponibles.
+- Revisar resultados esperados mediante cálculo independiente o referencias verificables.
+- Revisar los tres niveles de uso disponibles, las unidades, las advertencias y las referencias.
+- Publicar cambios y comprobar GitHub Actions y despliegue antes de afirmar que están listos.
+- Preparar casos concretos para que el usuario pruebe el comportamiento en la aplicación publicada.
+
+**Usuario**
+- Probar el flujo real desde la perspectiva de uso y diseño.
+- Introducir los valores de los casos acordados en la aplicación publicada.
+- Compartir resultados, capturas o comportamientos observados.
+- Confirmar si el flujo resulta comprensible y si la aplicación responde correctamente a la necesidad práctica.
+
+La prueba del usuario no sustituye la validación matemática; la validación matemática no sustituye la prueba de uso real.
+
+### 14.2 Ciclo de aceptación
+
+1. Definir el alcance y los casos representativos antes de cerrar el módulo.
+2. Implementar motor, interfaz, documentación y referencias.
+3. Ejecutar pruebas automatizadas y comparar al menos un caso con una referencia o cálculo independiente.
+4. Publicar una versión candidata y comprobar que el despliegue terminó correctamente.
+5. Probar conjuntamente en la aplicación: caso nominal, caso límite o inválido, y caso que produzca advertencia o «No evaluable».
+6. Revisar que Guiado sea entendible sin conocimientos normativos y que Avanzado conserve el control técnico.
+7. Corregir discrepancias y repetir las pruebas afectadas.
+8. Registrar resultados, versión/commit y estado final de aceptación.
+
+### 14.3 Matriz mínima por módulo
+
+- **Matemática:** caso nominal, unidades/conversiones, límites, entradas inválidas y comparación independiente.
+- **Física/ingeniería:** hipótesis, sentido de fuerzas/movimientos, condiciones de frontera y coherencia dimensional.
+- **Interfaz:** navegación, captura, ayudas, cambio de nivel sin pérdida de datos, responsive y legibilidad.
+- **Resultados:** estados CUMPLE/NO CUMPLE/NO EVALUABLE, advertencias, desglose y conclusión.
+- **Fuentes:** referencias accesibles, edición correcta y procedencia de parámetros.
+- **Publicación:** pruebas CI y despliegue completados.
+
+### 14.4 Criterio de cierre
+
+Un módulo queda **implementado** cuando el código está integrado; **validado técnicamente** cuando sus pruebas y referencias pasan; y **aceptado conjuntamente** cuando el usuario y el asistente han completado el ciclo funcional. Estos estados no deben confundirse.
+
+No pedir al usuario que decida ecuaciones, factores o interpretaciones normativas que requieren especialización. El asistente debe investigar, seleccionar y justificar el método técnicamente defendible, y explicar las decisiones. Consultar al usuario únicamente por datos de su aplicación, preferencias funcionales o decisiones que no puedan inferirse con seguridad.
