@@ -14,6 +14,20 @@ Primera implementación para un par de engranes externos cilíndricos rectos, de
 
 Los valores iniciales de la interfaz son un ejemplo editable, no una selección de diseño. No se infieren esfuerzos admisibles a partir de nombres comerciales de materiales.
 
+## Resistencia superficial por contacto · implementación inicial AGMA
+
+Se implementó el esfuerzo de contacto fundamental para engranes externos rectos en unidades SI, siguiendo la formulación AGMA 2101-D04 y la notación de la edición métrica:
+
+- `σH = ZE √[Ft Ko Kv Ks KH Cf /(d₁ b I)]`
+- `ZE = √{1 / [π((1−ν₁²)/E₁ +(1−ν₂²)/E₂)]}`
+- Para engranes externos rectos: `I = (cos α sin α / 2) · z₂/(z₁+z₂)` (factor normal de relación de contacto para engranes rectos).
+
+El coeficiente elástico se calcula por separado para cada par de módulos de elasticidad y Poisson. El diámetro primitivo del piñón y el ancho de cara se expresan en mm; la fuerza tangencial en N; el resultado de `ZE` es √MPa y `σH` queda en MPa. El factor combinado que ya usa el módulo representa Ko·Kv·KH; no se multiplica KH por segunda vez. Ks y Cf se muestran como entradas independientes.
+
+La ecuación entrega el esfuerzo de contacto del par. Se compara con los esfuerzos admisibles de contacto introducidos por separado para piñón y rueda, calculando FS = σH,adm / σH. Los admisibles no se deducen de fluencia, dureza genérica ni nombre de material. Deben estar respaldados por la norma/material/tratamiento y la vida objetivo.
+
+**Alcance deliberadamente incompleto:** todavía no se automatizan los admisibles AGMA, el factor de ciclos de esfuerzo ZN, la relación de dureza CH, temperatura KT ni confiabilidad KR. Por ello, el esfuerzo puede calcularse aunque los FS superficiales queden NO EVALUABLE. La ecuación se restringe a relación de contacto transversal entre 1 y 2, dentro del alcance declarado por ANSI/AGMA 2101-D04. No representa una certificación AGMA completa ni sustituye el cálculo detallado con todos los factores y criterios de la norma.
+
 ## Ecuaciones
 - Relación: (i=z_2/z_1); (n_2=n_1/i).
 - Par: (T=9550P/n), con P en kW, n en rpm y T en N·m.
@@ -51,6 +65,8 @@ Resultados de referencia (tolerancias explícitas en la prueba):
 | Factor Lewis tabulado piñón / rueda | 0.322 / 0.422 |
 | Esfuerzo Lewis piñón / rueda | 11.363366 / 8.670625 MPa |
 
+El benchmark AGMA superficial independiente utiliza el mismo par 20/60, m=3 mm, b=30 mm, 1.5 kW y 1450 rpm, con E₁=E₂=207000 MPa, ν₁=ν₂=0.30 y factores de carga unitarios. Entrega ZE=190.271851 √MPa, I=0.120522677 y σH=234.426440 MPa. Con admisible superficial de 500 MPa para ambos engranes, FS=2.132865. Este caso verifica la implementación de la ecuación, no valida los admisibles del material ni los factores de vida.
+
 La prueba también comprueba conservación de potencia ideal (T₁n₁ = T₂n₂), efecto proporcional de los factores de carga, umbral aproximado de socavado, interpolación y límites de la tabla Lewis y que la resistencia no se declare aprobada si faltan esfuerzos admisibles o el factor no está tabulado.
 
 Referencia del factor Lewis: Budynas y Nisbett, *Shigley's Mechanical Engineering Design*, 8.ª ed., McGraw-Hill, capítulo 14, tabla 14-2 y ecuaciones 14-1 a 14-8. La tabla indica factores para dientes de 20° de altura completa; los valores intermedios se interpolan linealmente. La ecuación lineal empírica Y=0.484−2.87/z también aparece en bibliografía de diseño, pero no reproduce exactamente todos los valores tabulados de Shigley; por eso esta implementación fija y declara la tabla elegida.
@@ -63,7 +79,7 @@ Estos benchmarks verifican la implementación de las ecuaciones del modelo preli
 - GitHub Actions ejecuta ambos grupos de pruebas además de las comprobaciones de sintaxis.
 
 ## Limitaciones importantes
-No es una verificación AGMA ni ISO 6336. No incluye esfuerzo de contacto/picadura, fatiga detallada, desgaste, scuffing, lubricación, calidad de precisión, errores de transmisión, modificación de perfil, backlash, interferencia de herramienta específica, dinámica torsional, ejes, rodamientos, carcasa ni análisis térmico. La regla de dientes mínimos es una alerta aproximada de socavado para cremallera estándar, no sustituye el análisis de herramienta y corrección de perfil. El factor Lewis es una estimación de flexión de raíz, no una resistencia admisible de material; el usuario debe introducir valores admisibles respaldados por material, tratamiento y criterio de vida.
+La implementación de contacto es una etapa inicial de la ecuación AGMA fundamental, no una calificación completa AGMA 2101 ni ISO 6336. No incluye cálculo automático de admisibles, ZN, CH, KT, KR ni esfuerzo de contacto corregido por vida, fatiga detallada, desgaste, scuffing, lubricación, calidad de precisión, errores de transmisión, modificación de perfil, backlash, interferencia de herramienta específica, dinámica torsional, ejes, rodamientos, carcasa ni análisis térmico. La regla de dientes mínimos es una alerta aproximada de socavado para cremallera estándar, no sustituye el análisis de herramienta y corrección de perfil. El factor Lewis es una estimación de flexión de raíz, no una resistencia admisible de material; el usuario debe introducir valores admisibles respaldados por material, tratamiento y criterio de vida.
 
 ## Criterio de estado
 La geometría y cinemática pueden calcularse sin propiedades del material. La verificación a flexión permanece **NO EVALUABLE** hasta que se introduzcan ambos esfuerzos admisibles. Las alertas geométricas no deben interpretarse como certificación.
