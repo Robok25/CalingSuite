@@ -186,7 +186,7 @@ export function mountBearings(root, notify = () => {}) {
     if (factorMode === 'manual' && factorSource) factorExplanation += ' Fuente: ' + factorSource + '.';
     const selectedItem = bearingCatalog.find(item => item.id === catalogSelect.value);
     if (factorMode === 'auto' && selectedItem?.brand === 'SKF' && selectedItem.family === 'ball' && Number($(root,'#brF0').value)>0) {
-      const f0 = num(root,'brF0'), ratio = f0*Fa/(C0/1000), vals = interpolateFactors(ratio,$(root,'#brClearance').value);
+      const f0 = num(root,'brF0'), ratio = f0*Fa/C0, vals = interpolateFactors(ratio,$(root,'#brClearance').value);
       [threshold,appliedX,appliedY]=vals;
       P = (Fr > 0 && Fa/Fr <= threshold) ? Fr : appliedX*Fr + appliedY*Fa;
       const loadRatio = Fr > 0 ? Fa/Fr : Infinity;
