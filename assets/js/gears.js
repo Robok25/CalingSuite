@@ -66,7 +66,7 @@ export function mountGears(root,notify=()=>{}){
   const status=r.bendingEvaluable?(r.passes?'CUMPLE':'NO CUMPLE'):'NO EVALUABLE';
   const stateClass=r.bendingEvaluable?(r.passes?'pass':'fail'):'pending';
   const metric=(label,value,unit='')=>`<div class="result-metric"><span>${label}</span><b>${value}</b><small>${unit}</small></div>`;
-  $('#gearResults').innerHTML=`<div class="result-status ${stateClass}">${status}</div><h2>Resultados del análisis</h2>
+  $('#gearResults').innerHTML=`<div class="result-status ${stateClass}">${status}</div><h2>04 · Resultados del análisis</h2>
   <div class="result-group"><h3>Geometría del par</h3><div class="result-grid">
   ${metric('Relación de transmisión',fmt(r.geometry.ratio,4),'i = z₂/z₁')}${metric('Distancia entre centros',fmt(r.geometry.centerDistance),'mm')}${metric('Diámetro primitivo piñón',fmt(r.geometry.pitch1),'mm')}${metric('Diámetro primitivo rueda',fmt(r.geometry.pitch2),'mm')}${metric('Diámetro exterior piñón / rueda',fmt(r.geometry.outside1)+' / '+fmt(r.geometry.outside2),'mm')}${metric('Diámetro raíz piñón / rueda',fmt(r.geometry.root1)+' / '+fmt(r.geometry.root2),'mm')}${metric('Relación de contacto εα',fmt(r.geometry.contactRatio,3),'—')}${metric('Velocidad periférica',fmt(r.kinematics.pitchVelocity,3),'m/s')}</div></div>
   <div class="result-group"><h3>Velocidad, par y fuerzas</h3><div class="result-grid">
