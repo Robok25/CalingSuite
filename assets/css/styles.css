@@ -250,3 +250,7 @@ input,select,textarea,button{font-family:var(--font-ui)}
 .gear-guided-panel:not([hidden]) ~ .shaft-grid #gearCalculate{display:none}
 
 #gearResults:not(.gear-guided-results) .gear-detail-toggle{display:none}
+
+/* En Guiado, los registros normativos documentales y las notas de conteo detallado quedan en el desarrollo técnico. */
+#gearResults.gear-guided-results:not(.show-detail) .gear-e25-result,
+#gearResults.gear-guided-results:not(.show-detail) .gear-technical-detail{display:none}
