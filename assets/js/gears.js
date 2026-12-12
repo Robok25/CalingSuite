@@ -54,7 +54,8 @@ export function mountGears(root,notify=()=>{}){
  <p><b>Geometría estándar:</b> d = mz; dₐ = m(z + 2); dᶠ = m(z − 2.5); dᵦ = d cos α; a = m(z₁ + z₂)/2.</p>
  <p><b>Fuerzas:</b> Fₜ = 2T₁/d₁; Fᵣ = Fₜ tan α; Fₐ = 0 para engranes rectos.</p>
  <p><b>Flexión Lewis preliminar:</b> σF = Fₜ Kₒ Kᵥ Kₘ /(b m Y). Para el perfil estándar de 20° se usa el factor Y tabulado de Shigley (tabla 14-2), con interpolación lineal entre dientes tabulados.</p>
- <p><b>Contacto AGMA preliminar:</b> σH = ZE √[Ft Ko Kv Ks KH Cf /(d₁ b I)]; ZE = √{1 / [π((1−ν₁²)/E₁ +(1−ν₂²)/E₂)]}; I = (cos α sin α / 2) · z₂/(z₁+z₂).</p>\n <p><b>Contacto AGMA preliminar:</b> σH = ZE √[Ft Ko Kv Ks KH Cf /(d₁ b I)]; ZE = √{1 / [π((1−ν₁²)/E₁ +(1−ν₂²)/E₂)]}; I = (cos α sin α / 2) · z₂/(z₁+z₂).</p>\n <p><b>Relación de contacto:</b> εα = longitud de trayectoria de contacto / paso base. Se busca εα ≥ 1.</p>
+ <p><b>Contacto AGMA preliminar:</b> σH = ZE √[Ft Ko Kv Ks KH Cf /(d₁ b I)]; ZE = √{1 / [π((1−ν₁²)/E₁ +(1−ν₂²)/E₂)]}; I = (cos α sin α / 2) · z₂/(z₁+z₂).</p>
+ <p><b>Relación de contacto:</b> εα = longitud de trayectoria de contacto / paso base. Se busca εα ≥ 1.</p>
  <p><b>No incluido:</b> cálculo automático de admisibles y factores de vida AGMA, ISO 6336 y fatiga detallada, lubricación, desgaste, temperatura, interferencia por herramienta específica, corrección de perfil, backlash, tolerancias, ejes, rodamientos ni carcasa.</p></section>`;
  installFieldHelp(root,{
   gZ1:{title:'Cantidad de dientes del piñón',body:'Cuenta los dientes del engrane pequeño que transmite el movimiento. El subíndice 1 identifica al piñón.',example:'20 dientes.'},
