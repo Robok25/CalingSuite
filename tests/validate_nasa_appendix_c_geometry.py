@@ -157,7 +157,7 @@ class NasaGeometryReconstructionTests(unittest.TestCase):
     def test_geometry_rejects_nonphysical_intersection(self):
         # If the computed maximum diameter lies outside the compression zone,
         # the assumed back-to-back frusta do not intersect within the stack.
-        Lc, Du, Dl, theta = 2.0, 2.0, 0.1, math.radians(30)
+        Lc, Du, Dl, theta = 2.0, 3.0, 0.1, math.radians(30)
         xd = Lc / 2 + (Dl - Du) / (4 * math.tan(theta))
         self.assertFalse(0 < xd < Lc)
 
