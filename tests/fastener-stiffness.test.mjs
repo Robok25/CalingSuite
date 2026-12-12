@@ -187,7 +187,7 @@ test("heterogeneous tensile path accounts for E, area, and loading-plane positio
     5 / (200000 * 1000) +
     20 / (70000 * 2000) +
     5 / (200000 * 1000);
-  const expectedN = fullCompliance / relievingCompliance;
+  const expectedN = relievingCompliance / fullCompliance;
   const expectedKa = 1 / fullCompliance;
   const expectedPhi = 5000000 / (5000000 + expectedKa);
   assert.ok(Math.abs(result.sblif - expectedN) < 1e-12);
