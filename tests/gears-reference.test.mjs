@@ -130,3 +130,13 @@ test('fuera del rango tabulado la flexión queda no evaluable, sin extrapolació
   assert.equal(r.checks.bending, null);
   assert.equal(r.passes, false);
 });
+
+test('benchmark AGMA independiente: esfuerzo Hertz/AGMA y factor superficial',()=>{
+ const r=calculateSpurGearPair(benchmark);
+ close(r.contact.elasticCoefficient,190.27185068963752,1e-10,'coeficiente elástico ZE');
+ close(r.contact.geometryFactor,0.12052267681622614,1e-12,'factor geométrico I');
+ close(r.contact.stress,234.4264399262998,1e-9,'esfuerzo de contacto AGMA');
+ close(r.contact.fsPinion,2.1328652184335204,1e-10,'FS contacto piñón');
+ close(r.contact.fsGear,2.1328652184335204,1e-10,'FS contacto rueda');
+ assert.equal(r.checks.contact,true);
+});
