@@ -58,7 +58,7 @@
 .field-note{display:grid;gap:6px;padding:10px 12px;border:1px solid #67452f;background:#30271f;border-radius:8px;min-height:68px}
 .field-note b{font:600 10px 'Space Grotesk';color:var(--orange2)}
 .field-note span{font-size:9px;line-height:1.5;color:#c0c4c5}
-.bearing-checks{display:flex;gap:8px;flex-wrap:wrap}
+.bearing-checks{display:flex;gap:8px 10px;flex-wrap:wrap;align-items:center;margin:10px 0 14px}.check-pill{display:inline-flex;align-items:center;white-space:normal;line-height:1.35}
 .check-pill{padding:8px 10px;border-radius:7px;font-size:9px;font-weight:700;letter-spacing:.5px}
 .check-pill.pass{color:#73d6ad;background:#1d4439}
 .check-pill.fail{color:#ff9b83;background:#512d2b}
