@@ -69,7 +69,15 @@ export function mountGears(root,notify=()=>{}){
   gCombined:{title:'Factor combinado de carga (K)',body:'Multiplica la carga nominal para representar efectos de servicio, dinámica y distribución. El valor inicial es solo un ejemplo y debe justificarse.'},
   gService:{title:'Factor de servicio (Kₒ)',body:'Considera la severidad de la aplicación, arranques, impactos y variación de carga. Selecciónalo según el tipo de máquina y accionamiento.'},
   gDynamic:{title:'Factor dinámico (Kᵥ)',body:'Representa cargas adicionales asociadas con errores de fabricación, vibración y dinámica del engrane. No se determina solo con las RPM.'},
-  gDistribution:{title:'Factor de distribución de carga (Kₘ)',body:'Considera que la carga puede no repartirse uniformemente a lo largo del ancho del diente por desalineación o deformación.'}
+  gDistribution:{title:'Factor de distribución de carga (Kₘ)',body:'Considera que la carga puede no repartirse uniformemente a lo largo del ancho del diente por desalineación o deformación.'},
+  gE1:{title:'Módulo de elasticidad del piñón (E₁)',body:'Rigidez elástica del material del piñón. Se utiliza para calcular el coeficiente elástico de contacto. Confirma el valor con la ficha técnica del material.'},
+  gE2:{title:'Módulo de elasticidad de la rueda (E₂)',body:'Rigidez elástica del material de la rueda. Puede diferir del piñón si los materiales son distintos.'},
+  gNu1:{title:'Relación de Poisson del piñón (ν₁)',body:'Relación entre deformación transversal y longitudinal en el régimen elástico. Se utiliza junto con E₁ en el coeficiente elástico.'},
+  gNu2:{title:'Relación de Poisson de la rueda (ν₂)',body:'Relación de Poisson del material de la rueda. Se utiliza junto con E₂ en el coeficiente elástico.'},
+  gContactAllow1:{title:'Esfuerzo admisible de contacto del piñón (σH,adm)',body:'Capacidad superficial admisible para el material, dureza, tratamiento y vida de diseño del piñón. Debe provenir de una fuente técnica compatible; no se calcula automáticamente en esta etapa.'},
+  gContactAllow2:{title:'Esfuerzo admisible de contacto de la rueda (σH,adm)',body:'Capacidad superficial admisible para la rueda. Introduce el valor respaldado por su material y tratamiento; no asumas que es igual al del piñón.'},
+  gContactSize:{title:'Factor de tamaño de contacto (Kₛ)',body:'Factor AGMA que considera efectos de tamaño sobre la capacidad. El valor 1.00 es una hipótesis inicial, no una selección validada.'},
+  gSurface:{title:'Factor de condición superficial (Cᶠ)',body:'Factor asociado a la condición de las superficies en contacto. Se inicia en 1.00; si hay acabado especial o condición superficial desfavorable, debe justificarse otro valor.'}
  });
  installTechnicalVisual(root,'gears');
  const guided=$('#gearGuided'),advanced=$('#gearAdvanced'),advancedFields=$('#gearAdvancedFields'),guidedFactor=$('#gearGuidedFactor');
