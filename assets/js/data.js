@@ -17,7 +17,7 @@ export const mechanicalTools=[
  {id:'bearings',category:'elements',name:'Selección de rodamientos',description:'Cargas equivalentes, vida nominal L10, capacidad estática y velocidad.',icon:'◎',status:'DISPONIBLE'},
  {id:'fasteners',category:'elements',name:'Tornillería y uniones',description:'Resistencia axial, cortante, esfuerzos combinados y factor de seguridad de tornillos métricos.',icon:'⌁',status:'DISPONIBLE'},
  {id:'welds',category:'elements',name:'Diseño de uniones soldadas',description:'Garganta efectiva, esfuerzos en cordones y verificación preliminar.',icon:'ϟ',status:'PLANIFICADO'},
- {id:'gears',category:'transmission',name:'Engranes',description:'Relación, geometría básica, fuerzas transmitidas y comprobaciones preliminares.',icon:'⚙',status:'PLANIFICADO'},
+ {id:'gears',category:'transmission',name:'Engranes cilíndricos rectos',description:'Geometría de evolvente, relación, velocidades, fuerzas y verificación preliminar a flexión Lewis.',icon:'⚙',status:'DISPONIBLE'},
  {id:'chains',category:'transmission',name:'Transmisión por cadenas',description:'Relación de transmisión, velocidad, fuerzas y selección preliminar.',icon:'⛓',status:'PLANIFICADO'},
  {id:'belts',category:'transmission',name:'Transmisión por bandas y poleas',description:'Relación, velocidad, potencia transmitida y tensiones de banda.',icon:'↻',status:'PLANIFICADO'},
  {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Geometría, desplazamiento, velocidades y aceleraciones de mecanismos.',icon:'⟳',status:'PLANIFICADO'},
