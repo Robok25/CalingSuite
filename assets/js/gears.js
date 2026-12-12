@@ -1,5 +1,6 @@
 import {installFieldHelp} from './field-help.js';
 import {calculateSpurGearPair} from './gears.mjs';
+import {GEAR_MATERIALS} from './gear-materials.js';
 import {installTechnicalVisual} from './technical-visuals.js';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmtMaybe=(v,d=2)=>Number.isFinite(v)?fmt(v,d):'—';
@@ -32,6 +33,26 @@ export function mountGears(root,notify=()=>{}){
  <label>σF admisible de la rueda <span>MPa</span><input id="gAllow2" type="number" min=".1" step="any" placeholder="Dato de material"></label>
  </div><p class="hint">Introduce el esfuerzo admisible de flexión correspondiente al material, tratamiento y vida objetivo. No se infiere a partir de la resistencia a fluencia.</p>
  <div class="section-head" style="margin-top:20px"><h2>03 · Materiales y resistencia superficial</h2><small>CONTACTO AGMA</small></div>
+ <div class="field-grid bearing-fields">
+ <label>Material del piñón <span>CATÁLOGO</span><select id="gMaterial1">
+  <option value="generic" selected>Acero genérico · sin grado definido</option>
+  <option value="1020-normalized">AISI 1020 · normalizado</option>
+  <option value="1045-normalized">AISI 1045 · normalizado</option>
+  <option value="1045-qt">AISI 1045 · templado y revenido</option>
+  <option value="4140-qt">AISI 4140 · templado y revenido</option>
+ </select></label>
+ <label>Material de la rueda <span>CATÁLOGO</span><select id="gMaterial2">
+  <option value="generic" selected>Acero genérico · sin grado definido</option>
+  <option value="1020-normalized">AISI 1020 · normalizado</option>
+  <option value="1045-normalized">AISI 1045 · normalizado</option>
+  <option value="1045-qt">AISI 1045 · templado y revenido</option>
+  <option value="4140-qt">AISI 4140 · templado y revenido</option>
+ </select></label>
+ </div>
+ <div class="field-grid bearing-fields">
+  <div class="hint" id="gMaterialInfo1">Sin grado especificado. Los valores elásticos son una hipótesis genérica de acero.</div>
+  <div class="hint" id="gMaterialInfo2">Sin grado especificado. Los valores elásticos son una hipótesis genérica de acero.</div>
+ </div>
  <div class="field-grid bearing-fields">
  <label>E del piñón <span>MPa</span><input id="gE1" type="number" min=".1" step="any" value="207000"></label>
  <label>Poisson del piñón <span>—</span><input id="gNu1" type="number" min=".01" max=".49" step=".01" value=".30"></label>
@@ -82,6 +103,17 @@ export function mountGears(root,notify=()=>{}){
   gSurface:{title:'Factor de condición superficial (Cᶠ)',body:'Factor asociado a la condición de las superficies en contacto. Se inicia en 1.00; si hay acabado especial o condición superficial desfavorable, debe justificarse otro valor.'}
  });
  installTechnicalVisual(root,'gears');
+  function applyMaterial(side){
+   const id=val(root,'gMaterial'+side),m=GEAR_MATERIALS[id]||GEAR_MATERIALS.generic;
+   $('#gE'+side).value=m.elasticModulusMPa;
+   $('#gNu'+side).value=m.poisson;
+   const props=[m.yieldMPa?('Fluencia: '+m.yieldMPa+' MPa'):'',m.tensileMPa?('Tracción: '+m.tensileMPa+' MPa'):'',m.hardness?('Dureza: '+m.hardness):''].filter(Boolean).join(' · ');
+   $('#gMaterialInfo'+side).textContent=m.note+(props?' '+props+'.':'')+' '+m.sourceLabel;
+  }
+  $('#gMaterial1').addEventListener('change',()=>applyMaterial(1),{signal});
+  $('#gMaterial2').addEventListener('change',()=>applyMaterial(2),{signal});
+  applyMaterial(1);applyMaterial(2);
+
  const guided=$('#gearGuided'),advanced=$('#gearAdvanced'),advancedFields=$('#gearAdvancedFields'),guidedFactor=$('#gearGuidedFactor');
  function setMode(next){if(next===mode)return;if(next==='advanced'){const combined=num(root,'gCombined');$('#gService').value=combined;$('#gDynamic').value=1;$('#gDistribution').value=1;}else{const combined=num(root,'gService')*num(root,'gDynamic')*num(root,'gDistribution');$('#gCombined').value=combined;}mode=next;guided.classList.toggle('active',mode==='guided');advanced.classList.toggle('active',mode==='advanced');advancedFields.hidden=mode!=='advanced';guidedFactor.hidden=mode!=='guided';}
  guided.addEventListener('click',()=>setMode('guided'),{signal});advanced.addEventListener('click',()=>setMode('advanced'),{signal});
