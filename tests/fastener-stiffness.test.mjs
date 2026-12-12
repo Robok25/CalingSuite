@@ -4,7 +4,8 @@ import {
   frustumStiffness,
   buildCompressionStack,
   calculateBoltAxialStiffness,
-  calculateLoadSharingFactor
+  calculateLoadSharingFactor,
+  calculateSblif
 } from "../assets/js/fastener-stiffness.mjs";
 
 function area(diameter, holeDiameter) {
@@ -155,6 +156,64 @@ test("load sharing uses explicit Ka and never substitutes Kc", () => {
     boltStiffness: 1000,
     tensileLoadPathStiffness: 3000
   }), 0.25);
+});
+
+test("homogeneous tensile path reduces SBLIF to the geometric thickness ratio", () => {
+  const result = calculateSblif({
+    members: [{ thickness: 30, elasticModulus: 200000, tensileArea: 1000 }],
+    loadingPlaneStart: 5,
+    loadingPlaneEnd: 25,
+    boltStiffness: 10000000
+  });
+  assert.ok(Math.abs(result.sblif - (20 / 30)) < 1e-12);
+  assert.ok(Math.abs(result.sblif -
+    (1 - result.totalPathStiffness / result.compressedRegionStiffness)) < 1e-12);
+});
+
+test("heterogeneous tensile path accounts for E, area, and loading-plane position", () => {
+  const members = [
+    { id: "steel-a", thickness: 10, elasticModulus: 200000, tensileArea: 1000 },
+    { id: "aluminum", thickness: 20, elasticModulus: 70000, tensileArea: 2000 },
+    { id: "steel-b", thickness: 10, elasticModulus: 200000, tensileArea: 1000 }
+  ];
+  const result = calculateSblif({
+    members, loadingPlaneStart: 5, loadingPlaneEnd: 35, boltStiffness: 5000000
+  });
+  const fullCompliance =
+    10 / (200000 * 1000) +
+    20 / (70000 * 2000) +
+    10 / (200000 * 1000);
+  const relievingCompliance =
+    5 / (200000 * 1000) +
+    20 / (70000 * 2000) +
+    5 / (200000 * 1000);
+  const expectedN = fullCompliance / relievingCompliance;
+  const expectedKa = 1 / fullCompliance;
+  const expectedPhi = 5000000 / (5000000 + expectedKa);
+  assert.ok(Math.abs(result.sblif - expectedN) < 1e-12);
+  assert.ok(Math.abs(result.totalPathStiffness - expectedKa) / expectedKa < 1e-12);
+  assert.ok(Math.abs(result.boltLoadFraction - expectedN * expectedPhi) < 1e-12);
+  assert.equal(result.paths.relieving.length, 3);
+});
+
+test("loading planes at both bearing faces produce n equal to one", () => {
+  const result = calculateSblif({
+    members: [{ thickness: 30, elasticModulus: 200000, tensileArea: 1000 }],
+    loadingPlaneStart: 0,
+    loadingPlaneEnd: 30,
+    boltStiffness: 10000000
+  });
+  assert.equal(result.sblif, 1);
+  assert.equal(result.compressedRegionStiffness, Infinity);
+});
+
+test("rejects invalid loading-plane positions", () => {
+  assert.throws(() => calculateSblif({
+    members: [{ thickness: 30, elasticModulus: 200000, tensileArea: 1000 }],
+    loadingPlaneStart: 20,
+    loadingPlaneEnd: 10,
+    boltStiffness: 10000000
+  }), /Loading planes/);
 });
 
 test("rejects invalid layer properties", () => {
