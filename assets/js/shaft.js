@@ -131,7 +131,6 @@ export function mountShaft(root,notify){
  const renderRows=()=>{renderSupportRows();renderLoadRows();};
  renderRows();
  renderModel();
- root.addEventListener('focusin',e=>{const field=e.target;if(field instanceof HTMLInputElement&&field.type==='number'){requestAnimationFrame(()=>{if(document.activeElement===field)field.select();});}},{signal:controller.signal});
  root.addEventListener('click',e=>{
   if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=fmt(num($('#shL',root).value)*factor,3);$('#shD',root).value=fmt(num($('#shD',root).value)*factor,3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();$('#shaftResults',root).innerHTML='';}}
   if(e.target.closest('#addSupport')){e.preventDefault();syncRowsFromDOM();state.supports.push({x:0,type:'simple'});renderSupportRows();invalidateResults()}
