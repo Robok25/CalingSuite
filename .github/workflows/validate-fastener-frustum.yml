@@ -7,6 +7,8 @@ on:
       - "tests/validate_nasa_appendix_c_geometry.py"
       - "tests/fastener-stiffness.test.mjs"
       - "assets/js/fastener-stiffness.mjs"
+      - "assets/js/fastener-joint.js"
+      - "assets/css/styles.css"
       - ".github/workflows/validate-fastener-frustum.yml"
   pull_request:
     paths:
@@ -26,6 +28,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Comprobar sintaxis de la integración web
+        run: node --check assets/js/fastener-joint.js
       - name: Ejecutar pruebas del motor JavaScript
         run: node --test tests/fastener-stiffness.test.mjs
       - name: Configurar Python
