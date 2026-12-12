@@ -38,7 +38,8 @@ export function mountGears(root,notify=()=>{}){
  <label>E de la rueda <span>MPa</span><input id="gE2" type="number" min=".1" step="any" value="207000"></label>
  <label>Poisson de la rueda <span>—</span><input id="gNu2" type="number" min=".01" max=".49" step=".01" value=".30"></label>
  <label>σH admisible del piñón <span>MPa</span><input id="gContactAllow1" type="number" min=".1" step="any" placeholder="Dato de material"></label>
- <label>σH admisible de la rueda <span>MPa</span><input id="gContactAllow2" type="number" min=".1" step="any" placeholder="Dato de material"></label>\n <label>FS superficial requerido <span>—</span><input id="gContactFS" type="number" min="1" step="any" value="1.5"></label>
+ <label>σH admisible de la rueda <span>MPa</span><input id="gContactAllow2" type="number" min=".1" step="any" placeholder="Dato de material"></label>
+ <label>FS superficial requerido <span>—</span><input id="gContactFS" type="number" min="1" step="any" value="1.5"></label>
  <label>Factor de tamaño Ks <span>—</span><input id="gContactSize" type="number" min=".1" step="any" value="1"></label>
  <label>Condición superficial Cf <span>—</span><input id="gSurface" type="number" min=".1" step="any" value="1"></label>
  </div><p class="hint">E = 207 000 MPa y ν = 0.30 son valores iniciales típicos de acero, no una identificación automática del material. Confírmalos o sustitúyelos. Los esfuerzos admisibles de contacto deben estar respaldados por material, dureza, tratamiento y vida; no se deducen de la fluencia. Ks y Cf se proponen en 1.00 como hipótesis iniciales.</p>
@@ -75,7 +76,8 @@ export function mountGears(root,notify=()=>{}){
   gNu1:{title:'Relación de Poisson del piñón (ν₁)',body:'Relación entre deformación transversal y longitudinal en el régimen elástico. Se utiliza junto con E₁ en el coeficiente elástico.'},
   gNu2:{title:'Relación de Poisson de la rueda (ν₂)',body:'Relación de Poisson del material de la rueda. Se utiliza junto con E₂ en el coeficiente elástico.'},
   gContactAllow1:{title:'Esfuerzo admisible de contacto del piñón (σH,adm)',body:'Capacidad superficial admisible para el material, dureza, tratamiento y vida de diseño del piñón. Debe provenir de una fuente técnica compatible; no se calcula automáticamente en esta etapa.'},
-  gContactAllow2:{title:'Esfuerzo admisible de contacto de la rueda (σH,adm)',body:'Capacidad superficial admisible para la rueda. Introduce el valor respaldado por su material y tratamiento; no asumas que es igual al del piñón.'},\n  gContactFS:{title:'Factor de seguridad superficial requerido',body:'Margen mínimo exigido contra picadura/contacto. Es independiente del factor de seguridad a flexión porque ambos modos de falla tienen capacidades y criterios distintos.'},
+  gContactAllow2:{title:'Esfuerzo admisible de contacto de la rueda (σH,adm)',body:'Capacidad superficial admisible para la rueda. Introduce el valor respaldado por su material y tratamiento; no asumas que es igual al del piñón.'},
+  gContactFS:{title:'Factor de seguridad superficial requerido',body:'Margen mínimo exigido contra picadura/contacto. Es independiente del factor de seguridad a flexión porque ambos modos de falla tienen capacidades y criterios distintos.'},
   gContactSize:{title:'Factor de tamaño de contacto (Kₛ)',body:'Factor AGMA que considera efectos de tamaño sobre la capacidad. El valor 1.00 es una hipótesis inicial, no una selección validada.'},
   gSurface:{title:'Factor de condición superficial (Cᶠ)',body:'Factor asociado a la condición de las superficies en contacto. Se inicia en 1.00; si hay acabado especial o condición superficial desfavorable, debe justificarse otro valor.'}
  });
