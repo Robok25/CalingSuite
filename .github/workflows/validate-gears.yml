@@ -5,9 +5,11 @@ on:
     paths:
       - "assets/js/gears.mjs"
       - "assets/js/gears.js"
+      - "assets/js/gear-materials.js"
       - "assets/js/app.js"
       - "assets/js/data.js"
       - "tests/gears.test.mjs"
+      - "tests/gear-materials.test.mjs"
       - "tests/gears-reference.test.mjs"
       - "docs/modelo-engranes-rectos.md"
       - ".github/workflows/validate-gears.yml"
@@ -37,9 +39,13 @@ jobs:
         run: node --check assets/js/gears.mjs
       - name: Comprobar sintaxis de la interfaz
         run: node --input-type=module --check < assets/js/gears.js
+      - name: Comprobar sintaxis del catálogo de materiales
+        run: node --input-type=module --check < assets/js/gear-materials.js
       - name: Comprobar integración de la aplicación
         run: node --input-type=module --check < assets/js/app.js
       - name: Ejecutar pruebas originales del módulo
         run: node --test tests/gears.test.mjs
+      - name: Probar catálogo de materiales
+        run: node --test tests/gear-materials.test.mjs
       - name: Ejecutar benchmarks numéricos independientes
         run: node --test tests/gears-reference.test.mjs
