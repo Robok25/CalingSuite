@@ -270,7 +270,7 @@ Estos oráculos verifican la ecuación de rigidez, la suma en serie y la reconst
 
 ## 8.6 Motor geométrico y análisis integrado (JavaScript)
 
-El motor puro `assets/js/fastener-stiffness.mjs` ya está conectado a la etapa 2 de `assets/js/fastener-joint.js` mediante `analyzePreloadedJoint`. La interfaz no implementa ecuaciones de rigidez ni reparto: reúne los datos, llama al motor y presenta sus resultados. El motor geométrico genera la zona comprimida por capas y el cálculo de SBLIF aproximado; el análisis completo devuelve rigidez, precarga, par, carga de tornillo, separación, deslizamiento y verificaciones estáticas.
+El motor puro `assets/js/fastener-stiffness.mjs` ya está conectado a la etapa 2 de `assets/js/fastener-joint.js` mediante `analyzePreloadedJoint`. La interfaz no implementa ecuaciones de rigidez ni reparto: reúne los datos, llama al motor y presenta sus resultados. El motor geométrico genera la zona comprimida por capas; el análisis completo calcula la rigidez del tornillo, el camino de carga a tensión explícito (cuando se proporcionan áreas efectivas), SBLIF, precarga, par, carga de tornillo, separación, deslizamiento y verificaciones estáticas.
 
 El motor recibe:
 - diámetro del agujero pasante;
@@ -318,10 +318,10 @@ Las pruebas comprueban el cálculo por flexibilidad en serie para un caso mixto,
 
 La etapa 2 de tornillería ya utiliza el motor geométrico en lugar del parámetro equivalente `Aeq`. Se implementaron dos niveles de entrada que llaman al mismo `analyzePreloadedJoint`:
 
-- **Guiado (predeterminado):** una capa homogénea, espesor total, módulo elástico y diámetros de agujero/apoyo. Propone inicialmente acero con (E=200000 MPa), ángulo de expansión de 30° y diámetros de apoyo de 18 mm para un M10; son valores de arranque editables, no dimensiones universales ni selección certificada.
-- **Avanzado:** dos capas con espesor y módulo elástico independientes, ángulo de expansión y posición de ambos planos de introducción de carga. Al cambiar de modo se conservan los valores de los campos; los campos avanzados quedan ocultos en Guiado, no se reinician.
+- **Guiado (predeterminado):** una capa homogénea, espesor total, módulo elástico, áreas efectivas de tensión por tornillo y diámetros de agujero/apoyo. El área efectiva es un dato geométrico obligatorio; no se inventa ni se sustituye por el área resistente del tornillo. El ángulo de expansión de 30° y diámetros de apoyo iniciales de 18 mm para un M10 siguen siendo valores propuestos editables, no dimensiones universales.
+- **Avanzado:** dos capas con espesor, módulo y área efectiva de tensión independientes, ángulo de expansión y posición de ambos planos de introducción de carga. Al cambiar de modo se conservan los valores de los campos; los campos avanzados quedan ocultos en Guiado, no se reinician.
 
-Los resultados muestran (K_c), rigidez del tornillo, (φ), SBLIF, fracción de carga (nφ), posición de intersección de conos, diámetro máximo y rigidez de cada segmento. La interfaz etiqueta el SBLIF como aproximación porque utiliza (K_a≈K_c). La geometría que no satisface el alcance del algoritmo produce «Geometría no evaluable» y no se fuerza un resultado.
+Los resultados muestran (K_c), (K_a), rigidez del camino que se descarga (K_rel), rigidez del tornillo, (φ), SBLIF, fracción de carga (nφ), posición de intersección de conos, diámetro máximo y rigidez de cada segmento. El SBLIF y (φ) se calculan con el camino de tensión explícito 1D a partir de las áreas introducidas. La geometría de compresión que no satisface el alcance del algoritmo produce «Geometría no evaluable» y no se fuerza un resultado.
 
 **Importante:** el modelo de camino a tensión explícito `calculateSblif` está disponible en el motor y tiene pruebas, pero todavía no es el método de producción de la interfaz. El piloto de interfaz utiliza el método de frustas de compresión con aproximación NASA. No se debe confundir el modo Avanzado con una solución tridimensional exacta.
 
@@ -334,8 +334,9 @@ El factor de carga efectivo es (C=nφ), por lo que las expresiones anteriores de
 - [x] Cambio de modo conserva los datos avanzados.
 - [x] El modelo geométrico sustituye el antiguo campo `Aeq` en la etapa 2.
 - [x] La interfaz identifica como «Propuesto · confirmar» los datos geométricos iniciales y cambia a «Introducido» cuando el usuario los edita; los resultados calculados se muestran como tales. También declara el alcance de las hipótesis y rechaza geometría no evaluable.
-- [ ] Validación física independiente del campo de compresión y de SBLIF frente a FEA o ensayo.
-- [ ] Camino de carga a tensión derivado de geometría real de bridas, alas y zonas de aplicación.
+- [ ] Validación física independiente del campo de compresión frente a FEA o ensayo.
+- [x] Camino de carga a tensión explícito 1D integrado en la interfaz con áreas efectivas introducidas y pruebas independientes de (K_a), SBLIF y (φ).
+- [ ] Validación física independiente del camino a tensión y de la distribución real de carga entre cuatro tornillos frente a FEA o ensayo.
 - [ ] Arandelas, avellanados, múltiples agujeros y recorte de borde con geometría general.
 - [ ] Momentos, flexión de placas, *prying* y distribución de carga en grupos de tornillos.
 
