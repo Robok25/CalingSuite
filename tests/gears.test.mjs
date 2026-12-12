@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {calculateSpurGearPair} from '../assets/js/gears.mjs';
-const base={powerKW:1.5,inputRPM:1450,pinonTeeth:20,gearTeeth:60,module:3,faceWidth:30,pressureAngleDeg:20,serviceFactor:1,dynamicFactor:1,loadDistributionFactor:1,requiredSafetyFactor:1.5,allowableBendingPinion:200,allowableBendingGear:200,elasticModulusPinion:207000,poissonPinion:0.3,elasticModulusGear:207000,poissonGear:0.3,allowableContactPinion:500,allowableContactGear:500,contactSizeFactor:1,surfaceConditionFactor:1};
+const base={powerKW:1.5,inputRPM:1450,pinonTeeth:20,gearTeeth:60,module:3,faceWidth:30,pressureAngleDeg:20,serviceFactor:1,dynamicFactor:1,loadDistributionFactor:1,requiredSafetyFactor:1.5,requiredContactSafetyFactor:1.5,allowableBendingPinion:200,allowableBendingGear:200,elasticModulusPinion:207000,poissonPinion:0.3,elasticModulusGear:207000,poissonGear:0.3,allowableContactPinion:500,allowableContactGear:500,contactSizeFactor:1,surfaceConditionFactor:1};
 test('spur pair computes ratio, center distance, speeds, torque and forces',()=>{
  const r=calculateSpurGearPair(base);
  assert.equal(r.geometry.ratio,3);
@@ -76,4 +76,11 @@ test('missing elastic properties leaves AGMA contact stress not evaluable',()=>{
  assert.equal(r.contact.stress,null);
  assert.equal(r.contact.evaluable,false);
  assert.equal(r.checks.contact,null);
+});
+
+test('surface safety requirement is independent from bending safety requirement',()=>{
+ const r=calculateSpurGearPair({...base,requiredSafetyFactor:2,requiredContactSafetyFactor:1.2});
+ assert.equal(r.bending.requiredFS,2);
+ assert.equal(r.contact.requiredFS,1.2);
+ assert.equal(r.checks.contact,true);
 });
