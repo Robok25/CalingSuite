@@ -8,6 +8,7 @@ on:
       - "assets/js/app.js"
       - "assets/js/data.js"
       - "tests/gears.test.mjs"
+      - "tests/gears-reference.test.mjs"
       - "docs/modelo-engranes-rectos.md"
       - ".github/workflows/validate-gears.yml"
   pull_request:
@@ -17,6 +18,7 @@ on:
       - "assets/js/app.js"
       - "assets/js/data.js"
       - "tests/gears.test.mjs"
+      - "tests/gears-reference.test.mjs"
       - "docs/modelo-engranes-rectos.md"
       - ".github/workflows/validate-gears.yml"
   workflow_dispatch:
@@ -37,5 +39,7 @@ jobs:
         run: node --input-type=module --check < assets/js/gears.js
       - name: Comprobar integración de la aplicación
         run: node --input-type=module --check < assets/js/app.js
-      - name: Ejecutar pruebas del módulo
+      - name: Ejecutar pruebas originales del módulo
         run: node --test tests/gears.test.mjs
+      - name: Ejecutar benchmarks numéricos independientes
+        run: node --test tests/gears-reference.test.mjs
