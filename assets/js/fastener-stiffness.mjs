@@ -229,9 +229,102 @@ function calculateLoadSharingFactor({ boltStiffness, tensileLoadPathStiffness })
   return boltStiffness / (boltStiffness + tensileLoadPathStiffness);
 }
 
+/**
+ * Calculates SBLIF from an explicit one-dimensional tensile load path.
+ * NASA/TM-20250005284 Eqs. (30)-(33), (51)-(53).
+ * Coordinates are measured from the first bearing plane.
+ * Member areas are analyst-defined tensile-path effective areas, not Kc areas.
+ */
+function calculateSblif({ members, loadingPlaneStart, loadingPlaneEnd, boltStiffness }) {
+  if (!Array.isArray(members) || members.length === 0) {
+    throw new TypeError("members must contain at least one tensile-path member.");
+  }
+  assertFinitePositive(boltStiffness, "boltStiffness");
+  const normalized = members.map((member, index) => {
+    if (!member || typeof member !== "object") throw new TypeError(`members[${index}] must be an object.`);
+    assertFinitePositive(member.thickness, `members[${index}].thickness`);
+    assertFinitePositive(member.elasticModulus, `members[${index}].elasticModulus`);
+    assertFinitePositive(member.tensileArea, `members[${index}].tensileArea`);
+    return {
+      id: member.id ?? `member-${index + 1}`,
+      thickness: member.thickness,
+      elasticModulus: member.elasticModulus,
+      tensileArea: member.tensileArea
+    };
+  });
+  const totalThickness = normalized.reduce((sum, member) => sum + member.thickness, 0);
+  if (!Number.isFinite(loadingPlaneStart) || !Number.isFinite(loadingPlaneEnd) ||
+      loadingPlaneStart < 0 || loadingPlaneEnd > totalThickness ||
+      loadingPlaneEnd <= loadingPlaneStart) {
+    throw new RangeError("Loading planes must satisfy 0 <= start < end <= totalThickness.");
+  }
+
+  const path = (from, to) => {
+    let z0 = 0;
+    let compliance = 0;
+    const segments = [];
+    for (const member of normalized) {
+      const z1 = z0 + member.thickness;
+      const a = Math.max(z0, from);
+      const b = Math.min(z1, to);
+      if (b > a) {
+        const length = b - a;
+        const flexibility = length / (member.elasticModulus * member.tensileArea);
+        compliance += flexibility;
+        segments.push({
+          memberId: member.id, zStart: a, zEnd: b, length,
+          elasticModulus: member.elasticModulus,
+          tensileArea: member.tensileArea,
+          compliance: flexibility
+        });
+      }
+      z0 = z1;
+    }
+    return { compliance, stiffness: compliance === 0 ? Infinity : 1 / compliance, segments };
+  };
+
+  const full = path(0, totalThickness);
+  const relieving = path(loadingPlaneStart, loadingPlaneEnd);
+  const upper = path(0, loadingPlaneStart);
+  const lower = path(loadingPlaneEnd, totalThickness);
+  const compressedCompliance = upper.compliance + lower.compliance;
+  const compressedStiffness = compressedCompliance === 0 ? Infinity : 1 / compressedCompliance;
+  const n = full.stiffness / relieving.stiffness;
+  const nCheck = compressedCompliance === 0 ? 1 : 1 - full.stiffness / compressedStiffness;
+  if (!Number.isFinite(n) || n <= 0 || n > 1 + 1e-10 || Math.abs(n - nCheck) > 1e-9) {
+    throw new RangeError("The tensile load-path stiffness partition is not physically consistent.");
+  }
+  const phi = boltStiffness / (boltStiffness + full.stiffness);
+  return {
+    method: "stiffness-based-load-introduction-factor",
+    totalThickness,
+    loadingPlaneStart,
+    loadingPlaneEnd,
+    totalPathStiffness: full.stiffness,
+    relievingPathStiffness: relieving.stiffness,
+    compressedRegionStiffness: compressedStiffness,
+    sblif: Math.min(1, n),
+    stiffnessFactor: phi,
+    boltLoadFraction: Math.min(1, n) * phi,
+    paths: {
+      total: full.segments,
+      relieving: relieving.segments,
+      compressedUpper: upper.segments,
+      compressedLower: lower.segments
+    },
+    assumptions: [
+      "One-dimensional axial tensile load path with piecewise-constant E and effective area.",
+      "Two loading planes perpendicular to the bolt axis, selected by engineering judgment.",
+      "No bending, prying, multiple non-collinear load-introduction regions, or nonlinear contact.",
+      "Tensile-path areas are explicit inputs and are not inferred from compression-zone Kc."
+    ]
+  };
+}
+
 export {
   frustumStiffness,
   buildCompressionStack,
   calculateBoltAxialStiffness,
-  calculateLoadSharingFactor
+  calculateLoadSharingFactor,
+  calculateSblif
 };
