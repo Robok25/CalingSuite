@@ -1,0 +1,285 @@
+# Modelo verificable de rigidez para uniones atornilladas
+
+**Estado:** especificación técnica previa a implementación  
+**Módulo:** 03 · Tornillería y uniones  
+**Alcance inicial:** unión coaxial, simétrica, lineal-elástica, con tornillo pasante y paquete de miembros comprimidos. Sin excentricidad, momentos, flexión de placas ni *prying*.
+
+## 1. Objetivo y decisión de método
+
+Sustituir el campo arbitrario `Aeq` del modelo actual por una representación geométrica del paquete comprimido basada en elementos de tronco de cono anular (*frusta*), con materiales, espesores, agujeros y superficies de apoyo explícitos.
+
+La implementación no debe limitarse a calcular una única rigidez y reutilizarla indiscriminadamente. Se deben distinguir:
+
+- **Rigidez de la zona comprimida, (K_c):** respuesta del material bajo la precarga entre las superficies de apoyo de cabeza/arandela y tuerca/arandela.
+- **Rigidez del camino de carga a tensión de los miembros, (K_a):** rigidez que corresponde al camino por el que entra la carga externa de separación. No tiene por qué ser igual a (K_c).
+- **Rigidez del tornillo, (K_b):** rigidez axial efectiva del sujetador, calculada con sus tramos y áreas correspondientes.
+
+Esta distinción es obligatoria. NASA/TM-2025-0005284 explica que el uso de (K_c) como sustituto de (K_a) es una aproximación y puede alterar el factor de carga del tornillo; el camino de carga a tensión puede incluir la zona comprimida y material adicional de las bridas en serie. Por tanto, el factor actual (C=K_b/(K_b+K_m)), usando una rigidez equivalente genérica de compresión, no se conservará como modelo geométrico definitivo sin especificar la posición de los planos de introducción de carga.
+
+**Decisión para el primer piloto:** implementar primero y validar (K_c) mediante frustas. Para el reparto de carga externa se permitirá inicialmente solo un caso de referencia claramente definido: carga axial aplicada en planos de carga identificados y coincidentes con los límites del paquete modelado, con factor de introducción (n=1). Cualquier geometría donde la carga se introduzca a través de alas, ménsulas, placas extendidas o zonas alejadas del paquete quedará como «no evaluable» hasta modelar (K_a) y el factor de introducción de carga (LIF/SBLIF).
+
+## 2. Geometría y entradas necesarias
+
+### 2.1 Sujetador y apoyo
+
+Por cada extremo de apriete:
+
+- diámetro del agujero pasante (d_h);
+- diámetro efectivo exterior de apoyo (D_s);
+- espesor de arandela, si existe;
+- material y módulo de elasticidad (E) de la arandela;
+- geometría real de apoyo de cabeza o tuerca si no hay arandela.
+
+El diámetro efectivo de apoyo no debe suponerse igual al diámetro exterior de la arandela sin comprobar el área de contacto real. Debe respetar el diámetro de apoyo de cabeza/tuerca, chaflanes, radios, avellanados y arandelas especificadas. Las zonas de contacto reales pueden requerir una idealización documentada.
+
+### 2.2 Miembros unidos
+
+Para cada placa o miembro, desde la superficie de contacto hasta el siguiente límite geométrico:
+
+- espesor (t_i);
+- módulo de elasticidad (E_i);
+- diámetro del agujero (d_{h,i});
+- material (para obtener (E_i), no para inferir resistencia sin fuente);
+- continuidad de contacto y orden de apilamiento.
+
+Se admiten varias placas y materiales. Las capas deben conservar su orden físico. Las arandelas se modelan como capas separadas, no se suman silenciosamente al espesor de una placa.
+
+### 2.3 Configuración del método
+
+- semiángulo del cono (	heta), explícito y editable en Avanzado;
+- método geométrico elegido y versión;
+- condición de borde/diámetro límite del miembro;
+- ubicación de los planos de introducción de carga externa;
+- configuración de tornillo pasante, tuerca, inserto o rosca en placa.
+
+No se impondrá un ángulo universal. NASA/TM-2025-0005284 analiza frustas con semiángulos de 21.8° y 30° y advierte que la elección afecta la aproximación. Para el modo Guiado se podrá proponer 30° como hipótesis de método, siempre visible y modificable en Avanzado; se deberá ejecutar sensibilidad con 21.8° y 30° antes de cerrar el piloto.
+
+## 3. Ecuación de rigidez de un elemento frustal anular
+
+Se representa un elemento de espesor (t), módulo (E), diámetro interior constante (d_h), diámetro menor (D_1) y semiángulo (	heta). El diámetro exterior crece linealmente:
+
+[
+D(x)=D_1+2x	an	heta,quad 0le xle t
+]
+
+El área resistente de cada sección es:
+
+[
+A(x)=rac{pi}{4}left[D(x)^2-d_h^2ight]
+]
+
+La flexibilidad axial se obtiene integrando las secciones diferenciales en serie:
+
+[
+rac{1}{K_i}=int_0^trac{dx}{E A(x)}
+]
+
+Para (d_h>0), la forma cerrada equivalente es:
+
+[
+K_i=
+rac{pi E d_h	an	heta}
+{lnleft(
+rac{(D_2-d_h)(D_1+d_h)}
+{(D_2+d_h)(D_1-d_h)}
+ight)}
+]
+
+donde:
+
+[
+D_2=D_1+2t	an	heta
+]
+
+Para el límite cilíndrico (	heta	o0):
+
+[
+K_i=rac{Epi(D_1^2-d_h^2)}{4t}
+]
+
+**Dominio válido:** (E>0), (t>0), (D_1>d_h>0), (0le	heta<90^circ), y todos los diámetros en la misma unidad. La implementación debe comprobar que el logaritmo tenga argumento positivo y que el resultado sea finito y positivo. Para evitar cancelación numérica en ángulos muy pequeños se debe usar el límite cilíndrico o una evaluación numéricamente estable.
+
+Unidades recomendadas para el motor: N, mm y MPa (= N/mm²); la rigidez resultante queda en N/mm.
+
+## 4. Ensamble de elementos en serie
+
+Cuando el camino de compresión queda representado por elementos sucesivos, cada uno aporta flexibilidad:
+
+[
+rac{1}{K_c}=sum_{i=1}^{m}rac{1}{K_i}
+]
+
+La secuencia de elementos debe representar la zona de compresión física desde un apoyo hasta el otro. Debe incluir las arandelas y los segmentos de placa que atraviesa la zona de compresión.
+
+**No permitido:** sumar áreas, sumar rigideces directamente, usar una sola área equivalente arbitraria o superponer dos conos completos como si fueran independientes cuando sus geometrías se cruzan.
+
+Cuando los conos de ambos apoyos se expanden y se encuentran, se debe construir la envolvente geométrica común y segmentarla en el punto de encuentro o en el límite geométrico aplicable. Para configuraciones asimétricas, el diámetro máximo y su posición deben calcularse con la geometría de ambos lados; no se supondrá que el plano medio es siempre el punto de encuentro.
+
+Cuando una placa limita lateralmente la expansión del cono, el modelo debe detectar el límite (borde, proximidad de otro agujero, solapamiento con otro cono o geometría no circular). Si no puede resolverlo con el método documentado, debe marcar el caso como fuera de alcance, no inventar una rigidez.
+
+Para materiales distintos, cada segmento usa su propio (E_i). Las flexibilidades se suman en serie a través de las interfaces, siempre que el modelo unidimensional de deformación sea aplicable.
+
+## 5. Rigidez del tornillo
+
+La aproximación actual (L_b=grip+0.5d) es provisional y no debe convertirse en regla universal.
+
+La rigidez axial se calculará por tramos:
+
+[
+rac{1}{K_b}=sum_jrac{L_j}{E_b A_j}
+]
+
+Los tramos deben representar la longitud efectiva de vástago, zona roscada dentro del agarre y porciones efectivas bajo cabeza/tuerca cuando el método de referencia así lo requiera. Para la zona roscada se utiliza el área resistente de tracción (A_s); para el vástago, el área circular correspondiente. Las longitudes efectivas deben quedar documentadas por el método elegido y ser contrastadas con un caso de referencia.
+
+No se debe usar el área nominal del vástago para toda la longitud cuando parte significativa del agarre está roscada.
+
+## 6. Reparto de carga externa y separación
+
+El modelo de resortes lineales solo se aplica después de identificar correctamente los caminos de carga.
+
+Para el caso elemental de carga axial centrada introducida en los planos definidos por el modelo, con factor de introducción (n=1), el factor de rigidez es:
+
+[
+phi=rac{K_b}{K_b+K_a}
+]
+
+Antes de separación, para una carga externa (P) por unión:
+
+[
+P_b=P_0+phi P
+]
+
+[
+P_c=P_0-(1-phi)P
+]
+
+La separación ideal ocurre cuando (P_c=0):
+
+[
+P_{sep}=rac{P_0}{1-phi}
+]
+
+Estas expresiones son únicamente para el caso ideal descrito. Cuando la carga entra en otros planos, se necesita el factor de introducción de carga (n) y el camino de carga a tensión (K_a); la forma general de la carga del tornillo debe seguir la formulación de referencia elegida, no asumir (n=1). La NASA/TM-2025-0005284 desarrolla el factor de introducción de carga basado en rigideces (SBLIF) y distingue expresamente (K_a) de (K_c).
+
+Después de la separación, el modelo lineal de contacto previo deja de ser válido. El módulo deberá informar el cambio de estado y usar únicamente una formulación post-separación expresamente validada; no extrapolar silenciosamente las ecuaciones pre-separación.
+
+Para grupos de tornillos, el reparto uniforme solo se permite si la geometría, rigidez, precarga y aplicación de carga son simétricas. Si no, se requiere análisis del grupo.
+
+## 7. Precarga y torque: tratamiento separado
+
+La precarga objetivo (P_0) debe proceder de una especificación o método identificado. No se debe tratar un porcentaje de (S_p A_s) como recomendación universal.
+
+El torque (T=K P_0 d) es una estimación empírica dependiente del factor de tuerca, lubricación, acabado, recubrimiento y geometría de apoyo. No es una medición precisa de precarga. La aplicación debe mostrarlo como estimado y evitar presentar un valor único como garantía de tensión real.
+
+El análisis deberá distinguir:
+- precarga mínima, nominal y máxima cuando se disponga de dispersión de montaje;
+- pérdida por asentamiento/relajación si se modela;
+- precarga inicial de cálculo;
+- carga externa de servicio.
+
+Para el primer piloto, si no se modela dispersión ni asentamiento, debe indicarse expresamente que se usa una precarga nominal ideal.
+
+## 8. Caso de referencia publicado y pruebas reproducibles
+
+### 8.1 Prueba unitaria de elemento frustal
+
+NASA/TM-2025-0005284, Apéndice C, elemento I, ecuaciones C.3–C.5, presenta estos datos:
+
+| Parámetro | Valor |
+|---|---:|
+| (E) | 10.6 × 10⁶ psi |
+| (D_1) | 0.54375 in |
+| (d_h) | 0.3835 in |
+| (t) | 0.21 in |
+| (	heta) | 30° |
+| (D_2) calculado | 0.78624 in |
+| (K_i) publicado | 10,697,723.5641 lbf/in |
+
+La implementación debe reproducir el valor publicado dentro de una tolerancia numérica acordada (objetivo inicial: error relativo menor que 0.01 %), usando unidades inglesas para comparar y luego comprobar conversión consistente a N/mm.
+
+Esta prueba valida la fórmula de un elemento, no todo el modelo de una unión.
+
+### 8.2 Pruebas matemáticas independientes
+
+Crear pruebas con resultados obtenidos por integración numérica independiente de:
+
+[
+1/K_i=int_0^t dx/[E A(x)]
+]
+
+Casos obligatorios:
+- cono con agujero y (	heta>0);
+- límite cilíndrico (	heta=0);
+- dos o más capas con módulos diferentes;
+- secuencia de capas en serie;
+- comparación entre forma cerrada e integración numérica;
+- conversión in↔mm y psi↔MPa sin cambio del resultado físico.
+
+### 8.3 Pruebas de comportamiento físico
+
+- Aumentar (E) debe aumentar la rigidez proporcionalmente.
+- Aumentar el espesor manteniendo la geometría de inicio debe reducir la rigidez del elemento.
+- Aumentar el diámetro efectivo de apoyo suele aumentar la rigidez, pero se debe comprobar en el dominio geométrico aplicable.
+- Una arandela más flexible debe aumentar la flexibilidad total del paquete.
+- Agregar una capa en serie debe aumentar la flexibilidad total (reducir (K_c)).
+- El límite (	heta	o0) debe converger a la solución cilíndrica.
+- Geometría inválida, conos truncados sin modelo de borde o interferencias no resueltas deben bloquear el cálculo o marcarlo como no evaluable.
+
+### 8.4 Pruebas del modelo de unión
+
+- Caso sin carga externa: carga del tornillo igual a la precarga inicial en el modelo ideal.
+- Incremento axial antes de separación: verificar el reparto por resortes contra solución algebraica independiente.
+- Carga de separación: fuerza de contacto llega a cero dentro de tolerancia.
+- Justo antes y después de separación: comprobar continuidad física y cambio de régimen.
+- Múltiples placas del mismo material: comparar contra una capa equivalente cuando la geometría frustal sea continua.
+- Múltiples materiales: comparar con suma de flexibilidades.
+- Guiado y Avanzado con el mismo caso resuelto: resultados idénticos.
+
+## 9. Casos que deben permanecer fuera del primer alcance
+
+- carga excéntrica, momento, flexión de placa y *prying*;
+- uniones con varias filas o grupos asimétricos de tornillos;
+- proximidad de bordes, agujeros adyacentes y conos que interfieren sin solución geométrica implementada;
+- placas delgadas con flexión local significativa;
+- contacto no lineal, plasticidad, aplastamiento o deformación permanente;
+- superficies rugosas, recubrimientos blandos, juntas, elastómeros y materiales compuestos sin modelo específico;
+- precarga con dispersión, relajación, temperatura y fatiga;
+- roscas en material base, insertos y uniones roscadas ciegas hasta disponer de modelos específicos.
+
+El estado de estos casos debe ser «no evaluable con el modelo actual», nunca «cumple».
+
+## 10. Criterios de aceptación antes de programar
+
+No iniciar integración en la interfaz hasta que se cumplan todos:
+
+1. La ecuación de cada elemento esté revisada contra NASA/TM-2025-0005284, Apéndice F, y el ejemplo del Apéndice C.
+2. La fórmula cerrada coincida con integración numérica independiente.
+3. La segmentación geométrica de capas, arandelas y conos esté definida con dibujos de casos.
+4. Se haya decidido cómo se determina (K_a) y el factor de introducción (n) para el caso piloto; no reutilizar (K_c) por conveniencia.
+5. Exista un caso completo de unión publicado o una solución independiente verificable para validar el ensamble, no solo la fórmula unitaria.
+6. Las pruebas de límites, unidades, geometría inválida y regresión estén definidas.
+7. El resultado muestre método, ángulo, hipótesis, procedencia y fenómenos excluidos.
+
+## 11. Referencias técnicas
+
+1. Chambers, J. A. (1995). **NASA-TM-106943, Preloaded Joint Analysis Methodology for Space Flight Systems.** NASA Glenn Research Center.  
+   https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/19960012183.pdf  
+   Referencia de fundamentos de uniones precargadas, rigidez de tornillo/miembros, frustas y modos básicos de falla.
+
+2. Ramsey, J. K. (2025). **NASA/TM-20250005284, Mechanics of Preloaded Bolt Tensile Loading With Focus on Load Introduction Factor.** NASA Glenn Research Center.  
+   https://ntrs.nasa.gov/api/citations/20250005284/downloads/TM-20250005284_final_06042025.pdf  
+   Referencia principal para la distinción entre rigidez de zona comprimida y camino de carga a tensión, factor de introducción de carga y rigidez de frustas anulares. En particular, Apéndices B, C y F.
+
+3. NASA. **NASA-STD-5020A w/Change 1, Requirements for Threaded Fastening Systems in Spaceflight Hardware** (2018; cambio editorial 2019).  
+   https://www.nasa.gov/wp-content/uploads/2018/01/nasa-std-5020a_w-chg_1_nasa_fastener_standards.pdf  
+   Referencia de requisitos de diseño de sistemas de fijación roscados en hardware espacial. No se presentará como norma obligatoria para aplicaciones industriales generales.
+
+4. Barrett, R. T. (1990). **NASA-RP-1228, Fastener Design Manual.** NASA Lewis Research Center.  
+   https://ntrs.nasa.gov/archive/nasa/casi.ntrs.nasa.gov/19900009424.pdf  
+   Referencia complementaria para sujetadores, torque, lubricación, arandelas, resistencia y modos de falla.
+
+5. Budynas, R. G. y Nisbett, J. K. **Shigley's Mechanical Engineering Design.** Edición y páginas específicas por confirmar antes de usar una ecuación concreta en el motor. Referencia secundaria de diseño mecánico; no sustituye la trazabilidad de ecuaciones a una edición identificada.
+
+---
+
+**Regla de publicación:** hasta completar y aprobar las pruebas de esta especificación, el cálculo actual con (A_{eq}) debe identificarse como aproximación de rigidez equivalente y no como un cálculo geométrico validado de la unión.
