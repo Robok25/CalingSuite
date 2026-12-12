@@ -1,0 +1,25 @@
+name: Validación de rigidez de unión atornillada
+
+on:
+  push:
+    paths:
+      - "tests/validate_frustum_stiffness.py"
+      - ".github/workflows/validate-fastener-frustum.yml"
+  pull_request:
+    paths:
+      - "tests/validate_frustum_stiffness.py"
+      - ".github/workflows/validate-fastener-frustum.yml"
+  workflow_dispatch:
+
+jobs:
+  frustum-stiffness:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Ejecutar pruebas independientes
+        run: python tests/validate_frustum_stiffness.py
