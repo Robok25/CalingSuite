@@ -147,9 +147,6 @@ export function mountBearings(root, notify = () => {}) {
     window.setTimeout(() => calculateButton.classList.remove('is-pressed'), 520);
     runCalculation();
   });
-  root.addEventListener('focusin', e => {
-    if (e.target instanceof HTMLInputElement && e.target.type === 'number') requestAnimationFrame(() => { if (document.activeElement === e.target) { try { e.target.select(); } catch {} } });
-  });
   runCalculation();
 
   function calculate() {
