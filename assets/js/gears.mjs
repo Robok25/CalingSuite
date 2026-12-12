@@ -96,7 +96,8 @@ export function calculateSpurGearPair(input){
   if(contactRatio<1)warnings.push("La relación de contacto calculada es menor que 1; la geometría no mantiene contacto continuo ideal.");
   if(Y1===null||Y2===null)warnings.push("Flexión Lewis no evaluable: la tabla de referencia cubre de 12 dientes a cremallera; no se extrapola por debajo de 12 dientes.");
   if(!bendingEvaluable)warnings.push("Resistencia a flexión no evaluable: introduce esfuerzos admisibles para ambos engranes y confirma que sus factores Lewis estén dentro del intervalo tabulado.");
-  if(contactRatio<1||contactRatio>2)warnings.push("La metodología AGMA de contacto no aplica a esta relación de contacto; se requiere revisar la geometría del perfil.");\n  if(!elasticComplete)warnings.push("Esfuerzo de contacto AGMA no evaluable: introduce E y Poisson para ambos engranes.");
+  if(contactRatio<1||contactRatio>2)warnings.push("La metodología AGMA de contacto no aplica a esta relación de contacto; se requiere revisar la geometría del perfil.");
+  if(!elasticComplete)warnings.push("Esfuerzo de contacto AGMA no evaluable: introduce E y Poisson para ambos engranes.");
   else if(allowableContact1===null||allowableContact2===null)warnings.push("Factor de seguridad superficial no evaluable: introduce los esfuerzos admisibles de contacto de ambos engranes, respaldados por material, dureza, tratamiento y vida.");
   warnings.push("La verificación superficial implementa el esfuerzo de contacto AGMA fundamental; los admisibles de contacto son datos introducidos y aún no incorporan automáticamente factores de vida, dureza, temperatura ni confiabilidad.");
   warnings.push("La ecuación Lewis es una estimación preliminar; no sustituye AGMA/ISO 6336 ni incluye fatiga, picadura, scuffing, lubricación, calidad real, error de montaje o concentración en raíz.");
