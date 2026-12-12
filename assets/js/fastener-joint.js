@@ -1,3 +1,4 @@
+import {buildCompressionStack,calculateBoltAxialStiffness,calculateSblifUsingCompressionApproximation} from './fastener-stiffness.mjs';
 const fmt=(value,digits=2)=>Number(value).toLocaleString('es-MX',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const boltSizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
 const boltGrades={'4.6':{yield:240,proof:225},'5.8':{yield:400,proof:380},'8.8':{yield:640,proof:580},'10.9':{yield:900,proof:830},'12.9':{yield:1080,proof:970}};
@@ -21,11 +22,29 @@ export function mountFastenerJoint(root,back){
  <label><span>Área resistente As (mm²)</span><input id="jAs" type="number" readonly></label>
  <label><span>Esfuerzo de prueba Sp (MPa)</span><input id="jSp" type="number" readonly></label>
  </div><p class="hint">El porcentaje de precarga es editable y no representa una recomendación universal. K agrupa los efectos de fricción en rosca y apoyo; debe ajustarse a lubricación, recubrimiento y método de montaje.</p></section>
- <section class="panel shaft-inputs"><div class="section-head"><h2>02 · Rigidez de los elementos unidos</h2><small>MODELO EQUIVALENTE</small></div><div class="field-grid bearing-fields">
- <label><span>Espesor equivalente comprimido (mm)</span><input id="jMemberLength" type="number" min="0.1" step="any" value="30"></label>
- <label><span>Módulo de los elementos Em (MPa)</span><input id="jEm" type="number" min="1000" step="any" value="200000"></label>
- <label><span>Área comprimida equivalente por tornillo (mm²)</span><input id="jAeq" type="number" min="1" step="any" value="500"></label>
- </div><p class="hint">La rigidez del paquete se aproxima como Km = Em·Aeq/Lm. Aeq corresponde al material comprimido alrededor de un tornillo, no al área total de todas las placas. Para varias capas de materiales distintos, se requiere combinar sus rigideces en serie antes de introducir el equivalente.</p></section>
+ <section class="panel shaft-inputs"><div class="section-head"><h2>02 · Geometría y rigidez de la unión</h2><small>MODELO GEOMÉTRICO</small></div>
+ <div class="unit-toolbar" style="margin:0 0 14px"><span>Nivel de detalle</span><div class="unit-switch"><button type="button" class="unit-option active" data-joint-mode="guided">Guiado</button><button type="button" class="unit-option" data-joint-mode="advanced">Avanzado</button></div></div>
+ <p class="hint" id="jModeDescription">Modo guiado: una capa homogénea, propiedades iniciales propuestas y expansión cónica de 30°. Confirma los diámetros reales de apoyo y agujero antes de usar el resultado.</p>
+ <div class="field-grid bearing-fields">
+ <label><span>Diámetro del agujero pasante (mm)</span><input id="jHoleDiameter" type="number" min="0.1" step="any" value="11"></label>
+ <label><span>Diámetro efectivo de apoyo superior (mm)</span><input id="jTopSupport" type="number" min="0.1" step="any" value="18"></label>
+ <label><span>Diámetro efectivo de apoyo inferior (mm)</span><input id="jBottomSupport" type="number" min="0.1" step="any" value="18"></label>
+ <label><span>Espesor total comprimido (mm)</span><input id="jMemberLength" type="number" min="0.1" step="any" value="30"></label>
+ <label><span>Módulo elástico de la placa (MPa)</span><input id="jEm" type="number" min="1000" step="any" value="200000"></label>
+ </div>
+ <div id="jAdvancedFields" hidden>
+ <div class="field-grid bearing-fields" style="margin-top:12px">
+ <label><span>Ángulo de expansión cónica (°)</span><input id="jConeAngle" type="number" min="0" max="89.9" step="any" value="30"></label>
+ <label><span>Espesor de placa 1 (mm)</span><input id="jLayer1Thickness" type="number" min="0.1" step="any" value="15"></label>
+ <label><span>Módulo placa 1 (MPa)</span><input id="jLayer1E" type="number" min="1000" step="any" value="200000"></label>
+ <label><span>Espesor de placa 2 (mm)</span><input id="jLayer2Thickness" type="number" min="0.1" step="any" value="15"></label>
+ <label><span>Módulo placa 2 (MPa)</span><input id="jLayer2E" type="number" min="1000" step="any" value="200000"></label>
+ <label><span>Plano de carga superior desde cara (mm)</span><input id="jLoadStart" type="number" min="0" step="any" value="0"></label>
+ <label><span>Plano de carga inferior desde cara superior (mm)</span><input id="jLoadEnd" type="number" min="0" step="any" value="30"></label>
+ </div>
+ <p class="hint">Avanzado permite representar dos capas elásticas distintas y desplazar los planos de introducción de carga. Las áreas efectivas del camino a tensión aún no se obtienen de una geometría tridimensional; por ello el SBLIF se calcula con la aproximación explícita Kₐ ≈ Kc.</p>
+ </div>
+ <p class="hint">La zona comprimida se representa mediante dos frustas anulares coaxiales que se expanden desde las superficies de apoyo. El modelo no corrige recorte por bordes, interacción entre tornillos, flexión de placas ni prying. Los diámetros iniciales son propuestas, no dimensiones normalizadas garantizadas.</p></section>
  <section class="panel shaft-inputs"><div class="section-head"><h2>03 · Cargas de servicio y fricción</h2><small>CONDICIONES EXTERNAS</small></div><div class="field-grid bearing-fields">
  <label><span>Carga axial separadora total (<b class="j-unit">N</b>)</span><input id="jAxial" type="number" min="0" step="any" value="0"></label>
  <label><span>Carga cortante total (<b class="j-unit">N</b>)</span><input id="jShear" type="number" min="0" step="any" value="0"></label>
