@@ -203,7 +203,7 @@ export function mountBearings(root, notify = () => {}) {
     const s0 = C0/P0;
     const lifeEvaluable = isGuidedBearingLifeEvaluable({radialLoad:Fr,axialLoad:Fa,mode:experienceMode,factorMode,manufacturer:selectedItem?.brand,family:selectedItem?.family,f0:Number($(root,'#brF0').value),factorSource});
     const lifeOK = lifeEvaluable && L10h >= targetHours, staticOK = s0 >= s0req, speedOK = rpm <= nLimit;
-    const allOK = lifeEvaluable && lifeOK && staticOK && speedOK, ratio = lifeEvaluable ? Math.min(100, L10h/targetHours*100) : 0;
+    const allOK = lifeEvaluable && lifeOK && staticOK && speedOK, ratio = lifeEvaluable ? L10h/targetHours*100 : 0;
     const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
     const bearingLabel = designation ? esc(designation) : 'Rodamiento sin designación';
     const warn = (Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y está en cero. Confirma los factores del fabricante.</div>' : '') + (family === 'ball' && Fr === 0 && Fa > 0.5*C0 ? '<div class="bearing-warning"><b>Revisar carga axial pura:</b> supera el límite de 0.5·C₀ indicado para rodamientos rígidos de bolas SKF. Se requiere revisar la aplicación y el catálogo.</div>' : '');
