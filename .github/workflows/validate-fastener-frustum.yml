@@ -4,10 +4,12 @@ on:
   push:
     paths:
       - "tests/validate_frustum_stiffness.py"
+      - "tests/validate_nasa_appendix_c_geometry.py"
       - ".github/workflows/validate-fastener-frustum.yml"
   pull_request:
     paths:
       - "tests/validate_frustum_stiffness.py"
+      - "tests/validate_nasa_appendix_c_geometry.py"
       - ".github/workflows/validate-fastener-frustum.yml"
   workflow_dispatch:
 
@@ -21,5 +23,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Ejecutar pruebas independientes
+      - name: Ejecutar pruebas de rigidez unitaria
         run: python tests/validate_frustum_stiffness.py
+      - name: Ejecutar reconstrucción geométrica NASA
+        run: python tests/validate_nasa_appendix_c_geometry.py
