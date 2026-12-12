@@ -245,6 +245,7 @@ python3 tests/validate_frustum_stiffness.py
 
 El programa comprueba:
 - ejemplo publicado de NASA/TM-20250005284;
+- ensamble en serie de los siete elementos del ejemplo NASA, contrastado con su rigidez total publicada de 4,761,678 lbf/in (tolerancia de 2 ppm por redondeo de los valores intermedios);
 - forma cerrada frente a integración numérica compuesta de Simpson;
 - límite cilíndrico;
 - rigideces de capas en serie con módulos distintos;
