@@ -115,13 +115,20 @@
 @media(max-width:560px){.fastener-stage-nav{align-items:flex-start;flex-direction:column}.fastener-stage-nav .subtle-btn{width:100%}}
 
 
-/* Responsive sidebar and viewport overflow safeguards */
+/* Responsive sidebar: fit the viewport; reserve scrolling for expandable content */
 .app{grid-template-columns:minmax(220px,258px) minmax(0,1fr);width:100%;max-width:100%;overflow-x:clip}
-.sidebar{width:100%;min-width:0;height:100vh;height:100dvh;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;gap:clamp(15px,3vh,31px)}
-.sidebar>*{min-width:0}
-.nav-item{min-width:0;flex-wrap:wrap;overflow-wrap:anywhere}
+.sidebar{width:100%;min-width:0;height:100vh;height:100dvh;min-height:0;overflow:hidden;gap:clamp(8px,1.8vh,20px);padding:clamp(12px,2.5vh,25px) 16px clamp(10px,1.7vh,17px)}
+.sidebar>*{min-width:0;flex-shrink:0}
+.nav-group{gap:clamp(2px,.5vh,5px)}
+.nav-label{margin-bottom:clamp(2px,.6vh,6px)}
+.nav-item{min-width:0;flex-wrap:nowrap;overflow-wrap:anywhere;padding:clamp(7px,1.1vh,11px) 10px}
 .nav-item>span{flex:0 0 18px}
 .nav-state{flex:0 0 auto}
+.sidebar-note{padding:clamp(9px,1.5vh,15px)}
+.sidebar-note b{margin-top:clamp(4px,.8vh,9px)}
+.sidebar-note p{line-height:1.45}
 .main{min-width:0;width:100%;max-width:100%;overflow-x:clip}
 .content{min-width:0;width:100%}
-@media(max-width:900px){.sidebar{width:260px;max-width:85vw;height:100vh;height:100dvh;overflow-y:auto}}
+@media(max-width:900px){.sidebar{width:260px;max-width:85vw;height:100vh;height:100dvh;overflow:hidden}}
+@media(max-height:760px){.sidebar{gap:clamp(6px,1.2vh,10px);padding-top:10px;padding-bottom:9px}.brand-mark{width:34px;height:34px}.nav-item{padding-top:6px;padding-bottom:6px}.sidebar-note p{font-size:9px}}
+@media(max-height:620px){.sidebar{gap:6px;padding-top:8px;padding-bottom:7px}.brand-mark{width:30px;height:30px;font-size:19px}.brand b{font-size:14px}.brand small{font-size:8px}.nav-item{padding-top:5px;padding-bottom:5px;font-size:11px}.sidebar-note{padding:7px 10px}.sidebar-note p{font-size:8px;margin-top:3px}.sidebar-note b{font-size:11px;margin-top:3px}.note-symbol{font-size:14px}.sidebar-footer{font-size:8px}}
