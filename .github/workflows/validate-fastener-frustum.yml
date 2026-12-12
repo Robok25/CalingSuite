@@ -5,6 +5,8 @@ on:
     paths:
       - "tests/validate_frustum_stiffness.py"
       - "tests/validate_nasa_appendix_c_geometry.py"
+      - "tests/fastener-stiffness.test.mjs"
+      - "assets/js/fastener-stiffness.mjs"
       - ".github/workflows/validate-fastener-frustum.yml"
   pull_request:
     paths:
@@ -20,6 +22,12 @@ jobs:
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Ejecutar pruebas del motor JavaScript
+        run: node --test tests/fastener-stiffness.test.mjs
       - name: Configurar Python
         uses: actions/setup-python@v5
         with:
