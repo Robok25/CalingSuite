@@ -334,7 +334,7 @@ test("zero shear makes slip verification not applicable and does not fail the jo
     frictionPlanes: 1, requiredSafetyFactor: 2
   });
   assert.equal(result.slipApplicable, false);
-  assert.equal(result.slipSafetyFactor, NaN);
+  assert.ok(Number.isNaN(result.slipSafetyFactor));
   assert.equal(result.checks.slip, true);
 });
 
