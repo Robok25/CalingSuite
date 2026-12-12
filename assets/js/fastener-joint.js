@@ -53,10 +53,13 @@ export function mountFastenerJoint(root,back){
   if(!Number.isFinite(fsReq)||fsReq<1)errors.push('El factor de seguridad requerido debe ser igual o mayor que 1.');
   if(errors.length){out.innerHTML='<section class="panel result-panel fastener-errors">'+errors.join('<br>')+'</section>';return;}
   const lb=grip+.5*d,kb=Eb*as/lb,km=Em*Aeq/Lm,C=kb/(kb+km),preload=pct*g.proof*as,torque=K*preload*d/1000;
-  const axialPer=Fa/count,shearPer=Fv/count,boltTension=preload+C*axialPer,clamp=preload-(1-C)*axialPer,av=$('#jShearPlane').value==='shank'?Math.PI*d*d/4:as;
+  const axialPer=Fa/count,shearPer=Fv/count,clampTheoretical=preload-(1-C)*axialPer,av=$('#jShearPlane').value==='shank'?Math.PI*d*d/4:as;
+  const separated=clampTheoretical<=0,clamp=Math.max(0,clampTheoretical);
+  // Antes de la separación se aplica el factor C; una vez perdido el contacto, los tornillos soportan la carga axial externa completa.
+  const boltTension=separated?axialPer:preload+C*axialPer;
   const sigma=boltTension/as,tau=shearPer/av,vm=Math.sqrt(sigma*sigma+3*tau*tau);
-  const separationLoad=count*preload/(1-C),fsSep=Fa===0?Infinity:separationLoad/Fa,separated=clamp<=0;
-  const totalClamp=count*Math.max(0,clamp),slipCapacity=mu*totalClamp*planes,fsSlip=separated?NaN:(Fv===0?Infinity:slipCapacity/Fv);
+  const separationLoad=count*preload/(1-C),fsSep=Fa===0?Infinity:separationLoad/Fa;
+  const totalClamp=count*clamp,slipCapacity=mu*totalClamp*planes,fsSlip=separated?NaN:(Fv===0?Infinity:slipCapacity/Fv);
   const boltYieldOK=vm===0||g.yield/vm>=fsReq,boltProofOK=vm===0||g.proof/vm>=fsReq;
   const sepOK=!separated&&fsSep>=fsReq,slipOK=separated?true:fsSlip>=fsReq;
   const fmtFS=v=>Number.isFinite(v)?fmt(v):'∞';
@@ -72,7 +75,7 @@ export function mountFastenerJoint(root,back){
   <div class="bearing-conclusion">${status?'La unión cumple las comprobaciones incluidas bajo el modelo elástico y las hipótesis indicadas.': 'La unión no cumple una o más comprobaciones. Revisa la precarga, geometría, rigidez, fricción y distribución de cargas antes de aceptar el diseño.'} ${slipText}</div>
   <div class="bearing-warning">ALCANCE Y LIMITACIONES: el par es una estimación empírica por factor K y puede presentar dispersión elevada. El modelo usa rigidez lineal equivalente, longitud elástica del tornillo aproximada (grip + 0.5d), carga axial centrada y reparto uniforme. La capacidad de fricción supone que las superficies mantienen μ y toda la precarga calculada; no incluye pérdida por asentamiento, relajación, temperatura, vibración, lubricación variable, flexibilidad local, prying, momentos, fatiga, aplastamiento, bearing, arrancamiento de rosca ni resistencia de las placas. Si falla la verificación por fricción, esta herramienta no dimensiona automáticamente la transferencia alternativa por apoyo del vástago.</div>
   <h3>Modelo y ecuaciones</h3><div class="bearing-formulas"><p><b>Precarga objetivo:</b> Fi = (%Sp) · Sp · As</p><p><b>Par de apriete estimado:</b> T = K · Fi · d</p><p><b>Rigidez del tornillo:</b> kb = Eb · As / Lb; Lb ≈ grip + 0.5d</p><p><b>Rigidez de los elementos:</b> Km = Em · Aeq / Lm (aproximación equivalente)</p><p><b>Factor de reparto:</b> C = kb / (kb + Km)</p><p><b>Carga axial en el tornillo:</b> Fb = Fi + C · Fa/n</p><p><b>Apriete remanente:</b> Fc = Fi − (1−C) · Fa/n</p><p><b>Separación:</b> Fa,separación = n · Fi / (1−C)</p><p><b>Capacidad de deslizamiento:</b> Fslip = μ · n · max(Fc,0) · número de planos</p><p><b>Combinación estática:</b> σ = Fb/As; τ = (Fv/n)/Av; σVM = √(σ² + 3τ²)</p><p><b>Área a cortante:</b> Av = As para rosca en el plano; Av = πd²/4 para vástago liso.</p></div>
-  <p class="hint">Referencias de método: NASA RP-1228, Fastener Design Manual; NASA TM-106943, Preloaded Joint Analysis Methodology; NASA/TM-2025-0005284, Mechanics of Preloaded Bolt Tensile Loading. Este módulo es una herramienta de predimensionamiento, no sustituye una verificación normativa completa.</p></section>`;
+  <p class="hint">Cuando se pierde el contacto, el modelo pasa a considerar que la carga axial externa completa se transmite por los tornillos, con reparto uniforme. Referencias de método: NASA RP-1228, Fastener Design Manual; NASA TM-106943, Preloaded Joint Analysis Methodology; NASA/TM-2025-0005284, Mechanics of Preloaded Bolt Tensile Loading. Este módulo es una herramienta de predimensionamiento, no sustituye una verificación normativa completa.</p></section>`;
  }
  $('#jSize').addEventListener('change',updateMaterial);$('#jGrade').addEventListener('change',updateMaterial);
  root.querySelectorAll('[data-joint-unit]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.jointUnit,conversion=unit===next?1:(next==='kN'?.001:1000);unit=next;root.querySelectorAll('[data-joint-unit]').forEach(x=>x.classList.toggle('active',x===button));root.querySelectorAll('.j-unit').forEach(x=>x.textContent=unit);$('#jAxial').value=Number($('#jAxial').value)*conversion;$('#jShear').value=Number($('#jShear').value)*conversion;}));
