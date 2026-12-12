@@ -1,4 +1,4 @@
-import {buildCompressionStack,calculateBoltAxialStiffness,calculateSblifUsingCompressionApproximation} from './fastener-stiffness.mjs';
+import {analyzePreloadedJoint} from './fastener-stiffness.mjs';
 const fmt=(value,digits=2)=>Number(value).toLocaleString('es-MX',{minimumFractionDigits:digits,maximumFractionDigits:digits});
 const boltSizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
 const boltGrades={'4.6':{yield:240,proof:225},'5.8':{yield:400,proof:380},'8.8':{yield:640,proof:580},'10.9':{yield:900,proof:830},'12.9':{yield:1080,proof:970}};
@@ -95,40 +95,33 @@ export function mountFastenerJoint(root,back){
   if(!Number.isInteger(planes)||planes<1||planes>10)errors.push('Los planos de fricción deben ser un entero entre 1 y 10.');
   if(!Number.isFinite(fsReq)||fsReq<1)errors.push('El factor de seguridad requerido debe ser igual o mayor que 1.');
   if(errors.length){out.innerHTML='<section class="panel result-panel fastener-errors">'+errors.join('<br>')+'</section>';return;}
-  let compressionStack,loadModel;
+  let analysis;
   try{
-   compressionStack=buildCompressionStack({
+   analysis=analyzePreloadedJoint({
+    boltCount:count,nominalDiameter:d,tensileStressArea:as,proofStrength:g.proof,yieldStrength:g.yield,
+    preloadPercent:pct,nutFactor:K,gripLength:grip,boltElasticModulus:Eb,
     holeDiameter:hole,topSupportDiameter:topSupport,bottomSupportDiameter:bottomSupport,
-    coneAngleDeg:coneAngle,layers,splitPositions:advanced?[loadStart,loadEnd]:[]
-   });
-   loadModel=calculateSblifUsingCompressionApproximation({
-    compressionStack,loadingPlaneStart:loadStart,loadingPlaneEnd:loadEnd,boltStiffness:1
+    coneAngleDeg:coneAngle,layers,loadingPlaneStart:loadStart,loadingPlaneEnd:loadEnd,
+    axialLoad:Fa,shearLoad:Fv,frictionCoefficient:mu,frictionPlanes:planes,
+    requiredSafetyFactor:fsReq,shearPlane:$('#jShearPlane').value
    });
   }catch(error){
-   out.innerHTML='<section class="panel result-panel fastener-errors"><b>Geometría no evaluable.</b><p>'+String(error?.message||error)+'</p><p>Revisa el agujero, las superficies de apoyo, espesores, ángulo y planos de carga. No se extrapola una geometría que el modelo no puede resolver.</p></section>';
+   out.innerHTML='<section class="panel result-panel fastener-errors"><b>Geometría o datos no evaluables.</b><p>'+String(error?.message||error)+'</p><p>Revisa el agujero, las superficies de apoyo, espesores, ángulo y planos de carga. No se extrapola una geometría que el modelo no puede resolver.</p></section>';
    return;
   }
-  const lb=grip+.5*d;
-  const kb=calculateBoltAxialStiffness([
-   {length:grip,area:as,elasticModulus:Eb},
-   {length:.5*d,area:as,elasticModulus:Eb}
-  ]);
-  // La función SBLIF entrega phi y n; se recalcula con Kb real para evitar usar un valor auxiliar.
-  const phi=kb/(kb+compressionStack.compressionStiffness);
-  const sblif=loadModel.sblif;
-  const C=sblif*phi;
-  const preload=pct*g.proof*as,torque=K*preload*d/1000;
-  const axialPer=Fa/count,shearPer=Fv/count,clampTheoretical=preload-(1-C)*axialPer,av=$('#jShearPlane').value==='shank'?Math.PI*d*d/4:as;
-  const separated=clampTheoretical<=0,clamp=Math.max(0,clampTheoretical);
-  const boltTension=separated?axialPer:preload+C*axialPer;
-  const sigma=boltTension/as,tau=shearPer/av,vm=Math.sqrt(sigma*sigma+3*tau*tau);
-  const separationLoad=count*preload/(1-C),fsSep=Fa===0?Infinity:separationLoad/Fa;
-  const totalClamp=count*clamp,slipCapacity=mu*totalClamp*planes,fsSlip=separated?NaN:(Fv===0?Infinity:slipCapacity/Fv);
-  const boltYieldOK=vm===0||g.yield/vm>=fsReq,boltProofOK=vm===0||g.proof/vm>=fsReq;
-  const sepOK=!separated&&fsSep>=fsReq,slipOK=separated?true:fsSlip>=fsReq;
+  const compressionStack=analysis.compressionStack,loadModel=analysis.loadIntroduction;
+  const kb=analysis.boltStiffness,phi=analysis.stiffnessFactor,sblif=analysis.sblif,C=analysis.loadFraction;
+  const preload=analysis.preload,torque=analysis.torque,axialPer=analysis.axialPerBolt,shearPer=analysis.shearPerBolt;
+  const separated=analysis.separated,clamp=analysis.clampPerBolt,boltTension=analysis.boltTension;
+  const av=analysis.shearArea,sigma=analysis.axialStress,tau=analysis.shearStress,vm=analysis.vonMises;
+  const separationLoad=analysis.separationLoad,fsSep=analysis.separationSafetyFactor,totalClamp=analysis.totalClamp;
+  const slipCapacity=analysis.slipCapacity,fsSlip=analysis.slipSafetyFactor;
+  const boltYieldOK=analysis.checks.boltYield,boltProofOK=analysis.checks.boltProof;
+  const sepOK=analysis.checks.separation,slipOK=analysis.checks.slip;
   const fmtFS=v=>Number.isFinite(v)?fmt(v):'∞';
-  const status=boltYieldOK&&boltProofOK&&sepOK&&slipOK;
+  const status=analysis.passes;
   const slipText=separated?'La verificación por fricción no es aplicable porque la unión perdió el contacto; no existe precarga de apriete disponible para transmitir cortante por fricción.':(Fv===0?'Sin carga cortante aplicada.':(slipOK?'La resistencia estimada por fricción supera la carga cortante con el FS solicitado.':'La capacidad estimada por fricción no alcanza el FS solicitado; se requiere rediseñar la unión o evaluar transferencia por apoyo/cortante.'));
+  const Lm=layers.reduce((sum,layer)=>sum+layer.thickness,0);
   const segmentRows=compressionStack.segments.map((segment,index)=>'<div>Segmento '+(index+1)+' ('+segment.layerId+'): z = '+fmt(segment.zStart,3)+'–'+fmt(segment.zEnd,3)+' mm; D = '+fmt(segment.smallEndDiameter,3)+'–'+fmt(segment.largeEndDiameter,3)+' mm; k = <b>'+fmt(segment.stiffness)+' N/mm</b></div>').join('');
   const geometryMethod=advanced?'Geometría avanzada de dos capas':'Geometría guiada de una capa homogénea';
   out.innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Verificación de la unión atornillada</h2></div><span class="result-status ${status?'ok':'bad'}">${status?'CUMPLE':'NO CUMPLE'}</span></div>
