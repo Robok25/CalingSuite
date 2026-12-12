@@ -235,6 +235,25 @@ Casos obligatorios:
 - Múltiples materiales: comparar con suma de flexibilidades.
 - Guiado y Avanzado con el mismo caso resuelto: resultados idénticos.
 
+## 8.5 Oráculo de pruebas independiente del repositorio
+
+Se agregó `tests/validate_frustum_stiffness.py`, un programa de verificación escrito en Python estándar, independiente del motor JavaScript de CalingSuite. Ejecutar desde la raíz del repositorio:
+
+```bash
+python3 tests/validate_frustum_stiffness.py
+```
+
+El programa comprueba:
+- ejemplo publicado de NASA/TM-20250005284;
+- forma cerrada frente a integración numérica compuesta de Simpson;
+- límite cilíndrico;
+- rigideces de capas en serie con módulos distintos;
+- proporcionalidad con el módulo elástico;
+- rechazo de geometrías inválidas;
+- invariancia ante conversión de unidades.
+
+Este oráculo verifica la ecuación y operaciones básicas de ensamblaje en serie. No valida todavía la segmentación geométrica de conos que se encuentran, la selección de (K_a), el factor de introducción de carga ni el modelo completo de separación. Esas pruebas siguen pendientes.
+
 ## 9. Casos que deben permanecer fuera del primer alcance
 
 - carga excéntrica, momento, flexión de placa y *prying*;
