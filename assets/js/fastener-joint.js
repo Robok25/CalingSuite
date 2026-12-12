@@ -109,19 +109,18 @@ export function mountFastenerJoint(root,back){
    out.innerHTML='<section class="panel result-panel fastener-errors"><b>Geometría o datos no evaluables.</b><p>'+String(error?.message||error)+'</p><p>Revisa el agujero, las superficies de apoyo, espesores, ángulo y planos de carga. No se extrapola una geometría que el modelo no puede resolver.</p></section>';
    return;
   }
-  const compressionStack=analysis.compressionStack,loadModel=analysis.loadIntroduction;
+  const compressionStack=analysis.compressionStack;
   const kb=analysis.boltStiffness,phi=analysis.stiffnessFactor,sblif=analysis.sblif,C=analysis.loadFraction;
   const preload=analysis.preload,torque=analysis.torque,axialPer=analysis.axialPerBolt,shearPer=analysis.shearPerBolt;
   const separated=analysis.separated,clamp=analysis.clampPerBolt,boltTension=analysis.boltTension;
   const av=analysis.shearArea,sigma=analysis.axialStress,tau=analysis.shearStress,vm=analysis.vonMises;
-  const separationLoad=analysis.separationLoad,fsSep=analysis.separationSafetyFactor,totalClamp=analysis.totalClamp;
+  const separationLoad=analysis.separationLoad,fsSep=analysis.separationSafetyFactor;
   const slipCapacity=analysis.slipCapacity,fsSlip=analysis.slipSafetyFactor;
   const boltYieldOK=analysis.checks.boltYield,boltProofOK=analysis.checks.boltProof;
   const sepOK=analysis.checks.separation,slipOK=analysis.checks.slip;
   const fmtFS=v=>Number.isFinite(v)?fmt(v):'∞';
   const status=analysis.passes;
   const slipText=separated?'La verificación por fricción no es aplicable porque la unión perdió el contacto; no existe precarga de apriete disponible para transmitir cortante por fricción.':(Fv===0?'Sin carga cortante aplicada.':(slipOK?'La resistencia estimada por fricción supera la carga cortante con el FS solicitado.':'La capacidad estimada por fricción no alcanza el FS solicitado; se requiere rediseñar la unión o evaluar transferencia por apoyo/cortante.'));
-  const Lm=layers.reduce((sum,layer)=>sum+layer.thickness,0);
   const segmentRows=compressionStack.segments.map((segment,index)=>'<div>Segmento '+(index+1)+' ('+segment.layerId+'): z = '+fmt(segment.zStart,3)+'–'+fmt(segment.zEnd,3)+' mm; D = '+fmt(segment.smallEndDiameter,3)+'–'+fmt(segment.largeEndDiameter,3)+' mm; k = <b>'+fmt(segment.stiffness)+' N/mm</b></div>').join('');
   const geometryMethod=advanced?'Geometría avanzada de dos capas':'Geometría guiada de una capa homogénea';
   out.innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Verificación de la unión atornillada</h2></div><span class="result-status ${status?'ok':'bad'}">${status?'CUMPLE':'NO CUMPLE'}</span></div>
