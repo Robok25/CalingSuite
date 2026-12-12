@@ -487,7 +487,8 @@ function analyzePreloadedJoint(input) {
   const separationSafetyFactor = axialLoad === 0 ? Infinity : separationLoad / axialLoad;
   const totalClamp = boltCount * clampPerBolt;
   const slipCapacity = frictionCoefficient * totalClamp * frictionPlanes;
-  const slipApplicable = shearLoad > 0;\n  const slipSafetyFactor = !slipApplicable || separated ? NaN : slipCapacity / shearLoad;
+  const slipApplicable = shearLoad > 0;
+  const slipSafetyFactor = !slipApplicable || separated ? NaN : slipCapacity / shearLoad;
   const yieldSafetyFactor = vonMises === 0 ? Infinity : yieldStrength / vonMises;
   const proofSafetyFactor = vonMises === 0 ? Infinity : proofStrength / vonMises;
   const checks = {
@@ -523,6 +524,7 @@ function analyzePreloadedJoint(input) {
     separationSafetyFactor,
     totalClamp,
     slipCapacity,
+    slipApplicable,
     slipSafetyFactor,
     yieldSafetyFactor,
     proofSafetyFactor,
