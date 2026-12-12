@@ -168,5 +168,5 @@
 .field-help-popover b,.field-help-popover span,.field-help-popover small{display:block}
 .field-help-popover b{margin-bottom:5px;color:#fff;font-size:12px}
 .field-help-popover small{margin-top:6px;color:var(--orange2);font-size:11px}
-.field-help:hover .field-help-popover,.field-help:focus-within .field-help-popover,.field-help.is-open .field-help-popover{display:block}
+.field-help.is-open .field-help-popover{display:block}
 @media(max-width:640px){.field-help-popover{left:0;transform:none}.field-help-trigger{width:21px;height:21px;font-size:12px}}
