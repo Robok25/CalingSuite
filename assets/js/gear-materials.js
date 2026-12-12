@@ -1,0 +1,10 @@
+// Catálogo de referencia para el módulo de engranes.
+// Las propiedades mecánicas son informativas y dependen de condición, sección y proveedor.
+// E y nu se usan únicamente para ZE. No se infieren esfuerzos admisibles AGMA/Lewis.
+export const GEAR_MATERIALS={
+ generic:{id:'generic',label:'Acero genérico · sin grado definido',elasticModulusMPa:207000,poisson:0.30,note:'Sin grado ni tratamiento especificado. E y ν son valores típicos aproximados de acero, editables.',sourceLabel:'No es una especificación de material.'},
+ '1020-normalized':{id:'1020-normalized',label:'AISI 1020 · normalizado',elasticModulusMPa:186000,poisson:0.29,yieldMPa:'319 (referencia)',tensileMPa:'438 (referencia)',hardness:'126 HB (referencia)',note:'Propiedades de referencia para AISI 1020 normalizado; la ficha consultada corresponde a una condición y sección específicas.',sourceLabel:'Fuente: MatWeb, AISI 1020 normalizado.'},
+ '1045-normalized':{id:'1045-normalized',label:'AISI 1045 · normalizado',elasticModulusMPa:207000,poisson:0.30,yieldMPa:'≥340',tensileMPa:'600–750',hardness:'179–229 HB',note:'Ficha de proveedor para condición normalizada. E y ν son aproximaciones típicas de acero, no datos específicos de esta ficha.',sourceLabel:'Fuente: Fushun Special Steel, AISI 1045.'},
+ '1045-qt':{id:'1045-qt',label:'AISI 1045 · templado y revenido (28–32 HRC)',elasticModulusMPa:207000,poisson:0.30,yieldMPa:'≥600',tensileMPa:'850–1000',hardness:'28–32 HRC (285–320 HB)',note:'Propiedades de referencia para condición Q+T indicada en ficha. E y ν son aproximaciones típicas de acero.',sourceLabel:'Fuente: Fushun Special Steel, AISI 1045.'},
+ '4140-qt':{id:'4140-qt',label:'AISI 4140 · templado y revenido',elasticModulusMPa:207000,poisson:0.30,yieldMPa:'≥758',tensileMPa:'≥930',hardness:'269–341 HB',note:'Ficha de proveedor para condición QT. Los mínimos y la dureza corresponden al alcance dimensional indicado por el proveedor; E y ν son aproximaciones típicas.',sourceLabel:'Fuente: Aceros Levinson, AISI 4140.'}
+};
