@@ -113,7 +113,7 @@ La secuencia de elementos debe representar la zona de compresión física desde 
 
 **No permitido:** sumar áreas, sumar rigideces directamente, usar una sola área equivalente arbitraria o superponer dos conos completos como si fueran independientes cuando sus geometrías se cruzan.
 
-Cuando los conos de ambos apoyos se expanden y se encuentran, se debe construir la envolvente geométrica común y segmentarla en el punto de encuentro o en el límite geométrico aplicable. Para configuraciones asimétricas, el diámetro máximo y su posición deben calcularse con la geometría de ambos lados; no se supondrá que el plano medio es siempre el punto de encuentro.
+Cuando los conos de ambos apoyos se expanden y se encuentran, se debe construir la envolvente geométrica común y segmentarla en el punto de encuentro o en el límite geométrico aplicable. Para dos frustas *back-to-back* con el mismo semiángulo (θ), longitud total (L_c), diámetro superior (D_U) e inferior (D_L), NASA/TM-20250005284, Apéndice D, Ec. (D.6), establece la posición del diámetro máximo medida desde el extremo superior:\n\n\\[ X_d=\\frac{L_c}{2}+\\frac{D_L-D_U}{4\\tan(\\theta)} \\]\n\nEl diámetro máximo se obtiene por cualquiera de los lados: (D_max=D_U+2X_d tan θ=D_L+2(L_c−X_d)tan θ). Debe verificarse que (0<X_d<L_c); de lo contrario, la hipótesis de dos conos que se encuentran dentro del paquete no es válida. No se supondrá que el plano medio es siempre el punto de encuentro.
 
 Cuando una placa limita lateralmente la expansión del cono, el modelo debe detectar el límite (borde, proximidad de otro agujero, solapamiento con otro cono o geometría no circular). Si no puede resolverlo con el método documentado, debe marcar el caso como fuera de alcance, no inventar una rigidez.
 
@@ -253,7 +253,7 @@ El programa comprueba:
 - rechazo de geometrías inválidas;
 - invariancia ante conversión de unidades.
 
-Este oráculo verifica la ecuación y operaciones básicas de ensamblaje en serie. No valida todavía la segmentación geométrica de conos que se encuentran, la selección de (K_a), el factor de introducción de carga ni el modelo completo de separación. Esas pruebas siguen pendientes.
+Estos oráculos verifican la ecuación de rigidez, la suma en serie y la reconstrucción geométrica del caso específico NASA del Apéndice C, incluyendo la intersección asimétrica de los conos y la partición en siete segmentos. **No** validan todavía un generador genérico para cualquier configuración de placas/arandelas, la selección física de (K_a), el factor de introducción de carga ni el modelo completo de separación. Esas pruebas siguen pendientes.
 
 ## 9. Casos que deben permanecer fuera del primer alcance
 
