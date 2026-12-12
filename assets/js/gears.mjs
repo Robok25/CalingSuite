@@ -1,5 +1,27 @@
 const finite=(v,name)=>{const n=Number(v);if(!Number.isFinite(n))throw new Error(`${name} debe ser un número finito.`);return n;};
 const positive=(v,name)=>{const n=finite(v,name);if(n<=0)throw new Error(`${name} debe ser mayor que cero.`);return n;};
+
+// Shigley's Mechanical Engineering Design, 8th ed., Table 14-2.
+// 20-degree, full-depth involute Lewis form factor Y (module form).
+const LEWIS_20_FULL_DEPTH = [
+  [12,0.245],[13,0.261],[14,0.277],[15,0.290],[16,0.296],
+  [17,0.303],[18,0.309],[19,0.314],[20,0.322],[21,0.328],
+  [22,0.331],[24,0.337],[26,0.346],[28,0.353],[30,0.359],
+  [34,0.371],[38,0.384],[43,0.397],[50,0.409],[60,0.422],
+  [75,0.435],[100,0.447],[150,0.460],[300,0.472],[400,0.480]
+];
+
+export function lewisFormFactor20FullDepth(teeth){
+  if(!Number.isFinite(teeth)||teeth<12)return null;
+  if(teeth>=400)return 0.485; // rack limit in Table 14-2
+  for(let i=0;i<LEWIS_20_FULL_DEPTH.length-1;i++){
+    const [z0,y0]=LEWIS_20_FULL_DEPTH[i];
+    const [z1,y1]=LEWIS_20_FULL_DEPTH[i+1];
+    if(teeth<=z1)return y0+(teeth-z0)*(y1-y0)/(z1-z0);
+  }
+  return null;
+}
+
 export function calculateSpurGearPair(input){
   const powerKW=positive(input.powerKW,"Potencia");
   const inputRPM=positive(input.inputRPM,"Velocidad de entrada");
@@ -34,15 +56,15 @@ export function calculateSpurGearPair(input){
   const contactRatio=pathOfContact/basePitch;
   const minTeeth=2/(Math.sin(alpha)**2);
   const undercutRisk1=z1<minTeeth,undercutRisk2=z2<minTeeth;
-  const Y1=0.484-2.87/z1,Y2=0.484-2.87/z2;
+  const Y1=lewisFormFactor20FullDepth(z1),Y2=lewisFormFactor20FullDepth(z2);
   const K=serviceFactor*dynamicFactor*loadDistributionFactor;
   const designTangential=tangential*K;
-  const bendingStress1=Y1>0?designTangential/(faceWidth*module*Y1):Infinity;
-  const bendingStress2=Y2>0?designTangential/(faceWidth*module*Y2):Infinity;
+  const bendingStress1=Y1===null?null:designTangential/(faceWidth*module*Y1);
+  const bendingStress2=Y2===null?null:designTangential/(faceWidth*module*Y2);
   const allowable1=input.allowableBendingPinion===""||input.allowableBendingPinion==null?null:positive(input.allowableBendingPinion,"Esfuerzo admisible del piñón");
   const allowable2=input.allowableBendingGear===""||input.allowableBendingGear==null?null:positive(input.allowableBendingGear,"Esfuerzo admisible de la rueda");
-  const fs1=allowable1===null?null:allowable1/bendingStress1;
-  const fs2=allowable2===null?null:allowable2/bendingStress2;
+  const fs1=allowable1===null||bendingStress1===null?null:allowable1/bendingStress1;
+  const fs2=allowable2===null||bendingStress2===null?null:allowable2/bendingStress2;
   const requiredFS=positive(input.requiredSafetyFactor??1.5,"Factor de seguridad requerido");
   const bendingEvaluable=allowable1!==null&&allowable2!==null&&Number.isFinite(bendingStress1)&&Number.isFinite(bendingStress2);
   const checks={
@@ -53,7 +75,8 @@ export function calculateSpurGearPair(input){
   const warnings=[];
   if(undercutRisk1||undercutRisk2)warnings.push(`Riesgo geométrico de socavado: dientes mínimos aproximados ${minTeeth.toFixed(1)} para perfil estándar 20°.`);
   if(contactRatio<1)warnings.push("La relación de contacto calculada es menor que 1; la geometría no mantiene contacto continuo ideal.");
-  if(!bendingEvaluable)warnings.push("Resistencia a flexión no evaluable: introduce esfuerzos admisibles de flexión para ambos engranes.");
+  if(Y1===null||Y2===null)warnings.push("Flexión Lewis no evaluable: la tabla de referencia cubre de 12 dientes a cremallera; no se extrapola por debajo de 12 dientes.");
+  if(!bendingEvaluable)warnings.push("Resistencia a flexión no evaluable: introduce esfuerzos admisibles para ambos engranes y confirma que sus factores Lewis estén dentro del intervalo tabulado.");
   warnings.push("La ecuación Lewis es una estimación preliminar; no sustituye AGMA/ISO 6336 ni incluye fatiga, picadura, scuffing, lubricación, calidad real, error de montaje o concentración en raíz.");
   return {
     geometry:{ratio,pitch1,pitch2,base1,base2,outside1,outside2,root1,root2,centerDistance,contactRatio,minTeeth,undercutRisk1,undercutRisk2},
