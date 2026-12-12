@@ -292,6 +292,28 @@ El módulo también incluye funciones puras para rigidez axial del tornillo por 
 
 Las pruebas de `tests/fastener-stiffness.test.mjs` ejercitan el propio módulo JavaScript y contrastan la flexibilidad multicapa con integración numérica compuesta de Simpson, calculada independientemente. Incluyen asimetría, inversión del paquete, límite cilíndrico, rechazo de intersección no física, recorte por borde, rigidez de tornillo por tramos, SBLIF 1D con perfiles heterogéneos y reproducción del SBLIF≈0.30 del ejemplo NASA mediante la aproximación (K_a≈K_c).
 
+## 8.8 Rigidez axial del tornillo por longitud roscada y vástago
+
+La integración de la etapa 2 ahora distingue la longitud roscada que queda dentro del agarre de la longitud de vástago liso. La entrada es `threadedGripLength`, medida dentro del espesor sujetado, y debe cumplir:
+
+- (0 \leq L_{t,g} \leq L_g).
+- Longitud lisa dentro del agarre: (L_{s,g}=L_g-L_{t,g}).
+- Longitud roscada efectiva: (L_{t,ef}=L_{t,g}+0.5d).
+- Longitud elástica equivalente total: (L_b=L_g+0.5d).
+
+Se calcula la flexibilidad axial en serie:
+
+[
+\frac{1}{k_b}=\frac{L_{s,g}}{E_b A_d}+\frac{L_{t,ef}}{E_b A_s},
+\qquad A_d=\frac{\pi d^2}{4}
+]
+
+El término adicional (0.5d) se asigna al tramo roscado como aproximación de la longitud efectiva de cabeza/tuerca. Este reparto debe entenderse como el método simplificado adoptado por el módulo; no sustituye la geometría real de cabeza, tuerca, rosca de acoplamiento ni las longitudes de deformación determinadas por una norma o modelo más detallado.
+
+La interfaz solicita la longitud roscada dentro del agarre. El valor inicial coincide con el grip completo para conservar la hipótesis anterior y queda marcado como propuesto; el usuario debe confirmar el valor a partir del tornillo seleccionado. El resto del grip se calcula con el área nominal circular del vástago. Se bloquea el análisis si la longitud roscada es negativa o supera el grip.
+
+Las pruebas comprueban el cálculo por flexibilidad en serie para un caso mixto, la longitud efectiva y el rechazo de una longitud roscada físicamente imposible. El valor anterior se conserva cuando (L_{t,g}=L_g), por lo que los casos existentes totalmente roscados mantienen el mismo (k_b).
+
 ## 8.7 Integración en la interfaz: modos Guiado y Avanzado
 
 La etapa 2 de tornillería ya utiliza el motor geométrico en lugar del parámetro equivalente `Aeq`. Se implementaron dos niveles de entrada que llaman al mismo `analyzePreloadedJoint`:
