@@ -224,9 +224,17 @@ test("heterogeneous tensile path accounts for E, area, and loading-plane positio
     5 / (200000 * 1000);
   const expectedN = relievingCompliance / fullCompliance;
   const expectedKa = 1 / fullCompliance;
-  const expectedPhi = 5000000 / (5000000 + expectedKa);
+  const compressedCompliance =
+    5 / (200000 * 1000) +
+    5 / (200000 * 1000);
+  const expectedCompressedStiffness = 1 / compressedCompliance;
+  const expectedPhi = 5000000 / (5000000 + expectedCompressedStiffness);
   assert.ok(Math.abs(result.sblif - expectedN) < 1e-12);
   assert.ok(Math.abs(result.totalPathStiffness - expectedKa) / expectedKa < 1e-12);
+  assert.ok(Math.abs(result.compressedRegionStiffness - expectedCompressedStiffness) / expectedCompressedStiffness < 1e-12);
+  assert.ok(Math.abs(result.stiffnessFactor - expectedPhi) < 1e-12);
+  assert.ok(Math.abs(result.stiffnessFactor -
+    5000000 / (5000000 + expectedKa)) > 1e-4, "phi must not use Ka in place of compressed-region stiffness");
   assert.ok(Math.abs(result.boltLoadFraction - expectedN * expectedPhi) < 1e-12);
   assert.equal(result.paths.relieving.length, 3);
 });
