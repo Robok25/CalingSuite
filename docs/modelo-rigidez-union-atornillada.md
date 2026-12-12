@@ -268,9 +268,9 @@ El programa comprueba:
 
 Estos oráculos verifican la ecuación de rigidez, la suma en serie y la reconstrucción geométrica del caso específico NASA del Apéndice C, incluyendo la intersección asimétrica de los conos y la partición en siete segmentos. **No** validan todavía un generador genérico para cualquier configuración de placas/arandelas, la selección física de (K_a), el factor de introducción de carga ni el modelo completo de separación. Esas pruebas siguen pendientes.
 
-## 8.6 Motor geométrico genérico inicial (JavaScript)
+## 8.6 Motor geométrico y análisis integrado (JavaScript)
 
-Se agregó `assets/js/fastener-stiffness.mjs` como módulo puro, separado de la interfaz. No está conectado todavía al cálculo de producción.
+El motor puro `assets/js/fastener-stiffness.mjs` ya está conectado a la etapa 2 de `assets/js/fastener-joint.js` mediante `analyzePreloadedJoint`. La interfaz no implementa ecuaciones de rigidez ni reparto: reúne los datos, llama al motor y presenta sus resultados. El motor geométrico genera la zona comprimida por capas y el cálculo de SBLIF aproximado; el análisis completo devuelve rigidez, precarga, par, carga de tornillo, separación, deslizamiento y verificaciones estáticas.
 
 El motor recibe:
 - diámetro del agujero pasante;
@@ -291,6 +291,31 @@ El módulo también incluye funciones puras para rigidez axial del tornillo por 
 **Límites deliberados:** el motor requiere dos conos que se encuentren dentro del paquete, salvo el límite cilíndrico con diámetros de apoyo iguales. Si la intersección queda fuera, devuelve error en lugar de extrapolar. Si se proporciona diámetro exterior y el cono lo rebasa, rechaza el caso porque no resuelve el recorte por borde. Sin diámetro exterior, declara como hipótesis que no hay truncamiento lateral. No resuelve todavía arandelas con geometría no circular, avellanados generales, varios agujeros, interferencia entre conos de tornillos vecinos, flexión de placa, *prying* ni una geometría tridimensional exacta del camino de tensión.
 
 Las pruebas de `tests/fastener-stiffness.test.mjs` ejercitan el propio módulo JavaScript y contrastan la flexibilidad multicapa con integración numérica compuesta de Simpson, calculada independientemente. Incluyen asimetría, inversión del paquete, límite cilíndrico, rechazo de intersección no física, recorte por borde, rigidez de tornillo por tramos, SBLIF 1D con perfiles heterogéneos y reproducción del SBLIF≈0.30 del ejemplo NASA mediante la aproximación (K_a≈K_c).
+
+## 8.7 Integración en la interfaz: modos Guiado y Avanzado
+
+La etapa 2 de tornillería ya utiliza el motor geométrico en lugar del parámetro equivalente `Aeq`. Se implementaron dos niveles de entrada que llaman al mismo `analyzePreloadedJoint`:
+
+- **Guiado (predeterminado):** una capa homogénea, espesor total, módulo elástico y diámetros de agujero/apoyo. Propone inicialmente acero con (E=200000 MPa), ángulo de expansión de 30° y diámetros de apoyo de 18 mm para un M10; son valores de arranque editables, no dimensiones universales ni selección certificada.
+- **Avanzado:** dos capas con espesor y módulo elástico independientes, ángulo de expansión y posición de ambos planos de introducción de carga. Al cambiar de modo se conservan los valores de los campos; los campos avanzados quedan ocultos en Guiado, no se reinician.
+
+Los resultados muestran (K_c), rigidez del tornillo, (φ), SBLIF, fracción de carga (nφ), posición de intersección de conos, diámetro máximo y rigidez de cada segmento. La interfaz etiqueta el SBLIF como aproximación porque utiliza (K_a≈K_c). La geometría que no satisface el alcance del algoritmo produce «Geometría no evaluable» y no se fuerza un resultado.
+
+**Importante:** el modelo de camino a tensión explícito `calculateSblif` está disponible en el motor y tiene pruebas, pero todavía no es el método de producción de la interfaz. El piloto de interfaz utiliza el método de frustas de compresión con aproximación NASA. No se debe confundir el modo Avanzado con una solución tridimensional exacta.
+
+El factor de carga efectivo es (C=nφ), por lo que las expresiones anteriores de precarga y separación utilizan esa fracción. Se mantiene la hipótesis de carga axial centrada y reparto uniforme entre tornillos. No se han añadido todavía momentos, excentricidad, *prying*, cálculo de grupo, flexión de placas ni distribución no uniforme.
+
+### Criterios de aceptación del piloto
+
+- [x] Un único motor matemático para Guiado y Avanzado.
+- [x] Mismos datos físicos efectivos producen los mismos resultados independientemente del modo.
+- [x] Cambio de modo conserva los datos avanzados.
+- [x] El modelo geométrico sustituye el antiguo campo `Aeq` en la etapa 2.
+- [x] La interfaz muestra procedencia/alcance de las hipótesis y rechaza geometría no evaluable.
+- [ ] Validación física independiente del campo de compresión y de SBLIF frente a FEA o ensayo.
+- [ ] Camino de carga a tensión derivado de geometría real de bridas, alas y zonas de aplicación.
+- [ ] Arandelas, avellanados, múltiples agujeros y recorte de borde con geometría general.
+- [ ] Momentos, flexión de placas, *prying* y distribución de carga en grupos de tornillos.
 
 ## 9. Casos que deben permanecer fuera del primer alcance
 
