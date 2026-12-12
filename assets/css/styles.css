@@ -248,3 +248,5 @@ input,select,textarea,button{font-family:var(--font-ui)}
 @media(max-width:620px){.gear-guide-fields{grid-template-columns:1fr}}
 
 .gear-guided-panel:not([hidden]) ~ .shaft-grid #gearCalculate{display:none}
+
+#gearResults:not(.gear-guided-results) .gear-detail-toggle{display:none}
