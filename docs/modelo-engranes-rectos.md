@@ -24,7 +24,7 @@ Se implementó el esfuerzo de contacto fundamental para engranes externos rectos
 
 El coeficiente elástico se calcula por separado para cada par de módulos de elasticidad y Poisson. El diámetro primitivo del piñón y el ancho de cara se expresan en mm; la fuerza tangencial en N; el resultado de `ZE` es √MPa y `σH` queda en MPa. El factor combinado que ya usa el módulo representa Ko·Kv·KH; no se multiplica KH por segunda vez. Ks y Cf se muestran como entradas independientes.
 
-La ecuación entrega el esfuerzo de contacto del par. Se compara con los esfuerzos admisibles de contacto introducidos por separado para piñón y rueda, calculando FS = σH,adm / σH. Los admisibles no se deducen de fluencia, dureza genérica ni nombre de material. Deben estar respaldados por la norma/material/tratamiento y la vida objetivo.
+La ecuación entrega el esfuerzo de contacto del par. Se compara con los esfuerzos admisibles de contacto introducidos por separado para piñón y rueda, calculando FS = σH,adm / σH. El FS requerido para contacto es independiente del FS requerido para flexión. Los admisibles no se deducen de fluencia, dureza genérica ni nombre de material. Deben estar respaldados por la norma/material/tratamiento y la vida objetivo.
 
 **Alcance deliberadamente incompleto:** todavía no se automatizan los admisibles AGMA, el factor de ciclos de esfuerzo ZN, la relación de dureza CH, temperatura KT ni confiabilidad KR. Por ello, el esfuerzo puede calcularse aunque los FS superficiales queden NO EVALUABLE. La ecuación se restringe a relación de contacto transversal entre 1 y 2, dentro del alcance declarado por ANSI/AGMA 2101-D04. No representa una certificación AGMA completa ni sustituye el cálculo detallado con todos los factores y criterios de la norma.
 
