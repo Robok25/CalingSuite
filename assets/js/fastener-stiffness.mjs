@@ -307,9 +307,9 @@ function calculateSblif({ members, loadingPlaneStart, loadingPlaneEnd, boltStiff
   if (!Number.isFinite(n) || n <= 0 || n > 1 + 1e-10 || Math.abs(n - nCheck) > 1e-9) {
     throw new RangeError("The tensile load-path stiffness partition is not physically consistent.");
   }
-  // NASA/TM-20250005284 Eq. (25): phi = Kb / (Kb + Q·Ka),
-  // where Q·Ka is the stiffness of the compressed region, excluding the bolt.
-  const phi = boltStiffness / (boltStiffness + compressedStiffness);
+  // NASA/TM-20250005284 Eq. (25): phi = Kb / (Kb + Ka).
+  // Ka is the full clamped-member tensile load-path stiffness.
+  const phi = boltStiffness / (boltStiffness + full.stiffness);
   return {
     method: "stiffness-based-load-introduction-factor",
     totalThickness,
