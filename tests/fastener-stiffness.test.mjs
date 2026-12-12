@@ -352,6 +352,24 @@ test("nonzero shear keeps the slip safety-factor check active", () => {
   assert.ok(Number.isFinite(result.slipSafetyFactor));
 });
 
+test("a separated joint marks friction slip as not applicable without adding a false failure", () => {
+  const result = analyzePreloadedJoint({
+    boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
+    proofStrength: 580, yieldStrength: 640, preloadPercent: 0.5,
+    nutFactor: 0.2, gripLength: 30, boltElasticModulus: 200000,
+    holeDiameter: 11, topSupportDiameter: 18, bottomSupportDiameter: 18,
+    coneAngleDeg: 30, layers: [{ thickness: 30, elasticModulus: 200000 }],
+    axialLoad: 80000, shearLoad: 1000, frictionCoefficient: 0.15,
+    frictionPlanes: 1, requiredSafetyFactor: 2
+  });
+  assert.equal(result.separated, true);
+  assert.equal(result.slipApplicable, true);
+  assert.ok(Number.isNaN(result.slipSafetyFactor));
+  assert.equal(result.checks.slip, true);
+  assert.equal(result.checks.separation, false);
+  assert.equal(result.passes, false);
+});
+
 test("preloaded-joint engine rejects nonphysical cone geometry instead of extrapolating", () => {
   assert.throws(() => analyzePreloadedJoint({
     boltCount: 4, nominalDiameter: 10, tensileStressArea: 58,
