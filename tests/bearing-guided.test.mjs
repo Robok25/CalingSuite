@@ -15,5 +15,9 @@ test('SKF sin factor f0 o sin tabla automática no se evalúa en Guiado',()=>{
   assert.equal(isGuidedBearingLifeEvaluable({axialLoad:500,mode:'guided',factorMode:'auto',manufacturer:'SKF',family:'ball',f0:0}),false);
 });
 test('Avanzado permite captura manual de factores del fabricante',()=>{
-  assert.equal(isGuidedBearingLifeEvaluable({axialLoad:500,mode:'advanced',factorMode:'manual',manufacturer:'NTN'}),true);
+  assert.equal(isGuidedBearingLifeEvaluable({axialLoad:500,mode:'advanced',factorMode:'manual',manufacturer:'NTN',factorSource:'Catálogo NTN, tabla 3, pág. 45'}),true);
+});
+
+test('Avanzado no evalúa factores manuales sin fuente',()=>{
+  assert.equal(isGuidedBearingLifeEvaluable({axialLoad:500,mode:'advanced',factorMode:'manual',manufacturer:'NTN',factorSource:''}),false);
 });
