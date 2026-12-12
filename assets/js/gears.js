@@ -2,6 +2,7 @@ import {installFieldHelp} from './field-help.js';
 import {calculateSpurGearPair} from './gears.mjs';
 import {GEAR_MATERIALS} from './gear-materials.js';
 import {installTechnicalVisual} from './technical-visuals.js';
+import {deriveGuidedGearPair} from './gear-guided.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 const fmtMaybe=(v,d=2)=>Number.isFinite(v)?fmt(v,d):'—';
 const val=(root,id)=>root.querySelector('#'+id)?.value??'';
@@ -14,8 +15,32 @@ export function mountGears(root,notify=()=>{}){
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / TRANSMISIÓN DE POTENCIA</div><h1 class="view-title">Engranes cilíndricos rectos</h1><p class="view-copy">Geometría de evolvente estándar, cinemática, fuerzas transmitidas y revisión preliminar a flexión.</p></div><span class="banner-tag">MÓDULO 04</span></div>
  <div class="mechanical-banner"><div><b>Alcance de esta versión</b><p>Par externo de engranes rectos, módulo métrico, perfil estándar de 20° sin corrección de perfil. La resistencia Lewis es preliminar y no equivale a una calificación AGMA/ISO.</p></div><span class="banner-tag">PREDIMENSIONAMIENTO</span></div>
  <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" id="gearGuided">Guiado</button><button type="button" class="unit-option" id="gearAdvanced">Avanzado</button></div><small>Geometría en mm · potencia en kW · par en N·m</small></div>
+ <section class="panel gear-guided-panel" id="gearGuidedPanel">
+  <div class="section-head"><h2>01 · Describe la transmisión que necesitas</h2><small>MODO GUIADO</small></div>
+  <p class="gear-guide-intro">Indica la potencia y la velocidad que necesitas transmitir. La aplicación propondrá una combinación entera de dientes para aproximar la relación solicitada. Es una propuesta geométrica que debes revisar, no una selección validada.</p>
+  <div class="field-grid bearing-fields gear-guide-fields">
+   <label>Potencia transmitida <span>kW</span><input id="guidePower" type="number" min=".001" step="any" value="1.5"></label>
+   <label>Velocidad del eje de entrada <span>rpm</span><input id="guideRPM" type="number" min=".1" step="any" value="1450"></label>
+   <label>Relación de reducción deseada <span>—</span><input id="guideRatio" type="number" min=".01" step="any" value="3"></label>
+   <label>Dientes del piñón pequeño <span>dientes</span><input id="guidePinionTeeth" type="number" min="12" step="1" value="20"></label>
+   <label>Módulo del diente <span>mm</span><select id="guideModule"><option>1</option><option>1.25</option><option>1.5</option><option>2</option><option>2.5</option><option selected>3</option><option value="3.175">3.175 · equivalente 8 DP</option><option>4</option><option>5</option><option>6</option><option>8</option><option>10</option><option>12</option><option>16</option><option>20</option></select></label>
+   <label>Ancho de cara del engrane <span>mm</span><input id="guideWidth" type="number" min=".1" step="any" value="30"></label>
+  </div>
+  <div class="gear-proposal" id="gearProposal" aria-live="polite"><b>Propuesta inicial:</b> piñón de 20 dientes y rueda de 60 dientes. Relación resultante 3.000 : 1.</div>
+  <p class="hint">El módulo y el ancho de cara son dimensiones físicas que influyen en el tamaño y la resistencia. Los valores iniciales son ejemplos editables, no recomendaciones universales. Si sustituyes engranes existentes, utiliza sus planos o mediciones.</p>
+  <div class="gear-guide-materials">
+   <div class="section-head"><h2>Materiales conocidos (opcional)</h2><small>REFERENCIA ELÁSTICA</small></div>
+   <div class="field-grid bearing-fields">
+    <label>Material del piñón <span>CATÁLOGO</span><select id="guideMaterial1"><option value="generic">Acero genérico</option><option value="1020-normalized">AISI 1020 · normalizado</option><option value="1045-normalized">AISI 1045 · normalizado</option><option value="1045-qt">AISI 1045 · templado y revenido</option><option value="4140-qt">AISI 4140 · templado y revenido</option><option value="8620-carburized">AISI 8620 · cementado</option><option value="9310-carburized">AISI 9310 · cementado</option><option value="4140-nitrided">AISI 4140 · nitrurado</option></select></label>
+    <label>Material de la rueda <span>CATÁLOGO</span><select id="guideMaterial2"><option value="generic">Acero genérico</option><option value="1020-normalized">AISI 1020 · normalizado</option><option value="1045-normalized">AISI 1045 · normalizado</option><option value="1045-qt">AISI 1045 · templado y revenido</option><option value="4140-qt">AISI 4140 · templado y revenido</option></select></label>
+   </div>
+   <p class="hint">El material solo completa propiedades elásticas disponibles. No determina por sí solo los esfuerzos admisibles ni certifica la resistencia.</p>
+  </div>
+  <div class="form-actions"><button type="button" class="primary-btn" id="gearGuidedCalculate">Calcular esta propuesta</button></div>
+ </section>
  <div class="shaft-grid">
  <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Datos de operación y geometría</h2><small>ENTRADAS</small></div>
+ <div id="gearDetailedInputs" hidden>
  <div class="field-grid bearing-fields">
  <label>Potencia transmitida <span>kW</span><input id="gPower" type="number" min=".001" step="any" value="1.5"></label>
  <label>Velocidad de entrada <span>rpm</span><input id="gRPM" type="number" min=".1" step="any" value="1450"></label>
@@ -87,6 +112,7 @@ export function mountGears(root,notify=()=>{}){
  </div>
  <label>Fuente / referencia consultada <span>DOCUMENTACIÓN</span><input id="gE25Source" type="text" placeholder="Documento, edición, tabla, página o certificado"></label>
  <p class="hint">No se valida aquí el rango normativo de estos factores. “Introducido” significa captura manual, no validación técnica. “Catálogo / fuente” exige identificar la referencia en el campo documental.</p></div>
+ </div>
  <div class="form-actions"><button type="button" class="primary-btn" id="gearCalculate">Calcular y verificar</button><button type="button" class="subtle-btn" id="gearReset">Restablecer ejemplo</button></div><div id="gearErrors" class="fastener-errors" aria-live="polite"></div>
  </section><section class="panel" id="gearResults"><h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div></section></div>
  <section class="panel bearing-formulas" style="margin-top:16px"><h2>Modelo matemático y limitaciones</h2>
@@ -134,7 +160,22 @@ export function mountGears(root,notify=()=>{}){
   applyMaterial(1);applyMaterial(2);
 
  const guided=$('#gearGuided'),advanced=$('#gearAdvanced'),advancedFields=$('#gearAdvancedFields'),guidedFactor=$('#gearGuidedFactor');
- function setMode(next){if(next===mode)return;if(next==='advanced'){const combined=num(root,'gCombined');$('#gService').value=combined;$('#gDynamic').value=1;$('#gDistribution').value=1;}else{const combined=num(root,'gService')*num(root,'gDynamic')*num(root,'gDistribution');$('#gCombined').value=combined;}mode=next;guided.classList.toggle('active',mode==='guided');advanced.classList.toggle('active',mode==='advanced');advancedFields.hidden=mode!=='advanced';guidedFactor.hidden=mode!=='guided';$('#gearE25Register').hidden=mode!=='advanced';}
+ const guidedPanel=$('#gearGuidedPanel'),detailedInputs=$('#gearDetailedInputs');
+ function syncGuidedProposal(){
+  try{
+   const proposal=deriveGuidedGearPair({targetRatio:num(root,'guideRatio'),pinionTeeth:num(root,'guidePinionTeeth')});
+   $('#gZ1').value=proposal.pinionTeeth;$('#gZ2').value=proposal.gearTeeth;
+   $('#gPower').value=val(root,'guidePower');$('#gRPM').value=val(root,'guideRPM');
+   $('#gModule').value=val(root,'guideModule');$('#gWidth').value=val(root,'guideWidth');$('#gAngle').value='20';
+   $('#gearProposal').innerHTML='<b>Propuesta geométrica:</b> piñón de '+proposal.pinionTeeth+' dientes y rueda de '+proposal.gearTeeth+' dientes. Relación resultante '+fmt(proposal.actualRatio,3)+' : 1 (diferencia respecto al objetivo: '+fmt(proposal.deviationPercent,2)+' %). <span>Comprueba espacio disponible, dimensiones y compatibilidad antes de fabricar.</span>';
+   return proposal;
+  }catch(error){$('#gearProposal').textContent='No se puede proponer la geometría: '+error.message;return null;}
+ }
+ ['guidePower','guideRPM','guideRatio','guidePinionTeeth','guideModule','guideWidth'].forEach(id=>$('#'+id).addEventListener('input',syncGuidedProposal,{signal}));
+ ['guideMaterial1','guideMaterial2'].forEach((id,index)=>$('#'+id).addEventListener('change',()=>{const side=index+1;$('#gMaterial'+side).value=val(root,id);applyMaterial(side);},{signal}));
+ $('#gearGuidedCalculate').addEventListener('click',()=>{if(syncGuidedProposal())$('#gearCalculate').click();},{signal});
+ syncGuidedProposal();
+ function setMode(next){if(next===mode)return;if(next==='advanced'){syncGuidedProposal();const combined=num(root,'gCombined');$('#gService').value=combined;$('#gDynamic').value=1;$('#gDistribution').value=1;}else{const combined=num(root,'gService')*num(root,'gDynamic')*num(root,'gDistribution');$('#gCombined').value=combined;$('#guidePower').value=val(root,'gPower');$('#guideRPM').value=val(root,'gRPM');$('#guidePinionTeeth').value=val(root,'gZ1');$('#guideRatio').value=Number(val(root,'gZ2'))/Number(val(root,'gZ1'));$('#guideModule').value=val(root,'gModule');$('#guideWidth').value=val(root,'gWidth');$('#guideMaterial1').value=val(root,'gMaterial1');$('#guideMaterial2').value=val(root,'gMaterial2');syncGuidedProposal();}mode=next;guided.classList.toggle('active',mode==='guided');advanced.classList.toggle('active',mode==='advanced');advancedFields.hidden=mode!=='advanced';guidedFactor.hidden=mode!=='guided';$('#gearE25Register').hidden=mode!=='advanced';guidedPanel.hidden=mode!=='guided';detailedInputs.hidden=mode!=='advanced';}
  guided.addEventListener('click',()=>setMode('guided'),{signal});advanced.addEventListener('click',()=>setMode('advanced'),{signal});
  function input(){return {powerKW:num(root,'gPower'),inputRPM:num(root,'gRPM'),pinonTeeth:num(root,'gZ1'),gearTeeth:num(root,'gZ2'),module:num(root,'gModule'),faceWidth:num(root,'gWidth'),pressureAngleDeg:num(root,'gAngle'),requiredSafetyFactor:num(root,'gFS'),requiredContactSafetyFactor:num(root,'gContactFS'),allowableBendingPinion:val(root,'gAllow1'),allowableBendingGear:val(root,'gAllow2'),elasticModulusPinion:val(root,'gE1'),poissonPinion:val(root,'gNu1'),elasticModulusGear:val(root,'gE2'),poissonGear:val(root,'gNu2'),allowableContactPinion:val(root,'gContactAllow1'),allowableContactGear:val(root,'gContactAllow2'),contactSizeFactor:num(root,'gContactSize'),surfaceConditionFactor:num(root,'gSurface'),serviceFactor:mode==='advanced'?num(root,'gService'):num(root,'gCombined'),dynamicFactor:mode==='advanced'?num(root,'gDynamic'):1,loadDistributionFactor:mode==='advanced'?num(root,'gDistribution'):1};}
  function render(r){
@@ -152,7 +193,7 @@ export function mountGears(root,notify=()=>{}){
   const stressMax=Number.isFinite(r.bending.stressPinion)&&Number.isFinite(r.bending.stressGear)
    ?Math.max(r.bending.stressPinion,r.bending.stressGear)
    :Number.isFinite(r.bending.stressPinion)?r.bending.stressPinion:r.bending.stressGear;
-  $('#gearResults').innerHTML=`<section class="panel result-panel">
+  $('#gearResults').classList.toggle('gear-guided-results',mode==='guided');\n  $('#gearResults').innerHTML=`<section class="panel result-panel">
    <div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Verificación del par de engranes</h2></div><span class="result-status ${stateClass}">${status}</span></div>
    <div class="result-metrics">
     ${metric('Relación de transmisión',fmt(r.geometry.ratio,4)+' : 1')}
@@ -217,8 +258,10 @@ export function mountGears(root,notify=()=>{}){
    </div>
    <div class="bearing-warning"><b>Verificaciones no incluidas</b><ul><li>La ecuación de esfuerzo de contacto es preliminar. El conteo de ciclos se muestra por engrane, pero no se aplica ZN ni se calcula el admisible AGMA de la edición vigente.</li><li>Durabilidad superficial, desgaste y scuffing: NO EVALUADOS.</li><li>La continuidad geométrica solo indica que la relación de contacto es igual o mayor que 1; no demuestra capacidad resistente de las superficies.</li></ul></div><div class="bearing-warning"><b>Advertencias y alcance</b><ul>${r.warnings.map(w=>'<li>'+w+'</li>').join('')}</ul></div>
    <p class="bearing-conclusion">${conclusion}</p>
+   <button type="button" class="subtle-btn gear-detail-toggle" id="gearDetailToggle">Ver desarrollo técnico completo</button>
   </section>`;
+  $('#gearDetailToggle')?.addEventListener('click',()=>{const expanded=$('#gearResults').classList.toggle('show-detail');$('#gearDetailToggle').textContent=expanded?'Ocultar desarrollo técnico':'Ver desarrollo técnico completo';},{signal});
  }
  $('#gearCalculate').addEventListener('click',()=>{try{if(!Number.isFinite(num(root,'gLifeHours'))||num(root,'gLifeHours')<=0)throw new Error('La vida objetivo debe ser mayor que cero horas.');lastInput=input();const result=calculateSpurGearPair(lastInput);render(result);$('#gearErrors').textContent='';notify('Cálculo de engranes actualizado.')}catch(e){$('#gearErrors').textContent=e.message;$('#gearResults').innerHTML='<h2>Resultados del análisis</h2><div class="empty">No se pudo completar el cálculo con los datos actuales.</div>'; }},{signal});
- $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gLifeHours:10000,gMaterial1:'generic',gMaterial2:'generic',gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gE1:207000,gNu1:.30,gE2:207000,gNu2:.30,gContactAllow1:'',gContactAllow2:'',gContactFS:1.5,gContactSize:1,gSurface:1,gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1,gE25YN:'',gE25ZN:'',gE25KT:'',gE25KR:'',gE25ZR:'',gE25J1:'',gE25J2:'',gE25I:'',gE25OriginYN:'not-defined',gE25OriginZN:'not-defined',gE25OriginKT:'not-defined',gE25OriginKR:'not-defined',gE25OriginZR:'not-defined',gE25OriginJ1:'not-defined',gE25OriginJ2:'not-defined',gE25OriginI:'not-defined',gE25Source:''}))$('#'+id).value=value;applyMaterial(1);applyMaterial(2);setMode('guided');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
+ $('#gearReset').addEventListener('click',()=>{for(const [id,value] of Object.entries({gPower:1.5,gLifeHours:10000,gMaterial1:'generic',gMaterial2:'generic',gRPM:1450,gZ1:20,gZ2:60,gModule:3,gWidth:30,gAngle:20,gFS:1.5,gAllow1:'',gAllow2:'',gE1:207000,gNu1:.30,gE2:207000,gNu2:.30,gContactAllow1:'',gContactAllow2:'',gContactFS:1.5,gContactSize:1,gSurface:1,gCombined:1.65,gService:1.65,gDynamic:1,gDistribution:1,gE25YN:'',gE25ZN:'',gE25KT:'',gE25KR:'',gE25ZR:'',gE25J1:'',gE25J2:'',gE25I:'',gE25OriginYN:'not-defined',gE25OriginZN:'not-defined',gE25OriginKT:'not-defined',gE25OriginKR:'not-defined',gE25OriginZR:'not-defined',gE25OriginJ1:'not-defined',gE25OriginJ2:'not-defined',gE25OriginI:'not-defined',gE25Source:''}))$('#'+id).value=value;applyMaterial(1);applyMaterial(2);$('#guidePower').value=1.5;$('#guideRPM').value=1450;$('#guideRatio').value=3;$('#guidePinionTeeth').value=20;$('#guideModule').value=3;$('#guideWidth').value=30;$('#guideMaterial1').value='generic';$('#guideMaterial2').value='generic';syncGuidedProposal();setMode('guided');$('#gearResults').classList.remove('gear-guided-results','show-detail');$('#gearErrors').textContent='';$('#gearResults').innerHTML='<h2>04 · Resultados del análisis</h2><div class="empty">Introduce o modifica los datos y ejecuta el cálculo para ver los resultados.</div>';},{signal});
 }
