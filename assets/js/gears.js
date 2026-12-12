@@ -193,7 +193,8 @@ export function mountGears(root,notify=()=>{}){
   const stressMax=Number.isFinite(r.bending.stressPinion)&&Number.isFinite(r.bending.stressGear)
    ?Math.max(r.bending.stressPinion,r.bending.stressGear)
    :Number.isFinite(r.bending.stressPinion)?r.bending.stressPinion:r.bending.stressGear;
-  $('#gearResults').classList.toggle('gear-guided-results',mode==='guided');\n  $('#gearResults').innerHTML=`<section class="panel result-panel">
+  $('#gearResults').classList.toggle('gear-guided-results',mode==='guided');
+  $('#gearResults').innerHTML=`<section class="panel result-panel">
    <div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Verificación del par de engranes</h2></div><span class="result-status ${stateClass}">${status}</span></div>
    <div class="result-metrics">
     ${metric('Relación de transmisión',fmt(r.geometry.ratio,4)+' : 1')}
