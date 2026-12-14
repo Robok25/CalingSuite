@@ -27,6 +27,13 @@ test("capacity remains not evaluable without corrected rating and source",()=>{
  assert.equal(r.checks.capacity,null);
  assert.match(r.conclusion,/NO EVALUABLE/);
 });
+test("service factor is explicit and changes design power without changing transmitted torque",()=>{
+ const r=calculateVBeltDrive({...base,serviceFactor:3.0});
+ assert.equal(r.loads.powerKW,2.2);
+ assert.equal(r.loads.serviceFactor,3.0);
+ assert.ok(Math.abs(r.loads.designPowerKW-6.6)<1e-12);
+ assert.ok(Math.abs(r.kinematics.torqueInput-9550*2.2/1450)<1e-12);
+});
 test("capacity compares corrected per-belt rating times belt count with design power",()=>{
  const r=calculateVBeltDrive({...base,ratedPowerPerBeltKW:2,ratingSource:"Gates table, profile B, corrected for selected drive"});
  assert.ok(Math.abs(r.loads.designPowerKW-2.86)<1e-12);
