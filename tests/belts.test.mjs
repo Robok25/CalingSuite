@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {openBeltLength,centerDistanceFromBeltLength,calculateVBeltDrive} from "../assets/js/belts.mjs";
+import {getVBeltProfile,getVBeltProfiles} from "../assets/js/belts-catalog.mjs";
+const base={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,centerDistanceMm:500,serviceFactor:1.3,beltCount:2};
+test("open belt length matches independent geometry",()=>{
+ const L=openBeltLength(500,100,200);
+ const expected=2*500+Math.PI/2*(100+200)+(200-100)**2/(4*500);
+ assert.ok(Math.abs(L-expected)<1e-12);
+ assert.ok(Math.abs(L-1470.68583470577)<1e-8);
+});
+test("inverse belt length returns the original center distance",()=>{
+ const L=openBeltLength(500,100,200);
+ assert.ok(Math.abs(centerDistanceFromBeltLength(L,100,200)-500)<1e-10);
+});
+test("ratio, speed, torque, belt speed and force close independently",()=>{
+ const r=calculateVBeltDrive(base);
+ assert.equal(r.geometry.ratio,2);
+ assert.equal(r.kinematics.outputRPM,725);
+ assert.ok(Math.abs(r.kinematics.beltSpeed-Math.PI*.1*1450/60)<1e-12);
+ assert.ok(Math.abs(r.kinematics.torqueInput-9550*2.2/1450)<1e-12);
+ assert.ok(Math.abs(r.loads.tangentialForce*r.kinematics.beltSpeed-2200)<1e-9);
+});
+test("capacity remains not evaluable without corrected rating and source",()=>{
+ const r=calculateVBeltDrive(base);
+ assert.equal(r.capacity.capacityEvaluable,false);
+ assert.equal(r.checks.capacity,null);
+ assert.match(r.conclusion,/NO EVALUABLE/);
+});
+test("capacity compares corrected per-belt rating times belt count with design power",()=>{
+ const r=calculateVBeltDrive({...base,ratedPowerPerBeltKW:2,ratingSource:"Gates table, profile B, corrected for selected drive"});
+ assert.equal(r.loads.designPowerKW,2.86);
+ assert.equal(r.capacity.totalRatedPowerKW,4);
+ assert.equal(r.capacity.passes,true);
+ const fail=calculateVBeltDrive({...base,ratedPowerPerBeltKW:1,ratingSource:"Manufacturer table"});
+ assert.equal(fail.capacity.passes,false);
+});
+test("selected belt length overrides center input and recalculates center distance",()=>{
+ const L=openBeltLength(500,100,200);
+ const r=calculateVBeltDrive({...base,centerDistanceMm:"",beltLengthMm:L});
+ assert.ok(Math.abs(r.geometry.centerDistanceMm-500)<1e-10);
+});
+test("rejects invalid diameters, center distance and noninteger belt count",()=>{
+ assert.throws(()=>calculateVBeltDrive({...base,smallDatumMm:0}),/mayor que cero/);
+ assert.throws(()=>calculateVBeltDrive({...base,centerDistanceMm:20}),/no permite/);
+ assert.throws(()=>calculateVBeltDrive({...base,beltCount:1.5}),/entero/);
+ assert.throws(()=>calculateVBeltDrive({...base,largeDatumMm:50}),/igual o mayor/);
+});
+test("profile catalog distinguishes classical and narrow sections",()=>{
+ assert.equal(getVBeltProfile("SPB").family,"narrow");
+ assert.equal(getVBeltProfile("A").family,"classical");
+ assert.equal(getVBeltProfiles("narrow").length,4);
+});
