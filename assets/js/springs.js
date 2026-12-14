@@ -113,9 +113,9 @@ export function mountSprings(root,notify=()=>{}){
    '<path d="M 105 272 H 435 M 105 260 V 272 M 435 260 V 272" stroke="#7890a2" stroke-width="3"/>'+
    '<path d="'+path+'" fill="none" stroke="#f59a61" stroke-width="'+Math.max(3,d*1.6)+'" stroke-linecap="round"/>'+
    '<path d="M 455 '+top+' V '+bottom+' M 448 '+top+' H 462 M 448 '+bottom+' H 462" stroke="#91a7b8" fill="none"/>'+
-   '<text x="468" y="151" fill="#dce5ec" font-size="11">L₀ '+fmt(L)+' mm</text>'+
+   '<text x="468" y="151" fill="#dce5ec" font-size="11">L₀ '+lengthValue(L)+'</text>'+
    '<path d="M 105 286 H 435 M 105 280 V 292 M 435 280 V 292" stroke="#91a7b8" fill="none"/>'+
-   '<text x="270" y="305" text-anchor="middle" fill="#dce5ec" font-size="11">Dₒ '+fmt(Do)+' mm · '+Na+' espiras activas</text>'+
+   '<text x="270" y="305" text-anchor="middle" fill="#dce5ec" font-size="11">Dₒ '+lengthValue(Do)+' · '+Na+' espiras activas</text>'+
    '<text x="270" y="14" text-anchor="middle" fill="#91a7b8" font-size="10">Vista lateral idealizada · no a escala de fabricación</text>'+
    (installed!==null?'<text x="18" y="151" fill="#f59a61" font-size="10">L instalada '+fmt(installed)+' mm</text>':'')+
    (solid!==null?'<text x="18" y="166" fill="#f59a61" font-size="10">Altura sólida '+fmt(solid)+' mm</text>':'');
@@ -124,15 +124,15 @@ export function mountSprings(root,notify=()=>{}){
   const state=r.checks.overallPass===null?"warn":r.checks.overallPass?"good":"bad";
   const g=r.geometry,p=r.performance,s=r.stability,m=r.material;
   $("#spResult").innerHTML='<div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b class="chain-state '+state+'">'+r.status+'</b></div>'+
-   '<div class="chain-kpis"><div><small>Rigidez del resorte</small><strong>'+fmt(p.springRateNPerMm,3)+' N/mm</strong></div><div><small>Fuerza a longitud instalada</small><strong>'+fmt(p.forceN)+' N</strong></div><div><small>Esfuerzo cortante de trabajo</small><strong>'+fmt(p.shearStressMPa)+' MPa</strong></div><div><small>FS estático a altura sólida</small><strong>'+fmt(p.safetyFactorAtSolid,2)+'</strong></div></div>'+
+   '<div class="chain-kpis"><div><small>Rigidez del resorte</small><strong>'+rateValue(p.springRateNPerMm)+'</strong></div><div><small>Fuerza a longitud instalada</small><strong>'+fmt(p.forceN)+' N</strong></div><div><small>Esfuerzo cortante de trabajo</small><strong>'+fmt(p.shearStressMPa)+' MPa</strong></div><div><small>FS estático a altura sólida</small><strong>'+fmt(p.safetyFactorAtSolid,2)+'</strong></div></div>'+
    '<div class="chain-result-grid">'+
-   '<div><span>Diámetro medio / interior</span><b>'+fmt(g.meanDiameterMm)+' / '+fmt(g.innerDiameterMm)+' mm</b></div>'+
+   '<div><span>Diámetro medio / interior</span><b>'+lengthValue(g.meanDiameterMm)+' / '+lengthValue(g.innerDiameterMm)+'</b></div>'+
    '<div><span>Índice de resorte C</span><b>'+fmt(g.springIndex,2)+(r.checks.springIndexValid?" · EN RANGO":" · REVISAR")+'</b></div>'+
    '<div><span>Espiras activas / totales</span><b>'+g.activeCoils+' / '+g.totalCoils+'</b></div>'+
-   '<div><span>Paso calculado</span><b>'+fmt(g.pitchMm)+' mm</b></div>'+
-   '<div><span>Altura sólida</span><b>'+fmt(g.solidHeightMm)+' mm</b></div>'+
-   '<div><span>Reserva hasta altura sólida</span><b>'+fmt(g.clearanceMm)+' mm</b></div>'+
-   '<div><span>Compresión de trabajo</span><b>'+fmt(g.compressionMm)+' mm</b></div>'+
+   '<div><span>Paso calculado</span><b>'+lengthValue(g.pitchMm)+'</b></div>'+
+   '<div><span>Altura sólida</span><b>'+lengthValue(g.solidHeightMm)+'</b></div>'+
+   '<div><span>Reserva hasta altura sólida</span><b>'+lengthValue(g.clearanceMm)+'</b></div>'+
+   '<div><span>Compresión de trabajo</span><b>'+lengthValue(g.compressionMm)+'</b></div>'+
    '<div><span>Fuerza al llegar a altura sólida</span><b>'+fmt(p.forceAtSolidN)+' N</b></div>'+
    '<div><span>Factor Wahl Kw</span><b>'+fmt(p.wahlFactor,4)+'</b></div>'+
    '<div><span>Esfuerzo cortante a altura sólida</span><b>'+fmt(p.shearStressAtSolidMPa)+' MPa</b></div>'+
