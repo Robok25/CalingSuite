@@ -1,4 +1,4 @@
-import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace} from "./material-link.mjs";
+import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace,materialInputNumber} from "./material-link.mjs";
 import {analyzeBeam} from "./beams.mjs";
 import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {installFieldHelp} from "./field-help.js";
@@ -127,7 +127,7 @@ export function mountBeams(root,notify=()=>{}){
   if(selected!==lastMaterialSelection){
    const defaults={a36:{E:200,Fy:250},a572:{E:200,Fy:345},a992:{E:200,Fy:345}};
    const linked=linkedMaterial(selected);
-   if(linked){$("#bmE").value=String(linked.E/1000);$("#bmFy").value=String(linked.Fy);setSharedMaterial(linked);
+   if(linked){$("#bmE").value=materialInputNumber(linked.E/1000);$("#bmFy").value=materialInputNumber(linked.Fy);setSharedMaterial(linked);
      let note=$("#bmLibraryNote");if(!note){note=document.createElement("p");note.id="bmLibraryNote";note.className="hint";$("#bmMaterial").closest("label").after(note);}note.textContent=linkedTrace(linked);
    }else if(defaults[selected]){$("#bmE").value=defaults[selected].E;$("#bmFy").value=defaults[selected].Fy;}
    else{$("#bmE").value="";$("#bmFy").value="";}
@@ -177,7 +177,7 @@ export function mountBeams(root,notify=()=>{}){
  if(linkedChoice){
    const material=linkedMaterial(linkedChoice);
    if(material&&[...$("#bmMaterial").options].some(o=>o.value===linkedChoice)){
-     $("#bmMaterial").value=linkedChoice;$("#bmE").value=String(material.E/1000);$("#bmFy").value=String(material.Fy);lastMaterialSelection=linkedChoice;
+     $("#bmMaterial").value=linkedChoice;$("#bmE").value=materialInputNumber(material.E/1000);$("#bmFy").value=materialInputNumber(material.Fy);lastMaterialSelection=linkedChoice;
      const note=document.createElement("p");note.className="hint";note.id="bmLibraryNote";note.textContent=linkedTrace(material);$("#bmMaterial").closest("label").after(note);
    }
  }
