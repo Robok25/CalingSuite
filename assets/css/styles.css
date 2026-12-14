@@ -297,3 +297,6 @@ input,select,textarea,button{font-family:var(--font-ui)}
 .specialty-status.status-ready,.tool-status.status-ready,.tool-foot-status.status-ready,.nav-state.ready{color:#65dca1}
 .specialty-status.status-progress,.tool-status.status-progress,.tool-foot-status.status-progress{color:#ffad79}
 .specialty-status.status-pending,.tool-status.status-pending,.tool-foot-status.status-pending,.nav-state:not(.ready),.badge-soon{color:#ff8585}
+
+/* Diferenciar calculadora accesible de módulo con cobertura integral */
+.tool-card .tool-coverage{margin:-4px 0 12px;padding:6px 8px;align-self:flex-start;max-width:100%;border:1px solid #715335;border-radius:6px;background:#2c261f;color:#e4bd8b;font-size:9px;line-height:1.45;overflow-wrap:anywhere}
