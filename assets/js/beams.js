@@ -52,7 +52,13 @@ export function mountBeams(root,notify=()=>{}){
  const sectionDefaults={
   rectangle:{widthMm:100,depthMm:150},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:100,depthMm:150,thicknessMm:5},circle:{diameterMm:100},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"},catalog:{depthMm:207,inertiaMm4:25.8e6,sectionModulusMm3:249e3,areaMm2:3390,customLabel:"W8X18",profileId:"W8X18",source:"AISC Shapes Database v16.0"}
  };
- const sectionState={...sectionDefaults.rectangle};
+ const sectionState={rectangle:{...sectionDefaults.rectangle}};
+ let autoSelfWeightKgPerM=null;
+ const guidedMeasures={
+  rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}}],
+  tube:[{id:"50x50x3",label:"PTR 50 × 50 × 3 mm",values:{widthMm:50,depthMm:50,thicknessMm:3}},{id:"75x50x3",label:"PTR 75 × 50 × 3 mm",values:{widthMm:75,depthMm:50,thicknessMm:3}},{id:"100x50x3",label:"PTR 100 × 50 × 3 mm",values:{widthMm:100,depthMm:50,thicknessMm:3}},{id:"100x100x4",label:"PTR 100 × 100 × 4 mm",values:{widthMm:100,depthMm:100,thicknessMm:4}},{id:"150x100x4",label:"PTR 150 × 100 × 4 mm",values:{widthMm:150,depthMm:100,thicknessMm:4}},{id:"150x100x6",label:"PTR 150 × 100 × 6 mm",values:{widthMm:150,depthMm:100,thicknessMm:6}}],
+  circle:[{id:"25",label:"Ø 25 mm",values:{diameterMm:25}},{id:"32",label:"Ø 32 mm",values:{diameterMm:32}},{id:"38",label:"Ø 38 mm",values:{diameterMm:38}},{id:"50",label:"Ø 50 mm",values:{diameterMm:50}},{id:"63",label:"Ø 63 mm",values:{diameterMm:63}},{id:"75",label:"Ø 75 mm",values:{diameterMm:75}},{id:"100",label:"Ø 100 mm",values:{diameterMm:100}}]
+ };
  function renderSectionFields(){
   const type=$("#bmSection").value,fields={
    rectangle:[["Ancho b","widthMm"],["Peralte h","depthMm"]],
@@ -64,13 +70,16 @@ export function mountBeams(root,notify=()=>{}){
   }[type];
   sectionState[type]??={...sectionDefaults[type]};
   const lengthKeys=["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"];
-  const profileSelect=type==="catalog"?'<label>Perfil de referencia <span>AISC SHAPES DATABASE V16.0</span><select id="bmProfile">'+aiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+p.designation+'</option>').join("")+'</select></label>':"";
+  const measureOptions=guidedMeasures[type]||[];
+  const measureSelect=measureOptions.length&&mode==="guided"?'<label>Medida comercial de referencia <span>DIMENSIONES NOMINALES · CONFIRMAR CON PROVEEDOR</span><select id="bmMeasure"><option value="">Selecciona una medida…</option>'+measureOptions.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join("")+'</select></label>':"";
+  const profileSelect=type==="catalog"?'<label>Perfil comercial AISC W <span>SELECCIÓN DE CATÁLOGO</span><select id="bmProfile">'+aiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+p.designation+'</option>').join("")+'</select></label>':"";
   const fieldsHtml=fields.map(([label,key,unitLabel])=>{
    const lengthKey=lengthKeys.includes(key),isText=key==="customLabel",value=lengthKey?fromMM(sectionState[type][key]??0):sectionState[type][key];
    const suffix=unitLabel==="REFERENCIA"?"NOMBRE / IDENTIFICADOR":unitLabel||(lengthKey?unit:"PROPIEDAD DE CATÁLOGO");
    return '<label>'+label+' <span class="'+(lengthKey?"beam-unit":"")+'">'+suffix+'</span><input '+(isText?'type="text"':'type="number"')+' id="bmSec_'+key+'" '+(lengthKey?"data-length ":"")+(type==="catalog"?"readonly ":"")+'value="'+esc(value??"")+'" '+(isText?"":"min=0 step=any")+'></label>';
   }).join("");
-  $("#bmSectionFields").innerHTML=profileSelect+fieldsHtml;
+  $("#bmSectionFields").innerHTML=profileSelect+measureSelect+fieldsHtml;
+  if(measureOptions.length&&mode==="guided")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Medidas habituales de referencia para predimensionamiento. Las dimensiones, espesores y disponibilidad cambian según fabricante, norma y mercado; confirma la ficha del producto real antes de usar el resultado.</p>');
   if(type==="custom")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Ix y Sx deben corresponder al eje fuerte o débil que realmente trabaja. Las propiedades no se deducen del nombre del perfil.</p>');
   if(type==="catalog"){
    const p=aiscWProfiles.find(x=>x.id===sectionState.catalog.profileId)||aiscWProfiles[0];
@@ -97,8 +106,13 @@ export function mountBeams(root,notify=()=>{}){
  }
  function readSection(){
   const type=$("#bmSection").value,keys=Object.keys(sectionDefaults[type]);
-  keys.forEach(key=>{const el=$("#bmSec_"+key);if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?toMM(el.value):Number(el.value)});
-  return {type:type==="catalog"?"custom":type,...sectionState[type],customLabel:sectionState[type].customLabel,source:type==="catalog"?"AISC Shapes Database v16.0":"manual"};
+  keys.forEach(key=>{
+   if(key==="profileId"||key==="source")return;
+   const el=$("#bmSec_"+key);
+   if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?toMM(el.value):Number(el.value);
+  });
+  const source=type==="catalog"?"AISC Shapes Database v16.0":"manual";
+  return {type:type==="catalog"?"custom":type,...sectionState[type],customLabel:sectionState[type].customLabel,source};
  }
  function readInput(){
   syncRows();const sec=readSection();
@@ -139,10 +153,30 @@ export function mountBeams(root,notify=()=>{}){
  });
  renderSectionFields();renderSupports();renderPoints();renderDistributed();renderDiagram();
  $("#bmMaterial").addEventListener("change",()=>{const m=$("#bmMaterial").value;if(m==="a36"){$("#bmE").value=200;$("#bmFy").value=250;}else if(m==="a572"||m==="a992"){$("#bmE").value=200;$("#bmFy").value=345;}else{$("#bmE").value="";$("#bmFy").value="";}invalidate();});
- $("#bmSection").addEventListener("change",()=>{if($("#bmSection").value==="catalog"){const p=aiscWProfiles.find(x=>x.id===sectionState.catalog.profileId)||aiscWProfiles[0];$("#bmSelfWeight").value=p.massKgPerM;$("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;}renderSectionFields();invalidate();renderDiagram();});
- $("#bmSectionFields").addEventListener("change",e=>{if(e.target.id==="bmProfile"){const p=aiscWProfiles.find(x=>x.id===e.target.value);if(p){sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:"AISC Shapes Database v16.0"};renderSectionFields();$("#bmSelfWeight").value=p.massKgPerM;$("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;invalidate();renderDiagram();}}});
- $("#bmGuided").addEventListener("click",()=>{mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;});
- $("#bmAdvanced").addEventListener("click",()=>{mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;});
+ $("#bmSelfWeight").addEventListener("input",()=>{if(autoSelfWeightKgPerM!==null&&Number($("#bmSelfWeight").value)!==autoSelfWeightKgPerM)autoSelfWeightKgPerM=null;});
+ $("#bmSection").addEventListener("change",()=>{
+  if(autoSelfWeightKgPerM!==null&&Number($("#bmSelfWeight").value)===autoSelfWeightKgPerM)$("#bmSelfWeight").value=0;
+  autoSelfWeightKgPerM=null;
+  const type=$("#bmSection").value;
+  sectionState[type]??={...sectionDefaults[type]};
+  if(type==="catalog")applyWProfile(sectionState.catalog.profileId||"W8X18");
+  renderSectionFields();invalidate();renderDiagram();
+ });
+ function applyWProfile(id){
+  const p=aiscWProfiles.find(x=>x.id===id)||aiscWProfiles[0];
+  sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:"AISC Shapes Database v16.0"};
+  $("#bmSelfWeight").value=p.massKgPerM;autoSelfWeightKgPerM=p.massKgPerM;
+  $("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;
+ }
+ $("#bmSectionFields").addEventListener("change",e=>{
+  if(e.target.id==="bmProfile"){applyWProfile(e.target.value);renderSectionFields();invalidate();renderDiagram();}
+  if(e.target.id==="bmMeasure"){
+   const type=$("#bmSection").value,p=(guidedMeasures[type]||[]).find(x=>x.id===e.target.value);
+   if(p){sectionState[type]={...sectionState[type],...p.values};renderSectionFields();invalidate();renderDiagram();}
+  }
+ });
+ $("#bmGuided").addEventListener("click",()=>{mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;renderSectionFields();});
+ $("#bmAdvanced").addEventListener("click",()=>{readSection();mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;renderSectionFields();});
  $("#bmMM").addEventListener("click",()=>changeUnit("mm"));$("#bmIN").addEventListener("click",()=>changeUnit("in"));
  function changeUnit(next){
   if(next===unit)return;readSection();const factor=unit==="mm"?1/25.4:25.4;unit=next;
