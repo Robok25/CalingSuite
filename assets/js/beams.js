@@ -19,13 +19,12 @@ export function mountBeams(root,notify=()=>{}){
   <label>Material <span>CATÁLOGO DE REFERENCIA</span><select id="bmMaterial"><option value="a36" selected>Acero estructural ASTM A36</option><option value="a572">Acero ASTM A572 Grado 50</option><option value="custom">Personalizado / ficha técnica</option></select></label>
  </div>
  <div id="bmSectionFields" class="field-grid bearing-fields"></div>
- <div class="field-grid bearing-fields">
-  <label>Módulo de elasticidad E <span>GPa</span><input id="bmE" type="number" min="1" step="any" value="200"></label>
-  <label>Fluencia del material Fy <span>MPa</span><input id="bmFy" type="number" min="1" step="any" value="250"></label>
- </div>
+ <p class="hint">El material seleccionado propone las propiedades elásticas y de resistencia. Si tienes una ficha técnica distinta, puedes ajustar E y Fy en Avanzado. Criterios propuestos: FS = 1.5 y deflexión máxima L/360.</p>
  <div class="beam-advanced" id="bmAdvancedFields" hidden>
-  <div class="section-head"><h2>Parámetros de verificación</h2><small>AVANZADO</small></div>
+  <div class="section-head"><h2>02 · Propiedades y criterios de verificación</h2><small>AVANZADO</small></div>
   <div class="field-grid bearing-fields">
+   <label>Módulo de elasticidad E <span>GPa</span><input id="bmE" type="number" min="1" step="any" value="200"></label>
+   <label>Fluencia del material Fy <span>MPa</span><input id="bmFy" type="number" min="1" step="any" value="250"></label>
    <label>Factor de seguridad objetivo <span>PROPUESTO · EDITABLE</span><input id="bmFS" type="number" min=".1" step=".1" value="1.5"></label>
    <label>Límite de deflexión <span>RELACIÓN L/n</span><select id="bmLimit"><option value="240">L/240 · uso general</option><option value="360" selected>L/360 · referencia usual</option><option value="480">L/480 · control más estricto</option><option value="600">L/600 · control muy estricto</option></select></label>
   </div>
@@ -133,6 +132,8 @@ export function mountBeams(root,notify=()=>{}){
   bmLength:{title:"Longitud de la viga",body:"Longitud total entre los extremos del modelo. Las posiciones de apoyos y cargas se miden desde el extremo izquierdo."},
   bmSection:{title:"Tipo de sección",body:"Elige una geometría idealizada o introduce las propiedades de una sección comercial. En perfiles comerciales Ix y Sx deben corresponder al eje que resiste la flexión."},
   bmMaterial:{title:"Material",body:"La selección propone valores típicos de módulo elástico y fluencia. Confirma grado, condición de suministro y certificado del material real."},
+  bmE:{title:"Módulo de elasticidad",body:"Rigidez del material usada para calcular la deflexión. Para acero estructural se propone 200 GPa como valor de referencia; utiliza el valor de la ficha cuando esté disponible."},
+  bmFy:{title:"Fluencia Fy",body:"Esfuerzo de inicio de deformación permanente usado en la comparación elástica preliminar. Debe corresponder al grado y espesor real del acero."},
   bmFS:{title:"Factor de seguridad",body:"Margen aplicado a la fluencia para una comparación elástica preliminar. No cubre inestabilidad ni otros estados límite."},
   bmLimit:{title:"Límite de deflexión",body:"Relación entre la luz y la deflexión permitida. El valor adecuado depende del uso, acabados, equipos y especificación del proyecto."}
  });
