@@ -34,10 +34,11 @@ export function mountFastenerJoint(root,back){
  <label><span>Diámetro efectivo de apoyo inferior (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jBottomSupport" type="number" min="0.1" step="any" value="18"></label>
  <label><span>Espesor total comprimido (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jMemberLength" type="number" min="0.1" step="any" value="30"></label>
  <label><span>Módulo elástico de la placa (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jEm" type="number" min="1000" step="any" value="200000"></label>
- <label class="joint-advanced-only"><span>Área efectiva a tensión por tornillo (mm²) <small class="field-origin">REQUERIDA</small></span><input id="jTensileArea" type="number" min="0.1" step="any" value="" placeholder="Ingresa el área"></label>
  </div>
  <div id="jAdvancedFields" hidden>
- <div class="field-grid bearing-fields" style="margin-top:12px">
+ <label class="joint-method-choice"><span>Método de reparto de carga</span><select id="jAdvancedMethod"><option value="approximation">Estimación por zona comprimida (recomendado)</option><option value="explicit">Camino de carga explícito 1D (especialista)</option></select></label>
+ <p class="hint" id="jAdvancedMethodHelp">Se conserva la estimación aproximada del modo Guiado. No necesitas introducir áreas efectivas para esta prueba.</p>
+ <div class="field-grid bearing-fields style="margin-top:12px">
  <label><span>Ángulo de expansión cónica (°) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jConeAngle" type="number" min="0" max="89.9" step="any" value="30"></label>
  <label><span>Espesor de placa 1 (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1Thickness" type="number" min="0.1" step="any" value="15"></label>
  <label><span>Módulo placa 1 (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1E" type="number" min="1000" step="any" value="200000"></label>
@@ -45,8 +46,8 @@ export function mountFastenerJoint(root,back){
  <label><span>Espesor de placa 2 (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer2Thickness" type="number" min="0.1" step="any" value="15"></label>
  <label><span>Módulo placa 2 (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer2E" type="number" min="1000" step="any" value="200000"></label>
  <label><span>Área efectiva a tensión placa 2 por tornillo (mm²) <small class="field-origin">REQUERIDA</small></span><input id="jLayer2TensileArea" type="number" min="0.1" step="any" value="" placeholder="Ingresa el área"></label>
- <label><span>Plano de carga superior desde cara (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadStart" type="number" min="0" step="any" value="0"></label>
- <label><span>Plano de carga inferior desde cara superior (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadEnd" type="number" min="0" step="any" value="30"></label>
+ <label class="joint-explicit-only"><span>Plano de carga superior desde cara (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadStart" type="number" min="0" step="any" value="0"></label>
+ <label class="joint-explicit-only"><span>Plano de carga inferior desde cara superior (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadEnd" type="number" min="0" step="any" value="30"></label>
  </div>
  <p class="hint">El camino a tensión explícito requiere el área efectiva de cada miembro por tornillo, medida perpendicular al eje de carga. Debe derivarse de la geometría y del área tributaria real; no es el área de la arandela ni el área resistente del tornillo. Los planos de carga delimitan la región que se descarga. El modelo es axial 1D y no resuelve flexión, prying ni reparto entre tornillos.</p>
  </div>
@@ -75,7 +76,6 @@ export function mountFastenerJoint(root,back){
   jBottomSupport:{title:'Diámetro efectivo de apoyo inferior',body:'Diámetro de la zona por la que la tuerca o arandela transmite compresión a la última pieza. Usa la superficie de apoyo real.'},
   jMemberLength:{title:'Espesor de las piezas sujetadas',body:'Espesor total del paquete de piezas comprimidas por la unión. En el modo guiado corresponde al espesor de la capa homogénea.'},
   jEm:{title:'Módulo de elasticidad de las piezas (Em)',body:'Propiedad elástica del material de las piezas sujetadas. Se obtiene de la ficha del material y controla cuánto se deforman bajo compresión.'},
-  jTensileArea:{title:'Área efectiva a tensión por tornillo',body:'Área tributaria efectiva de las piezas que participa en el camino de carga a tensión de cada tornillo, perpendicular al eje del tornillo. Debe obtenerse de la geometría real; no es el área de la arandela ni la del tornillo.'},
   jLayer1Thickness:{title:'Espesor de la primera capa',body:'Espesor real de la primera pieza o material dentro del paquete sujetado.'},
   jLayer1E:{title:'Módulo de elasticidad de la primera capa',body:'Módulo elástico del material de esta capa, tomado de su ficha técnica.'},
   jLayer1TensileArea:{title:'Área efectiva a tensión de la primera capa',body:'Área tributaria de esta capa que participa en el camino de carga a tensión por tornillo. Debe derivarse de la geometría de la unión.'},
@@ -109,13 +109,22 @@ export function mountFastenerJoint(root,back){
   $('#jEm').closest('label').hidden=mode==='advanced';
   $('#jModeDescription').textContent=mode==='guided'
    ?'Modo guiado: una capa homogénea y estimación del reparto de carga mediante la zona comprimida. Es un predimensionamiento aproximado; no sustituye conocer la geometría real del camino de carga.'
-   :'Modo avanzado: dos capas con módulos, espesores y áreas efectivas independientes; el reparto se calcula con el camino de carga a tensión explícito y los planos de carga definidos.';
+   :'Modo avanzado: puedes revisar las capas y la geometría. Por defecto conserva la estimación del modo Guiado; el camino explícito 1D es una opción especializada que requiere áreas reales.';
+  updateAdvancedMethodVisibility();
+ };
+ const updateAdvancedMethodVisibility=()=>{
+  const explicit=mode==='advanced'&&$('#jAdvancedMethod').value==='explicit';
+  root.querySelectorAll('.joint-explicit-only').forEach(element=>{element.hidden=!explicit;});
+  $('#jAdvancedMethodHelp').textContent=explicit
+   ?'Método especializado: introduce las áreas tributarias reales por tornillo y las posiciones reales de los planos de carga. Si no conoces esos datos, vuelve a la estimación por zona comprimida.'
+   :'Se conserva la estimación aproximada del modo Guiado. Puedes revisar y modificar capas y geometría sin introducir áreas efectivas que requieren un análisis específico.';
  };
 
  const nfmt=(v)=>Number.isFinite(v)?fmt(v):'∞';
  function calculate(){
   const count=Number($('#jCount').value),item=selected(),g=grade(),d=Number(item[0].slice(1)),as=item[1],pct=Number($('#jPreloadPct').value)/100,K=Number($('#jK').value),grip=Number($('#jGrip').value),threadGrip=Number($('#jThreadGrip').value),Eb=Number($('#jEb').value),hole=Number($('#jHoleDiameter').value),topSupport=Number($('#jTopSupport').value),bottomSupport=Number($('#jBottomSupport').value),Fa=Number($('#jAxial').value)*factor(),Fv=Number($('#jShear').value)*factor(),mu=Number($('#jMu').value),planes=Number($('#jPlanes').value),fsReq=Number($('#jFsReq').value),out=$('#jointResults'),errors=[];
   const advanced=mode==='advanced';
+  const explicitPath=advanced&&$('#jAdvancedMethod').value==='explicit';
   const coneAngle=advanced?Number($('#jConeAngle').value):30;
   const Lm=advanced?Number($('#jLayer1Thickness').value)+Number($('#jLayer2Thickness').value):Number($('#jMemberLength').value);
   const Em=Number($('#jEm').value);
@@ -123,12 +132,12 @@ export function mountFastenerJoint(root,back){
    {id:'placa-1',material:'Capa 1',thickness:Number($('#jLayer1Thickness').value),elasticModulus:Number($('#jLayer1E').value)},
    {id:'placa-2',material:'Capa 2',thickness:Number($('#jLayer2Thickness').value),elasticModulus:Number($('#jLayer2E').value)}
   ]:[{id:'paquete-homogeneo',material:'Material homogéneo',thickness:Lm,elasticModulus:Em}];
-  const tensilePathMembers=advanced?[
+  const tensilePathMembers=explicitPath?[
    {...layers[0],tensileArea:Number($('#jLayer1TensileArea').value)},
    {...layers[1],tensileArea:Number($('#jLayer2TensileArea').value)}
   ]:null;
-  const loadStart=advanced?Number($('#jLoadStart').value):0;
-  const loadEnd=advanced?Number($('#jLoadEnd').value):Lm;
+  const loadStart=explicitPath?Number($('#jLoadStart').value):0;
+  const loadEnd=explicitPath?Number($('#jLoadEnd').value):Lm;
   if(!Number.isInteger(count)||count<1||count>1000)errors.push('El número de tornillos debe ser un entero entre 1 y 1000.');
   if(!Number.isFinite(pct)||pct<.1||pct>.85)errors.push('La precarga objetivo debe estar entre 10 y 85 % de Sp.');
   if(!Number.isFinite(K)||K<.05||K>.5)errors.push('El factor K debe estar entre 0.05 y 0.50.');
@@ -136,7 +145,7 @@ export function mountFastenerJoint(root,back){
   if(!Number.isFinite(threadGrip)||threadGrip<0||threadGrip>grip)errors.push('La longitud roscada dentro del agarre debe estar entre 0 y la longitud de agarre.');
   if(!Number.isFinite(coneAngle)||coneAngle<0||coneAngle>=90)errors.push('El ángulo de expansión debe estar entre 0 y menos de 90 grados.');
   if(!layers.every(layer=>Number.isFinite(layer.thickness)&&layer.thickness>0&&Number.isFinite(layer.elasticModulus)&&layer.elasticModulus>0))errors.push('Cada capa debe tener espesor y módulo elástico mayores que cero.');
-  if(advanced&&!tensilePathMembers.every(member=>Number.isFinite(member.tensileArea)&&member.tensileArea>0))errors.push('Ingresa un área efectiva a tensión mayor que cero para cada miembro. Debe ser el área tributaria real por tornillo, perpendicular al eje de carga.');
+  if(explicitPath&&!tensilePathMembers.every(member=>Number.isFinite(member.tensileArea)&&member.tensileArea>0))errors.push('Ingresa un área efectiva a tensión mayor que cero para cada miembro. Debe ser el área tributaria real por tornillo, perpendicular al eje de carga.');
   if(!Number.isFinite(loadStart)||!Number.isFinite(loadEnd)||loadStart<0||loadEnd>Lm||loadEnd<=loadStart)errors.push('Los planos de carga deben cumplir 0 ≤ plano superior < plano inferior ≤ espesor total.');
   if(![Fa,Fv].every(v=>Number.isFinite(v)&&v>=0))errors.push('Las cargas externas deben ser valores numéricos iguales o mayores que cero.');
   if(!Number.isFinite(mu)||mu<0||mu>1)errors.push('El coeficiente de fricción μ debe estar entre 0 y 1.');
@@ -191,6 +200,7 @@ export function mountFastenerJoint(root,back){
  }
 
  root.querySelectorAll('[data-joint-mode]').forEach(button=>button.addEventListener('click',()=>{applyMode(button.dataset.jointMode);runCalculation();}));
+ $('#jAdvancedMethod').addEventListener('change',()=>{updateAdvancedMethodVisibility();runCalculation();});
   $('#jSize').addEventListener('change',updateMaterial);$('#jGrade').addEventListener('change',updateMaterial);
  root.querySelectorAll('[data-joint-unit]').forEach(button=>button.addEventListener('click',()=>{const next=button.dataset.jointUnit,conversion=unit===next?1:(next==='kN'?.001:1000);unit=next;root.querySelectorAll('[data-joint-unit]').forEach(x=>x.classList.toggle('active',x===button));root.querySelectorAll('.j-unit').forEach(x=>x.textContent=unit);$('#jAxial').value=Number($('#jAxial').value)*conversion;$('#jShear').value=Number($('#jShear').value)*conversion;}));
  const runCalculation=()=>{try{calculate();}catch(error){console.error('Error en cálculo de unión atornillada:',error);const out=$('#jointResults');if(out)out.innerHTML='<section class="panel result-panel fastener-errors"><b>No se pudo completar el cálculo.</b><p>'+String(error?.message||error)+'</p><p>Revisa los datos e inténtalo nuevamente.</p></section>';}};
