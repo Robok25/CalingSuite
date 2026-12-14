@@ -105,7 +105,7 @@ export function analyzeBeam(input){
  const shearStressMPa=section.shearFactorPerN===null?null:Math.abs(maxShearPoint.shearN)*section.shearFactorPerN;
  const allowableShearMPa=Sy/(Math.sqrt(3)*FS); // criterio preliminar por fluencia de von Mises; NO AISC nominal.
  const shearPass=shearStressMPa===null?null:shearStressMPa<=allowableShearMPa+1e-9;
- const stressPass=bendingStressMPa<=allowableStressMPa+1e-9,deflectionPass=maxDeflectionMm<=allowableDeflectionMm+1e-9,overallPass=stressPass&&deflectionPass&&shearPass!==false;
+ const stressPass=bendingStressMPa<=allowableStressMPa+1e-9,deflectionPass=maxDeflectionMm<=allowableDeflectionMm+1e-9,overallPass=shearPass===null?null:stressPass&&deflectionPass&&shearPass;
  const totalApplied=pointLoads.reduce((s,p)=>s+p.forceN,0)+distributedLoads.reduce((s,q)=>s+q.intensity*(q.end-q.start),0);
  const totalReaction=reactions.reduce((s,r)=>s+r.verticalN,0);
  const warnings=["Verificación elástica de flexión y deflexión solamente. No equivale a diseño completo conforme a AISC, CISC, Eurocódigo u otra norma.","No se verifican pandeo lateral-torsional, pandeo local, aplastamiento del alma, conexiones, vibración, fatiga ni cargas sísmicas."];
@@ -119,6 +119,6 @@ export function analyzeBeam(input){
   section,geometry:{lengthMm:L,elasticModulusMPa:E,yieldStrengthMPa:Sy,targetSafetyFactor:FS,deflectionLimit:limit,allowableDeflectionMm},
   reactions,diagram,deflection,loads:{pointCount:pointLoads.length,distributedCount:distributedLoads.length,totalAppliedN:totalApplied,totalReactionN:totalReaction,equilibriumErrorN:totalReaction-totalApplied},
   performance:{maxMomentNmm,maxMomentKNm:maxMomentNmm/1e6,maxMomentPositionMm:maxMomentPoint.x,maxShearN:Math.abs(maxShearPoint.shearN),maxShearPositionMm:maxShearPoint.x,maxDeflectionMm,maxDeflectionPositionMm:maxDeflectionPoint.x,bendingStressMPa,allowableStressMPa,shearStressMPa,allowableShearMPa,shearUtilization:shearStressMPa===null?null:shearStressMPa/allowableShearMPa*100,stressSafetyFactor:bendingStressMPa>0?Sy/bendingStressMPa:Infinity},
-  checks:{stressPass,deflectionPass,shearPass,overallPass},warnings,status:overallPass?"CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL":"NO CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL"
+  checks:{stressPass,deflectionPass,shearPass,overallPass},warnings,status:overallPass===null?"VERIFICACIÓN PARCIAL · CORTANTE NO EVALUABLE":overallPass?"CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL":"NO CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL"
  };
 }
