@@ -20,7 +20,7 @@ export const mechanicalTools=[
  {id:'gears',category:'transmission',name:'Engranes cilíndricos rectos',description:'Geometría de evolvente, relación, velocidades, fuerzas y verificaciones preliminares Lewis y contacto AGMA.',icon:'⚙',status:'DISPONIBLE'},
  {id:'chains',category:'transmission',name:'Transmisión por cadenas',description:'Geometría, relación, velocidad, fuerzas y verificación preliminar de capacidad.',icon:'⛓',status:'DISPONIBLE'},
  {id:'belts',category:'transmission',name:'Transmisión por bandas y poleas',description:'Bandas trapezoidales: geometría, relación, velocidad, longitud y capacidad documentada.',icon:'↻',status:'DISPONIBLE'},
- {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Biela-manivela: carrera, posición, velocidad y aceleración de pistón o corredera.',icon:'⟳',status:'DISPONIBLE'},
+ {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Biela-manivela y cuatro barras: posiciones, velocidades y aceleraciones de mecanismos planos.',icon:'⟳',status:'DISPONIBLE'},
  {id:'springs',category:'elements',name:'Resortes helicoidales de compresión',description:'Rigidez, fuerza, deformación, esfuerzo corregido, altura sólida y estabilidad.',icon:'≋',status:'DISPONIBLE'},
  {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, diagramas de cortante y momento, esfuerzo, deflexión y selección inicial de perfiles W.',icon:'⌗',status:'DISPONIBLE'},
  {id:'columns',category:'structures',name:'Columnas y pandeo',description:'Esbeltez, carga crítica y revisión de estabilidad.',icon:'↕',status:'PLANIFICADO'},
