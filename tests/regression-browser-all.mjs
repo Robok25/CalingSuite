@@ -152,6 +152,32 @@ try{
   assert.equal(await value("plLoadRegion"),"full");
   await click("plCalculate");await has("plResult",/PRESIÓN EN TODA LA PLACA/);
  });
+ await check("13 Materiales · catálogo, comparación, fuente, unidades, personalizado y validación",async()=>{
+  await open("materials");
+  await click("mtCalculate");
+  await has("mtResult",/7\.850 kg/);
+  await has("mtResult",/2\.700 kg/);
+  await has("mtResult",/2\.903 ×/);
+  await showMode("Avanzado");
+  assert.equal(await page.locator("#mtAdvancedInfo").isVisible(),true);
+  await select("mtPrimary","custom");
+  assert.equal(await page.locator("#mtCustomPanel").isVisible(),true);
+  await fill("mtE",200000);await fill("mtFy",250);await fill("mtFu",400);
+  await fill("mtSource","");await click("mtCalculate");
+  await has("mtResult",/REFERENCIA NO DOCUMENTADA/);
+  await fill("mtSource","Ficha técnica de fabricante verificada");await click("mtCalculate");
+  await has("mtResult",/DATOS DE REFERENCIA/);
+  await click("mtUS");
+  assert.ok(Math.abs(Number(await value("mtE"))-29.0075)<.002,"E en Msi");
+  await click("mtSI");
+  assert.ok(Math.abs(Number(await value("mtE"))-200000)<.05,"E retorna sin pérdida de propiedades");
+  await fill("mtFu",100);await click("mtCalculate");
+  await has("mtResult",/NO EVALUABLE/);
+  await fill("mtFu",400);await click("mtCalculate");
+  await has("mtResult",/DATOS DE REFERENCIA/);
+  await showMode("Guiado");
+  assert.equal(await page.locator("#mtCustomPanel").isVisible(),false);
+ });
  assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
  console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
 }finally{await browser.close();}
