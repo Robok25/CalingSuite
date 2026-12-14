@@ -1,1 +1,3 @@
 .belt-layout{grid-template-columns:minmax(0,1fr) minmax(360px,.92fr)}.belt-layout .chain-svg-wrap svg{max-height:285px}.belt-layout .chain-catalog-box{margin-top:4px}.belt-layout .chain-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}@media(max-width:560px){.belt-layout .chain-result-grid{grid-template-columns:1fr}}
+/* La regla específica .belt-layout prevalece sobre el responsive genérico de cadenas. */
+@media(max-width:1050px){.belt-layout{grid-template-columns:minmax(0,1fr)}}
