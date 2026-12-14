@@ -1,5 +1,5 @@
 import {calculateVBeltDrive} from './belts.mjs';
-import {getVBeltProfiles,getVBeltSeries} from './belts-catalog.mjs';
+import {getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from './belts-catalog.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountBelts(root,notify=()=>{}){
  root._beltsController?.abort();const controller=new AbortController();root._beltsController=controller;const signal=controller.signal;
@@ -17,9 +17,10 @@ export function mountBelts(root,notify=()=>{}){
   <label>Fabricante <span>CATÁLOGO / MANUAL</span><select id="btManufacturer"><option value="gates" selected>Gates</option><option value="optibelt">Optibelt</option><option value="manual">Manual / otro fabricante</option></select></label>
   <label>Familia / línea <span>PRODUCTO COMERCIAL</span><select id="btSeries"></select></label>
   <label>Perfil / sección <span>SEGÚN FABRICANTE</span><select id="btProfile"></select></label>
-  <label>Referencia comercial exacta <span>SKU / DESIGNACIÓN · OPCIONAL</span><input id="btPart" type="text" placeholder="Código de pedido del fabricante"></label>
+  <label>Referencia comercial verificada <span>CATÁLOGO · OPCIONAL</span><select id="btProduct"><option value="">Sin seleccionar</option></select></label>
+  <label>Referencia manual / SKU <span>OTRO TAMAÑO O FABRICANTE</span><input id="btPart" type="text" placeholder="Código de pedido del fabricante"></label>
  </div>
- <p class="hint">Las secciones disponibles cambian según fabricante y línea. La sección no es por sí sola un número de parte: registra el SKU exacto del catálogo cuando esté disponible. No se mezclan perfiles clásicos, estrechos y ligeros.</p>
+ <p class="hint">Las referencias verificadas muestran longitudes reales. La longitud efectiva publicada se mantiene separada de la longitud datum calculada; no se intercambian ambos sistemas.</p><div class="hint" id="btProductDetail" aria-live="polite"></div>
  </div>
  <div class="field-grid bearing-fields">
   <label>Potencia transmitida <span>kW</span><input id="btPower" type="number" min=".001" step="any" value="2.2"></label>
@@ -69,14 +70,17 @@ export function mountBelts(root,notify=()=>{}){
   $('#btSeries').innerHTML=list.map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('');
   fillProfiles();
  }
+ function fillProducts(){const ps=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value);$('#btProduct').innerHTML='<option value="">Sin seleccionar</option>'+ps.map(p=>'<option value="'+p.part+'">'+p.part+' · '+p.effectiveLengthMm+' mm efectivos</option>').join('');$('#btProductDetail').textContent='';}
  function fillProfiles(){
   const series=getVBeltSeries($('#btManufacturer').value).series.find(x=>x.id===$('#btSeries').value);
   const list=getVBeltProfiles($('#btManufacturer').value,series?.family??'all',$('#btSeries').value);
-  $('#btProfile').innerHTML=list.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join('');
+  $('#btProfile').innerHTML=list.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join('');fillProducts();
  }
  fillSeries();
  $('#btManufacturer').addEventListener('change',fillSeries,{signal});
  $('#btSeries').addEventListener('change',fillProfiles,{signal});
+ $('#btProfile').addEventListener('change',fillProducts,{signal});
+ $('#btProduct').addEventListener('change',()=>{const p=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value).find(x=>x.part===$('#btProduct').value);$('#btProductDetail').innerHTML=p?'<b>'+p.part+' · Gates Hi-Power II</b><br>Número de producto: '+p.productNumber+'<br>Longitud interior: '+p.insideLengthMm+' mm · efectiva: '+p.effectiveLengthMm+' mm · exterior: '+p.outsideLengthMm+' mm<br><a href="'+p.url+'" target="_blank" rel="noopener">Ficha oficial del fabricante</a>':'';},{signal});
  function setMode(next){mode=next;$('#beltGuided').classList.toggle('active',mode==='guided');$('#beltAdvanced').classList.toggle('active',mode==='advanced');$('#beltAdvancedFields').hidden=mode!=='advanced';}
  $('#beltGuided').addEventListener('click',()=>setMode('guided'),{signal});
  $('#beltAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
@@ -84,8 +88,8 @@ export function mountBelts(root,notify=()=>{}){
   try{
    const serviceFactor=mode==='guided'?Number($('#btDuty').value):Number($('#btService').value);
    const beltCount=Number($('#btCountGuided').value||1);
-   const result=calculateVBeltDrive({powerKW:$('#btPower').value,inputRPM:$('#btRPM').value,smallDatumMm:$('#btSmall').value,largeDatumMm:$('#btLarge').value,centerDistanceMm:$('#btCenter').value,beltLengthMm:mode==='advanced'?$('#btLength').value:'',serviceFactor,beltCount,ratedPowerPerBeltKW:mode==='advanced'?$('#btRating').value:'',ratingSource:mode==='advanced'?$('#btSource').value:''});
-   const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent,series=$('#btSeries').selectedOptions[0].textContent,part=$('#btPart').value.trim();
+   const result=calculateVBeltDrive({powerKW:$('#btPower').value,inputRPM:$('#btRPM').value,smallDatumMm:$('#btSmall').value,largeDatumMm:$('#btLarge').value,centerDistanceMm:$('#btCenter').value,beltLengthMm:mode==='advanced'?$('#btLength').value:'',serviceFactor,beltCount,ratedPowerPerBeltKW:mode==='advanced'?$('#btRating').value:'',ratingSource:mode==='advanced'?$('#btSource').value:'',minimumSheaveMm:getVBeltMinimumSheave($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value)?.diameterMm??''});
+   const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent,series=$('#btSeries').selectedOptions[0].textContent,product=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,profile).find(x=>x.part===$('#btProduct').value),part=product?.part||$('#btPart').value.trim();
    const capacity=result.capacity.capacityEvaluable?result.capacity.passes?'CUMPLE':'NO CUMPLE':'NO EVALUABLE';
    const state=result.capacity.capacityEvaluable?(result.capacity.passes?'good':'bad'):'warn';
    $('#beltResult').innerHTML=`
