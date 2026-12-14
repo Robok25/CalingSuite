@@ -17,6 +17,7 @@ export function mountChains(root,notify=()=>{}){
  <label>Dientes del piñón (z₁) <span>dientes</span><input id="chZ1" type="number" min="5" max="120" step="1" value="19"></label>
  <label>Dientes de la catarina (z₂) <span>dientes</span><input id="chZ2" type="number" min="5" max="150" step="1" value="57"></label>
  <label>Distancia entre centros <span>mm</span><input id="chCenter" type="number" min="1" step="any" value="500"></label>
+ <label>Tipo de impacto <span>FACTOR PROPUESTO</span><select id="chGuidedDuty"><option value="1">Suave · Ks 1.00</option><option value="1.3" selected>Moderado · Ks 1.30</option><option value="1.5">Alto · Ks 1.50</option></select></label>
  </div>
  <div class="chain-advanced-fields" id="chainAdvancedFields" hidden>
   <div class="section-head"><h2>02 · Condiciones y verificación</h2><small>MODO AVANZADO</small></div>
@@ -30,7 +31,7 @@ export function mountChains(root,notify=()=>{}){
   </div>
   <label class="chain-source-label">Referencia exacta de la capacidad de catálogo <span>FABRICANTE / SERIE / TABLA / CONDICIONES</span><input id="chSource" type="text" placeholder="Ej. Fabricante, serie, tabla, rpm, dientes, lubricación y número de hileras"></label>
   <p class="hint">La potencia admisible debe corresponder a la combinación real de cadena, catarina pequeña, rpm, número de hileras y lubricación. No introduzcas la resistencia a tracción en este campo. Si no tienes el dato verificable, deja el campo vacío: la capacidad quedará NO EVALUABLE.</p>
-  <p class="hint">El factor de servicio debe proceder de la tabla del fabricante según máquina accionada, tipo de impacto y motor. El valor 1.30 es solo un ejemplo editable, no una recomendación universal.</p>
+  <p class="hint">El selector Guiado propone Ks=1.00, 1.30 o 1.50 según impacto suave, moderado o alto, como aproximación inicial a la tabla general de selección Tsubaki para motor/turbina. La tabla del fabricante y el tipo de accionamiento deben confirmarse antes de la selección final. En Avanzado el factor es editable.</p>
  </div>
  <div class="form-actions"><button type="button" class="primary-btn" id="chainCalculate">Calcular y verificar</button></div>
  </section>
@@ -52,7 +53,7 @@ export function mountChains(root,notify=()=>{}){
  </ul>
  <p class="hint">Esta versión no declara conformidad integral con ISO/ASME ni sustituye la selección final del fabricante. No evalúa fatiga detallada de placas/pasadores, presión de articulación, desgaste de bujes, lubricación automática, cargas dinámicas de arranque/frenado, desalineación, vibración, corrosión, guardas ni seguridad de máquina.</p></section>`;
  const $=s=>root.querySelector(s);
- const read=()=>({powerKW:$('#chPower').value,inputRPM:$('#chRPM').value,pitchMm:$('#chPitch').value,smallTeeth:$('#chZ1').value,largeTeeth:$('#chZ2').value,centerDistanceMm:$('#chCenter').value,serviceFactor:mode==='guided'?1.3:$('#chService').value,strands:mode==='guided'?1:$('#chStrands').value,ratedPowerKW:mode==='advanced'?$('#chRated').value:'',chainLinks:mode==='advanced'?$('#chLinks').value:'',measuredLengthMm:mode==='advanced'?$('#chMeasured').value:'',measuredLinks:mode==='advanced'?$('#chMeasuredLinks').value:100,ratingSource:mode==='advanced'?$('#chSource').value:''});
+ const read=()=>({powerKW:$('#chPower').value,inputRPM:$('#chRPM').value,pitchMm:$('#chPitch').value,smallTeeth:$('#chZ1').value,largeTeeth:$('#chZ2').value,centerDistanceMm:$('#chCenter').value,serviceFactor:mode==='guided'?$('#chGuidedDuty').value:$('#chService').value,strands:mode==='guided'?1:$('#chStrands').value,ratedPowerKW:mode==='advanced'?$('#chRated').value:'',chainLinks:mode==='advanced'?$('#chLinks').value:'',measuredLengthMm:mode==='advanced'?$('#chMeasured').value:'',measuredLinks:mode==='advanced'?$('#chMeasuredLinks').value:100,ratingSource:mode==='advanced'?$('#chSource').value:''});
  function render(){
   try{
    const r=calculateRollerChainDrive(read());lastResult=r;
