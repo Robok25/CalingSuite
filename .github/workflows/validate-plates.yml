@@ -1,0 +1,33 @@
+name: Validación del módulo 12 · Placas
+on:
+  push:
+    paths:
+      - "assets/js/plates.js"
+      - "assets/js/plates.mjs"
+      - "assets/js/app.js"
+      - "assets/js/data.js"
+      - "tests/plates.test.mjs"
+      - "sw.js"
+      - ".github/workflows/validate-plates.yml"
+  pull_request:
+    paths:
+      - "assets/js/plates.js"
+      - "assets/js/plates.mjs"
+      - "tests/plates.test.mjs"
+      - ".github/workflows/validate-plates.yml"
+  workflow_dispatch:
+jobs:
+  plates:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check module syntax
+        run: |
+          for file in assets/js/*.js assets/js/*.mjs; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Verify plate theory and regressions
+        run: node --test tests/plates.test.mjs tests/columns.test.mjs tests/beams.test.mjs tests/mechanisms.test.mjs tests/fourbar.test.mjs
