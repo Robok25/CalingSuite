@@ -38,7 +38,7 @@ Si se especifica una longitud datum de banda, la ecuación aproximada se inviert
 ## 4. Criterios de evaluación
 
 - Geometría: evaluable si las dimensiones son físicamente válidas.
-- Capacidad: evaluable automáticamente para Gates Hi-Power II A51/A52 sección A dentro del rango de la tabla B25 y con longitud nominal compatible; otras referencias requieren potencia admisible corregida y fuente trazable. Sin ello, **NO EVALUABLE**.
+- Capacidad: Gates Hi-Power II sección A, tamaños A43–A83, con D34, factores D26/D45, KL de tabla 50 y tolerancia de longitud D21; A85–A180 muestran rating calculado, pero la capacidad final queda **NO EVALUABLE** por falta de tolerancia de centro aplicable. Otras familias/perfiles requieren rating corregido y fuente trazable.
 - CUMPLE solo significa que la capacidad total documentada supera la potencia de diseño bajo las condiciones declaradas; no certifica vida, tensión, adherencia ni montaje.
 - No se infiere capacidad de un perfil por una tabla de otro fabricante o familia.
 
@@ -48,13 +48,13 @@ Para Gates Hi-Power II se incorporan los mínimos recomendados de diámetro datu
 
 ### Referencias comerciales verificadas
 
-Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con longitudes interior, efectiva y exterior según sus fichas oficiales. Su longitud datum se toma de la tabla de tamaños Hi-Power II del manual Gates 14995-A: A51 = 52.3 in (1328.42 mm) y A52 = 53.3 in (1353.82 mm). El módulo compara esa longitud datum nominal con la longitud geométrica calculada y calcula la distancia entre centros teórica que correspondería a la referencia seleccionada. La comparación es nominal y no sustituye tolerancias, recorrido de ajuste, tensión ni confirmación de montaje. La longitud efectiva de la ficha se muestra separada y no se usa en la ecuación datum.
+El selector incluye tamaños Gates Hi-Power II A43–A180 con longitud datum y factor KL de tabla 50 del manual 14995-A. A51 (producto 90022051) y A52 (90022052) además tienen fichas oficiales con longitudes interior, efectiva y exterior. Sus longitudes datum son A51 = 52.3 in (1328.42 mm) y A52 = 53.3 in (1353.82 mm). Para los demás tamaños se muestra la designación y longitud datum del manual, sin inventar SKU ni longitudes comerciales no verificadas. El módulo compara esa longitud datum nominal con la longitud geométrica calculada y calcula la distancia entre centros teórica que correspondería a la referencia seleccionada. La comparación es nominal y no sustituye tolerancias, recorrido de ajuste, tensión ni confirmación de montaje. La longitud efectiva de la ficha se muestra separada y no se usa en la ecuación datum.
 
-### Capacidad Gates Hi-Power II A51/A52
+### Capacidad Gates Hi-Power II · sección A
 
-Para las únicas referencias con longitud y factor de longitud verificados (A51 y A52), se calcula potencia admisible por banda con la fórmula D34 del manual Gates 14995-A: `Hp = d·r·[K1 − K2/d − K3·(d·r)² − K4·log10(d·r)] + KSR·r`. Se usan K1–K4 de tabla D40, KSR de tabla D45 según relación, Kφ de tabla D26 según arco de contacto y factor de longitud KL=0.92 de tabla 50 para A51/A52. Para sección A en polea de ranura estándar, el diámetro de paso para D34 se toma como diámetro datum + 0.25 in conforme a tabla D17. Los HP se convierten a kW con 0.7457. La capacidad se muestra por banda individual y se multiplica por el número de bandas introducido. La ecuación se contrastó independientemente con la tabla 18 del manual 14995-A (edición 2001): para A, 1425 rpm y diámetro datum 4.0 in, la potencia básica tabulada es 3.37 hp y el add-on a relación ≥1.51 es 0.32 hp; D34 reproduce esos valores dentro del redondeo de tabla.
+Para los tamaños A43–A180 con KL publicado en tabla 50, se calcula potencia admisible por banda con la fórmula D34 del manual Gates 14995-A: `Hp = d·r·[K1 − K2/d − K3·(d·r)² − K4·log10(d·r)] + KSR·r`. Se usan K1–K4 de tabla D40, KSR de tabla D45 según relación, Kφ de tabla D26 según arco de contacto y factor de longitud KL específico de cada tamaño según tabla 50. Para sección A en polea de ranura estándar, el diámetro de paso para D34 se toma como diámetro datum + 0.25 in conforme a tabla D17. Los HP se convierten a kW con 0.7457. La capacidad se muestra por banda individual y se multiplica por el número de bandas introducido. La ecuación se contrastó independientemente con la tabla 18 del manual 14995-A (edición 2001): para A, 1425 rpm y diámetro datum 4.0 in, la potencia básica tabulada es 3.37 hp y el add-on a relación ≥1.51 es 0.32 hp; D34 reproduce esos valores dentro del redondeo de tabla.
 
-La interpolación de Kφ no se usa: se toma el siguiente valor tabulado de `(D−d)/C`, de forma conservadora. La relación de velocidad debe caer en uno de los intervalos D45; fuera de ellos la capacidad no se evalúa. La referencia comercial también debe coincidir nominalmente con la geometría: para A51/A52 se compara el centro calculado con el centro real dentro de ±0.35 in (±8.89 mm), límite de tabla D21 para longitudes Hi-Power II de 35–85 in. Estar dentro de ese límite no sustituye el recorrido necesario para montaje, tensado y retensado.
+La interpolación de Kφ no se usa: se toma el siguiente valor tabulado de `(D−d)/C`, de forma conservadora. La relación de velocidad debe caer en uno de los intervalos D45; fuera de ellos la capacidad no se evalúa. La referencia de catálogo también debe coincidir nominalmente con la geometría: se compara el centro calculado con el centro real dentro de ±0.35 in (±8.89 mm), límite de tabla D21 para longitudes Hi-Power II de 35–85 in. Esta tolerancia se aplica a A43–A83; para A85–A180 no se declara compatibilidad ni capacidad final automática. Estar dentro del límite no sustituye el recorrido necesario para montaje, tensado y retensado.
 
 No se extrapolan estos factores a otras longitudes, secciones, familias ni fabricantes. La fórmula y factores de fabricante no constituyen una certificación de producto ni una selección final de Gates.
 
@@ -65,7 +65,7 @@ No se extrapolan estos factores a otras longitudes, secciones, familias ni fabri
 - No se calcula tensión inicial, tensión de ramal tenso/flojo completa, carga radial sobre ejes/rodamientos, vibración, resonancia, flexión inversa, fatiga, temperatura, contaminación, conductividad, tolerancias, desalineación ni protección de máquina.
 - El ángulo de contacto se informa; no se usa un factor universal para corregir capacidad.
 - Diámetros de referencia y longitud deben usar el sistema dimensional que corresponda al producto seleccionado. No se intercambian diámetro exterior, datum y primitivo.
-- La capacidad Gates se calcula automáticamente solo para las referencias verificadas Hi-Power II A51/A52 y sección A, mediante la ecuación D34 del manual y factores documentados. Para cualquier otra referencia, familia o fabricante, la capacidad permanece NO EVALUABLE salvo que el usuario introduzca un rating corregido y su fuente trazable.
+- La capacidad Gates se evalúa automáticamente para tamaños A43–A83 sección A, dentro de rangos documentados. A85–A180 no reciben verificación final de ajuste por falta de tolerancia D21 aplicable; se muestra NO EVALUABLE. Otros perfiles/familias requieren rating corregido y fuente trazable.
 
 ## 6. Fuentes
 
@@ -84,10 +84,10 @@ Referencias comerciales Gates verificadas: [A51 · producto 90022051](https://ww
 
 Caso base automatizado: P=2.2 kW, n₁=1450 rpm, d=100 mm, D=200 mm, C=500 mm, Ks=1.30, dos bandas. La longitud aproximada se calcula con la ecuación abierta y la velocidad de salida ideal es 725 rpm. La capacidad no se evalúa sin rating corregido y fuente.
 
-Las pruebas comparan longitud con cálculo independiente, invierten la longitud para recuperar centros, comprueban cierre potencia/fuerza, evalúan estados de capacidad, rechazan entradas no físicas, verifican secciones y mínimos de polea, y contrastan la ecuación Gates A51/A52 con un caso numérico reproducible y con la compatibilidad nominal de longitud.
+Las pruebas comparan longitud con cálculo independiente, invierten la longitud para recuperar centros, comprueban cierre potencia/fuerza, evalúan estados de capacidad, rechazan entradas no físicas, verifican secciones y mínimos de polea, y contrastan la ecuación Gates D34 con tabla 18, varios factores KL, tamaños de catálogo y límites de tolerancia.
 
 ## 8. Estado
 
-- Implementado: geometría, cinemática, Guiado/Avanzado, catálogo de perfiles, referencias A51/A52 y rating Gates documentado para esas dos referencias.
+- Implementado: geometría, cinemática, Guiado/Avanzado, catálogo de perfiles, tamaños Gates A43–A180 con KL, SKU oficiales A51/A52 y rating Gates D34 para A43–A83.
 - Validado técnicamente: CI `49322406326` SUCCESS; sintaxis y 15 pruebas del motor correctas, incluida la comparación independiente de D34 contra la tabla 18 Gates 14995-A.
 - Aceptado conjuntamente: pendiente validación funcional del usuario.
