@@ -72,3 +72,37 @@ test("bad geometry, Poisson and input parameters are rejected",()=>{
  assert.throws(()=>analyzePlate({...data,thicknessMm:300}),/espesor/);
  assert.throws(()=>analyzePlate({...data,terms:12}),/impar/);
 });
+
+test("rectangular patch covering full plate reproduces original full-pressure Navier solution",()=>{
+ const full=analyzePlate(data);
+ const patch=analyzePlate({...data,loadRegion:"patch",patchX1Mm:0,patchX2Mm:500,patchY1Mm:0,patchY2Mm:300});
+ const close=(x,y)=>assert.ok(Math.abs(x-y)<=1e-7*Math.max(1,Math.abs(y)),`${x} ≠ ${y}`);
+ close(patch.center.deflectionMm,full.center.deflectionMm);
+ close(patch.center.momentX_N,full.center.momentX_N);
+ close(patch.center.momentY_N,full.center.momentY_N);
+ close(patch.maxStress.vonMisesMPa,full.maxStress.vonMisesMPa);
+ close(patch.geometry.totalLoadN,full.geometry.totalLoadN);
+});
+test("centered uniform rectangular pressure patch has lower total load and deflection",()=>{
+ const full=analyzePlate(data);
+ const patch=analyzePlate({...data,loadRegion:"patch",patchX1Mm:125,patchX2Mm:375,patchY1Mm:75,patchY2Mm:225});
+ approx(patch.geometry.loadedAreaMm2,250*150);
+ approx(patch.geometry.totalLoadN,112.5);
+ assert.ok(patch.center.deflectionMm>0&&patch.center.deflectionMm<full.center.deflectionMm);
+ assert.equal(patch.input.loadRegion,"patch");
+ assert.equal(patch.result.thinPlateValid,true);
+});
+test("asymmetric patch load produces asymmetric responses at mirrored plate points",()=>{
+ const left=analyzePlate({...data,loadRegion:"patch",patchX1Mm:25,patchX2Mm:175,patchY1Mm:30,patchY2Mm:130});
+ const right=analyzePlate({...data,loadRegion:"patch",patchX1Mm:325,patchX2Mm:475,patchY1Mm:30,patchY2Mm:130});
+ approx(left.geometry.totalLoadN,right.geometry.totalLoadN);
+ assert.ok(Math.abs(left.center.deflectionMm-right.center.deflectionMm)<1e-6);
+ approx(left.maxDeflection.deflectionMm,right.maxDeflection.deflectionMm,1e-4);
+});
+test("invalid pressure patches and distribution names are rejected",()=>{
+ const patch={...data,loadRegion:"patch",patchX1Mm:125,patchX2Mm:375,patchY1Mm:75,patchY2Mm:225};
+ assert.throws(()=>analyzePlate({...patch,patchX2Mm:600}),/dentro de la placa/);
+ assert.throws(()=>analyzePlate({...patch,patchY2Mm:20}),/área positiva/);
+ assert.throws(()=>analyzePlate({...patch,patchX1Mm:""}),/valor válido/);
+ assert.throws(()=>analyzePlate({...patch,loadRegion:"point"}),/distribución de presión/);
+});
