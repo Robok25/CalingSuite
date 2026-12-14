@@ -1,4 +1,5 @@
 import {analyzeBeam} from "./beams.mjs";
+import {aiscWProfiles} from "./beams-catalog.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -14,7 +15,7 @@ export function mountBeams(root,notify=()=>{}){
  <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Geometría, sección y material</h2><small>ENTRADAS</small></div>
  <div class="field-grid bearing-fields">
   <label>Longitud total de la viga <span class="beam-unit">mm</span><input id="bmLength" data-length type="number" min=".1" step="any" value="3000"></label>
-  <label>Tipo de sección <span>GEOMETRÍA</span><select id="bmSection"><option value="rectangle" selected>Rectangular maciza</option><option value="ibeam">Sección I idealizada</option><option value="tube">Tubo rectangular</option><option value="circle">Circular maciza</option><option value="custom">Perfil comercial · propiedades de catálogo</option></select></label>
+  <label>Tipo de sección <span>GEOMETRÍA</span><select id="bmSection"><option value="rectangle" selected>Rectangular maciza</option><option value="ibeam">Sección I idealizada</option><option value="tube">Tubo rectangular</option><option value="circle">Circular maciza</option><option value="catalog">Perfil AISC W · catálogo inicial</option><option value="custom">Perfil comercial · propiedades manuales</option></select></label>
   <label>Material <span>CATÁLOGO DE REFERENCIA</span><select id="bmMaterial"><option value="a36" selected>Acero estructural ASTM A36</option><option value="a572">Acero ASTM A572 Grado 50</option><option value="custom">Personalizado / ficha técnica</option></select></label>
  </div>
  <div id="bmSectionFields" class="field-grid bearing-fields"></div>
@@ -50,7 +51,7 @@ export function mountBeams(root,notify=()=>{}){
  <p class="hint">Hipótesis: material homogéneo, elástico lineal e isotrópico; sección prismática constante; pequeñas deformaciones; flexión en un plano; sin deformación por cortante. No se evalúan pandeo lateral-torsional, pandeo local, cortante, conexiones, aplastamiento, vibración, fatiga, cargas dinámicas, torsión ni interacción biaxial. No sustituye el análisis estructural completo ni la revisión de un ingeniero responsable.</p></section>`;
  const $=s=>root.querySelector(s),toMM=v=>Number(v)*(unit==="in"?25.4:1),fromMM=v=>Number(v)/(unit==="in"?25.4:1),unitText=()=>unit;
  const sectionDefaults={
-  rectangle:{widthMm:100,depthMm:150},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:100,depthMm:150,thicknessMm:5},circle:{diameterMm:100},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"}
+  rectangle:{widthMm:100,depthMm:150},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:100,depthMm:150,thicknessMm:5},circle:{diameterMm:100},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"},catalog:{depthMm:207,inertiaMm4:25.8e6,sectionModulusMm3:249e3,areaMm2:3390,customLabel:"W8X18",profileId:"W8X18",source:"AISC Shapes Database v16.0"}
  };
  const sectionState={...sectionDefaults.rectangle};
  function renderSectionFields(){
@@ -59,11 +60,23 @@ export function mountBeams(root,notify=()=>{}){
    ibeam:[["Peralte total h","depthMm"],["Ancho de ala bf","flangeWidthMm"],["Espesor del alma tw","webThicknessMm"],["Espesor del ala tf","flangeThicknessMm"]],
    tube:[["Ancho exterior B","widthMm"],["Peralte exterior H","depthMm"],["Espesor t","thicknessMm"]],
    circle:[["Diámetro d","diameterMm"]],
-   custom:[["Peralte total h","depthMm"],["Inercia Ix","inertiaMm4","mm⁴"],["Módulo Sx","sectionModulusMm3","mm³"],["Área A (opcional)","areaMm2","mm²"],["Referencia del perfil","customLabel","text"]]
+   custom:[["Peralte total h","depthMm"],["Inercia Ix","inertiaMm4","mm⁴"],["Módulo Sx","sectionModulusMm3","mm³"],["Área A (opcional)","areaMm2","mm²"],["Referencia del perfil","customLabel","REFERENCIA"]],
+   catalog:[["Peralte total h","depthMm"],["Inercia Ix","inertiaMm4","mm⁴"],["Módulo Sx","sectionModulusMm3","mm³"],["Área A","areaMm2","mm²"],["Referencia","customLabel","REFERENCIA"]]
   }[type];
   sectionState[type]??={...sectionDefaults[type]};
-  $("#bmSectionFields").innerHTML=fields.map(([label,key,unitLabel])=>`<label>${label} <span>${unitLabel||((key==="inertiaMm4"||key==="sectionModulusMm3"||key==="areaMm2")?"PROPIEDAD DE CATÁLOGO":unit)}</span><input ${unitLabel==="text"?'type="text"':"type=\"number\""} id="bmSec_${key}" ${["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"].includes(key)?"data-length":""} step="any" value="${esc((["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"].includes(key)?fromMM(sectionState[type][key]??0):sectionState[type][key])??"")}" ${unitLabel==="text"?'':'min="0"'}></label>`).join("");
+  const lengthKeys=["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"];
+  const profileSelect=type==="catalog"?'<label>Perfil de referencia <span>AISC SHAPES DATABASE V16.0</span><select id="bmProfile">'+aiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+p.designation+'</option>').join("")+'</select></label>':"";
+  const fieldsHtml=fields.map(([label,key,unitLabel])=>{
+   const lengthKey=lengthKeys.includes(key),isText=key==="customLabel",value=lengthKey?fromMM(sectionState[type][key]??0):sectionState[type][key];
+   const suffix=unitLabel==="REFERENCIA"?"NOMBRE / IDENTIFICADOR":unitLabel||(lengthKey?unit:"PROPIEDAD DE CATÁLOGO");
+   return '<label>'+label+' <span class="'+(lengthKey?"beam-unit":"")+'">'+suffix+'</span><input '+(isText?'type="text"':'type="number"')+' id="bmSec_'+key+'" '+(lengthKey?"data-length ":"")+(type==="catalog"?"readonly ":"")+'value="'+esc(value??"")+'" '+(isText?"":"min="0" step="any"")+'></label>';
+  }).join("");
+  $("#bmSectionFields").innerHTML=profileSelect+fieldsHtml;
   if(type==="custom")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Ix y Sx deben corresponder al eje fuerte o débil que realmente trabaja. Las propiedades no se deducen del nombre del perfil.</p>');
+  if(type==="catalog"){
+   const p=aiscWProfiles.find(x=>x.id===sectionState.catalog.profileId)||aiscWProfiles[0];
+   $("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Masa lineal tabulada: <b>'+p.massKgPerM+' kg/m</b>. Fuente: <a href="'+p.sourceUrl+'" target="_blank" rel="noopener">AISC Shapes Database v16.0 · '+p.id+'</a>. Verifica disponibilidad y equivalencia con el proveedor local.</p>');
+  }
  }
  function renderSupports(){
   $("#bmSupports").innerHTML=supports.map((s,i)=>`<div class="beam-row"><label>Apoyo ${i+1} · X (${unit})<input type="number" min="0" step="any" data-bmsupport="${i}" value="${fmt(fromMM(s.x),2)}"></label><label>Condición<select data-bmstype="${i}"><option value="simple" ${s.type==="simple"?"selected":""}>Simple · giro libre</option><option value="fixed" ${s.type==="fixed"?"selected":""}>Empotrado · giro restringido</option></select></label><button type="button" class="remove-btn" data-bmremove-support="${i}">×</button></div>`).join("");
@@ -86,7 +99,7 @@ export function mountBeams(root,notify=()=>{}){
  function readSection(){
   const type=$("#bmSection").value,keys=Object.keys(sectionDefaults[type]);
   keys.forEach(key=>{const el=$("#bmSec_"+key);if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?toMM(el.value):Number(el.value)});
-  return {type,...sectionState[type],customLabel:sectionState[type].customLabel};
+  return {type:type==="catalog"?"custom":type,...sectionState[type],customLabel:sectionState[type].customLabel,source:type==="catalog"?"AISC Shapes Database v16.0":"manual"};
  }
  function readInput(){
   syncRows();const sec=readSection();
@@ -126,6 +139,7 @@ export function mountBeams(root,notify=()=>{}){
  renderSectionFields();renderSupports();renderPoints();renderDistributed();renderDiagram();
  $("#bmMaterial").addEventListener("change",()=>{const m=$("#bmMaterial").value;if(m==="a36"){$("#bmE").value=200;$("#bmFy").value=250;}else if(m==="a572"){$("#bmE").value=200;$("#bmFy").value=345;}else{$("#bmE").value="";$("#bmFy").value="";}invalidate();});
  $("#bmSection").addEventListener("change",()=>{renderSectionFields();invalidate();renderDiagram();});
+ $("#bmSectionFields").addEventListener("change",e=>{if(e.target.id==="bmProfile"){const p=aiscWProfiles.find(x=>x.id===e.target.value);if(p){sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:"AISC Shapes Database v16.0"};renderSectionFields();$("#bmSelfWeight").value=p.massKgPerM;invalidate();renderDiagram();}}});
  $("#bmGuided").addEventListener("click",()=>{mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;});
  $("#bmAdvanced").addEventListener("click",()=>{mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;});
  $("#bmMM").addEventListener("click",()=>changeUnit("mm"));$("#bmIN").addEventListener("click",()=>changeUnit("in"));
