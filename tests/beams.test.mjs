@@ -67,3 +67,13 @@ test("AISC W-shape catalog carries traceable SI properties and mass",()=>{
  assert.equal(r.section.label,"W8X18");
  assert.equal(r.warnings.some(x=>x.includes("introducidas manualmente")),false);
 });
+
+test("section-specific warnings are shown only for idealized I and tube geometries",()=>{
+ const rectangular=analyzeBeam(base);
+ assert.equal(rectangular.warnings.some(x=>x.includes("sección I idealizada")),false);
+ assert.equal(rectangular.warnings.some(x=>x.includes("tubo rectangular")),false);
+ const i=analyzeBeam({...base,section:{type:"ibeam",depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10}});
+ assert.equal(i.warnings.some(x=>x.includes("sección I idealizada")),true);
+ const tube=analyzeBeam({...base,section:{type:"tube",widthMm:100,depthMm:150,thicknessMm:5}});
+ assert.equal(tube.warnings.some(x=>x.includes("tubo rectangular")),true);
+});
