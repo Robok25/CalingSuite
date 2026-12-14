@@ -1,3 +1,4 @@
+import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace,getSharedMaterial} from "./material-link.mjs";
 import {analyzeColumn,columnSupportTypes,columnMaterials} from "./columns.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>{const n=Number(Number(v).toFixed(d));return(n===0?0:n).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});};
@@ -86,7 +87,27 @@ export function mountColumns(root,notify=()=>{}){
  $("#clSection").addEventListener("change",()=>{geometryFields();invalidate();drawing();});
  $("#clLength").addEventListener("input",()=>{readLength("length");invalidate();drawing();});
  $("#clSupport").addEventListener("change",()=>{$("#clKx").value=$("#clKy").value=columnSupportTypes.find(t=>t.id===$("#clSupport").value).K;showSupport();invalidate();drawing();});
- $("#clMaterial").addEventListener("change",()=>{const m=columnMaterials.find(t=>t.id===$("#clMaterial").value);if(m.id!=="custom"){$("#clE").value=m.EMPa;$("#clFy").value=m.FyMPa;}invalidate();drawing();});
+ addLibraryOptions($("#clMaterial"),{onlyStructural:true});
+ const activeMaterial=getSharedMaterial(),linkedChoice=sharedSelectionFor(true);
+ if(activeMaterial&&!linkedChoice){
+   let msg=document.createElement("p");msg.id="clLibraryNote";msg.className="hint";
+   msg.textContent="La selección global ("+activeMaterial.name+") no se aplicó: este modelo AISC E3 está limitado a aceros estructurales A36, A572 Gr.50 y A992. Conserva la selección estructural local.";
+   $("#clMaterial").closest("label").after(msg);
+ }else if(linkedChoice){
+   const m=linkedMaterial(linkedChoice);
+   if(m&&[...$("#clMaterial").options].some(o=>o.value===linkedChoice)){
+     $("#clMaterial").value=linkedChoice;$("#clE").value=String(m.E);$("#clFy").value=String(m.Fy);
+     const msg=document.createElement("p");msg.id="clLibraryNote";msg.className="hint";msg.textContent=linkedTrace(m);$("#clMaterial").closest("label").after(msg);
+   }
+ }
+ $("#clMaterial").addEventListener("change",()=>{
+   const linked=linkedMaterial($("#clMaterial").value),m=linked||columnMaterials.find(t=>t.id===$("#clMaterial").value);
+   if(linked){setSharedMaterial(linked);$("#clE").value=linked.E;$("#clFy").value=linked.Fy;}
+   else if(m&&m.id!=="custom"){$("#clE").value=m.EMPa;$("#clFy").value=m.FyMPa;}
+   $("#clLibraryNote")?.remove();
+   if(linked){const msg=document.createElement("p");msg.id="clLibraryNote";msg.className="hint";msg.textContent=linkedTrace(linked);$("#clMaterial").closest("label").after(msg);}
+   invalidate();drawing();
+ });
  ["clE","clFy","clOmega","clKx","clKy","clLoad"].forEach(id=>$("#"+id).addEventListener("input",()=>{invalidate();drawing();}));
  $("#clGuided").addEventListener("click",()=>setMode("guided"));$("#clAdvanced").addEventListener("click",()=>setMode("advanced"));
  $("#clMM").addEventListener("click",()=>changeUnit("mm"));$("#clIN").addEventListener("click",()=>changeUnit("in"));$("#clCalculate").addEventListener("click",calculate);
