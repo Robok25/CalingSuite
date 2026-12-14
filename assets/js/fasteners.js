@@ -1,4 +1,5 @@
 import {installFieldHelp} from './field-help.js';
+import {analyzeRectangularBoltGroup} from './bolt-group.mjs';
 import {mountFastenerJoint} from './fastener-joint.js';
 import {installTechnicalVisual} from './technical-visuals.js';
 const $=(r,s)=>r.querySelector(s);
@@ -24,7 +25,20 @@ export function mountFasteners(root,notify=()=>{}){
  <label><span>Área resistente As (mm²)</span><input id="ftArea" type="number" readonly></label>
  <label class="fastener-advanced-only"><span>Ubicación del plano cortante</span><select id="ftShearPlane"><option value="thread">Rosca en el plano cortante</option><option value="shank">Vástago liso en el plano cortante</option></select></label>
  <label><span>Área a cortante Av (mm²)</span><input id="ftShearArea" type="number" readonly></label></div>
- <p class="hint">El modelo supone tornillos idénticos, reparto uniforme y carga centrada. No representa grupos sometidos a momento ni uniones con contacto/deslizamiento.</p></section>
+ <p class="hint">En Guiado el reparto es uniforme y concéntrico. En Avanzado puede analizarse el cortante excéntrico de un grupo rectangular; no se verifica el comportamiento de placas, roscas ni deslizamiento.</p>
+ <div class="fastener-advanced-only" id="ftGroupControls" hidden><div class="section-head"><h2>Grupo de tornillos y cortante excéntrico</h2><small>AVANZADO · MODELO ELÁSTICO</small></div>
+ <div class="field-grid bearing-fields"><label>Método de reparto <span>SELECCIONA CONFIGURACIÓN</span><select id="ftGroupMethod"><option value="uniform">Reparto uniforme (sin momento)</option><option value="rectangle">Grupo rectangular · momento en plano Mz</option></select></label></div>
+ <div id="ftGroupExtra" hidden>
+ <div class="field-grid bearing-fields">
+ <label>Filas de tornillos <span>GEOMETRÍA</span><input id="ftRows" type="number" min="1" max="40" step="1" value="2"></label>
+ <label>Columnas de tornillos <span>GEOMETRÍA</span><input id="ftCols" type="number" min="1" max="40" step="1" value="2"></label>
+ <label>Separación horizontal Px <span>mm</span><input id="ftPitchX" type="number" min="0" step="any" value="80"></label>
+ <label>Separación vertical Py <span>mm</span><input id="ftPitchY" type="number" min="0" step="any" value="80"></label>
+ <label>Dirección del cortante <span>° DESDE +X, PLANO DE LA UNIÓN</span><input id="ftAngle" type="number" step="any" value="0"></label>
+ <label>Momento torsor Mz <span>N·m · CON SIGNO</span><input id="ftMz" type="number" step="any" value="0"></label>
+ </div>
+ <p class="hint">Se distribuye la fuerza cortante total y el momento dentro del plano de la unión entre pernos idénticos en filas y columnas simétricas. Se usa la fuerza máxima por tornillo; no representa un momento que abre/separa las placas ni la resistencia de la conexión completa.</p>
+ </div></div></section>
  <section class="panel shaft-inputs"><div class="section-head"><h2>02 · Propiedades del material</h2><small>CLASE DEL TORNILLO</small></div><div class="result-lines fastener-properties" id="ftProperties"></div><p class="hint">Valores mínimos de referencia para clases métricas de acero conforme a ISO 898-1. La comparación combinada contra Sp se presenta como criterio conservador adicional de esta herramienta; no debe interpretarse como una verificación combinada prescrita directamente por ISO 898-1. Confirma siempre la norma de suministro y el certificado del elemento real.</p></section>
  <section class="panel shaft-action"><div><b>Verificación de resistencia</b><p>Esfuerzos por tornillo, von Mises y factor de seguridad estático.</p></div><button type="button" class="primary-btn" id="fastenerCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="fastenerResults" aria-live="polite"></div>`;
  installTechnicalVisual(root,'fastener');
@@ -37,6 +51,13 @@ export function mountFasteners(root,notify=()=>{}){
   ftGrade:{title:'Clase de propiedad ISO 898-1',body:'Identifica la clase resistente del tornillo de acero. Debe coincidir con el marcado y certificado del sujetador real.'},
   ftArea:{title:'Área resistente a tracción (As)',body:'Área efectiva normalizada de la rosca que resiste la carga axial. Se calcula a partir de la designación y el paso de rosca.'},
   ftShearPlane:{title:'Ubicación del plano cortante',body:'Indica qué sección atraviesa el plano donde actúa el cortante: la zona roscada o el vástago liso. Selecciona según la geometría real de montaje.'},
+  ftGroupMethod:{title:"Distribución del cortante",body:"Uniforme si la fuerza pasa por el centroide. Para excentricidad en plano selecciona grupo rectangular."},
+  ftRows:{title:"Filas",body:"Número de filas iguales en la dirección Y. El producto filas × columnas debe coincidir con el número de tornillos."},
+  ftCols:{title:"Columnas",body:"Número de columnas iguales en la dirección X."},
+  ftPitchX:{title:"Paso horizontal Px",body:"Distancia horizontal entre columnas consecutivas en mm."},
+  ftPitchY:{title:"Paso vertical Py",body:"Distancia vertical entre filas consecutivas en mm."},
+  ftAngle:{title:"Dirección del cortante",body:"Ángulo de la fuerza cortante en el plano XY, medido desde +X en grados."},
+  ftMz:{title:"Momento Mz",body:"Momento externo respecto al centroide del grupo en N·m; representa el efecto torsor en el plano, incluyendo la excentricidad."},
   ftShearArea:{title:'Área resistente a cortante (Av)',body:'Área de la sección del tornillo que queda atravesada por el plano cortante. Depende de si el plano pasa por la rosca o por el vástago.'}
  });
  let unit='N',mode='guided',advancedShearPlane='thread';
