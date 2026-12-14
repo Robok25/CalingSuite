@@ -1,3 +1,4 @@
+import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace,getSharedMaterial} from './material-link.mjs';
 import {installFieldHelp} from './field-help.js';
 const $ = (s, root=document) => root.querySelector(s);
 const state = { unit:'mm', loads:[], supports:[] };
@@ -107,6 +108,16 @@ export function mountShaft(root,notify){
  <section class="panel"><h2>03 · Cargas aplicadas</h2><p class="hint">Fuerzas Fy y Fz en N; torque en N·m; fuerza axial en N. Convención de signos: positiva hacia +Y, +Z y +X.</p><div class="table-wrap"><table class="shaft-table"><thead><tr><th>X (<span class="unit-label">mm</span>)</th><th>Fy (N)</th><th>Fz (N)</th><th>T (N·m)</th><th>Fx (N)</th><th></th></tr></thead><tbody id="loadRows"></tbody></table></div><button type="button" class="subtle-btn" id="addLoad">＋ Agregar carga</button></section>
  <section class="panel shaft-action"><div><b>Modelo de análisis</b><p>Viga Euler–Bernoulli en dos planos independientes. Los apoyos simples restringen desplazamiento y permiten giro; los empotramientos restringen ambos.</p></div><button class="primary-btn" id="runShaft">CALCULAR Y VERIFICAR ↗</button></section>
  </div><section class="panel shaft-visual-panel"><div class="visual-heading"><div><div class="eyebrow">VISTA DINÁMICA DEL MODELO</div><h2>Representación del eje</h2><p class="hint">La geometría, los apoyos, las cotas y las cargas se actualizan al modificar los datos.</p></div><span class="visual-live"><i></i> EN VIVO</span></div><div id="shaftDrawing" class="shaft-drawing" role="img" aria-label="Diagrama técnico del eje con apoyos, cotas y cargas"></div><div class="visual-legend"><span><i class="legend-support"></i> Apoyos</span><span><i class="legend-force"></i> Fuerza Fy</span><span><i class="legend-force-z"></i> Fuerza Fz</span><span><i class="legend-torque"></i> Torque</span></div></section><div id="shaftResults"></div>`;
+ // Biblioteca central: conserva el catálogo anterior para no romper los ejemplos.
+ addLibraryOptions(root.querySelector('#shMaterial'));
+ const sharedChoice=sharedSelectionFor();
+ if(sharedChoice){
+   const select=root.querySelector('#shMaterial'),material=linkedMaterial(sharedChoice);
+   if(material&&[...select.options].some(o=>o.value===sharedChoice)){
+     select.value=sharedChoice;root.querySelector('#shE').value=inputNum(material.E/1000);root.querySelector('#shSy').value=inputNum(material.Fy);
+     const note=root.querySelector('.material-note');if(note)note.textContent=linkedTrace(material);
+   }
+ }
  installFieldHelp(root,{
   shMaterial:{title:'Material del eje',body:'Selecciona el material real o más cercano al componente. La selección propone propiedades elásticas y de resistencia; confirma condición, tratamiento y certificado.'},
   shL:{title:'Longitud del eje',body:'Distancia entre los extremos del modelo del eje. Las posiciones de apoyos y cargas se miden desde el extremo izquierdo.',example:'1000 mm.'},
@@ -163,8 +174,9 @@ export function mountShaft(root,notify){
  root.addEventListener('change',e=>{
   if(e.target.id==='shMaterial'){
    if(e.target.value==='custom')setShaftMode('advanced');
-   const material=MATERIALS[e.target.value];
-   if(material){$('#shE',root).value=material.E;$('#shSy',root).value=material.Sy;}else{$('#shE',root).value='';$('#shSy',root).value='';}
+   const linked=linkedMaterial(e.target.value),material=linked?{E:linked.E/1000,Sy:linked.Fy}:MATERIALS[e.target.value];
+   if(material){$('#shE',root).value=inputNum(material.E);$('#shSy',root).value=inputNum(material.Sy);}else{$('#shE',root).value='';$('#shSy',root).value='';}
+   if(linked){setSharedMaterial(linked);const note=root.querySelector('.material-note');if(note)note.textContent=linkedTrace(linked);}
    $('#shaftResults',root).innerHTML='';
   }
   if(e.target.dataset.support!==undefined)state.supports[+e.target.dataset.support].x=e.target.value===''?NaN:toMM(num(e.target.value));
