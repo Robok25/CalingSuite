@@ -38,6 +38,7 @@ content.addEventListener('input',event=>{
  if(!(field instanceof HTMLInputElement||field instanceof HTMLSelectElement||field instanceof HTMLTextAreaElement))return;
  if(field instanceof HTMLInputElement&&['button','submit','search','checkbox','radio'].includes(field.type))return;
  showStaleCalculationNotice();
+ queueMicrotask(refreshIfModuleRecalculated);
 });
 content.addEventListener('change',event=>{
  const field=event.target;
