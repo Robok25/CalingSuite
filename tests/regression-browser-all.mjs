@@ -31,6 +31,13 @@ try{
   await open("shaft");
   assert.equal(await page.locator("#shE").isVisible(),false);
   await click("runShaft");if(!(await output("shaftResults")).trim()){const debug=await page.evaluate(()=>({toast:[...document.querySelectorAll("[role=status],.toast,#toast")].map(x=>x.textContent),supports:document.querySelector("#supportRows")?.innerText,loads:document.querySelector("#loadRows")?.innerText,material:document.querySelector("#shMaterial")?.value,L:document.querySelector("#shL")?.value,d:document.querySelector("#shD")?.value,E:document.querySelector("#shE")?.value,Sy:document.querySelector("#shSy")?.value}));throw Error("No se produjo resultado de Ejes: "+JSON.stringify(debug));}await has("shaftResults",/von Mises|Factor de seguridad/);
+  await page.locator('[data-unit="in"]').click();
+  assert.ok(Math.abs(Number(await value("shL"))-1000/25.4)<.0001);
+  assert.ok(Math.abs(Number(await page.locator('[data-support="1"]').inputValue())-1000/25.4)<.0001);
+  await click("runShaft");await has("shaftResults",/von Mises|Factor de seguridad/);
+  await page.locator('[data-unit="mm"]').click();
+  assert.ok(Math.abs(Number(await value("shL"))-1000)<.001);
+  await click("runShaft");await has("shaftResults",/von Mises|Factor de seguridad/);
   await showMode("Avanzado");assert.equal(await page.locator("#shE").isVisible(),true);
   await showMode("Guiado");assert.equal(await page.locator("#shE").isVisible(),false);
  });
