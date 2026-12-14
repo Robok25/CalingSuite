@@ -23,6 +23,22 @@ export function getVBeltProfiles(manufacturer="gates",family="all",seriesId=null
  return [...new Set(series.flatMap(s=>s.profiles))].map(id=>({id,label:id,family:series.find(s=>s.profiles.includes(id)).family}));
 }
 export function getVBeltProfile(id,manufacturer="gates",seriesId=null){return getVBeltProfiles(manufacturer,"all",seriesId).find(p=>p.id===id)??null;}
+const minimumSheaveMm = {
+ gates: {"hi-power-ii":{A:76.2,B:137.16,C:228.6,D:330.2,E:533.4}},
+ optibelt: {"vb-sc":{"Y/6":28,"Z/10":50,"A/13":71,"B/17":112,"C/22":180,"D/32":355,"E/40":500}}
+};
+export function getVBeltMinimumSheave(manufacturer,seriesId,profile){
+ const value=minimumSheaveMm[manufacturer]?.[seriesId]?.[profile];
+ if(!value)return null;
+ return {diameterMm:value,basis:"datum",source:manufacturer==="gates"?"Gates Heavy Duty V-Belt Drive Design Manual, Table 8":"Optibelt VB S=C PLUS product range"};
+}
+export function getVerifiedVBeltProducts(manufacturer,seriesId,profile){
+ if(manufacturer!=="gates"||seriesId!=="hi-power-ii"||profile!=="A")return [];
+ return [
+  {part:"A51",productNumber:"90022051",insideLengthMm:1295,effectiveLengthMm:1344,outsideLengthMm:1346,url:"https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02051.html"},
+  {part:"A52",productNumber:"90022052",insideLengthMm:1321,effectiveLengthMm:1369,outsideLengthMm:1372,url:"https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02052.html"}
+ ];
+}
 export const vBeltCatalogMetadata={
  manufacturers:["Gates","Optibelt","Manual / otro fabricante"],
  standards:["ISO 4184:2025","ISO 4183:2026"],
