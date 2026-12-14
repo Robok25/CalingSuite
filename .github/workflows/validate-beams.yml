@@ -3,6 +3,12 @@ on:
   push:
     paths:
       - "assets/js/beams.mjs"
+      - "assets/js/beams.js"
+      - "assets/js/app.js"
+      - "assets/js/data.js"
+      - "assets/css/beams.css"
+      - "index.html"
+      - "sw.js"
       - "tests/beams.test.mjs"
       - ".github/workflows/validate-beams.yml"
   pull_request:
