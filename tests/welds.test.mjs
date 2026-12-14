@@ -30,7 +30,7 @@ test("Long weld length reduction is conservative and limited",()=>{
  assert.ok(Math.abs(b.geometry.beta-.6)<1e-12);
 });
 test("Invalid and missing load or geometry are rejected",()=>{
- assert.throws(()=>analyzeFilletWeld({...base,forceParallelKN:0}),/fuerza no nula/);
+ assert.throws(()=>analyzeFilletWeld({...base,forceParallelKN:0}),/fuerza o momento no nulo/);
  assert.throws(()=>analyzeFilletWeld({...base,forceParallelKN:""}),/fuerza paralela/);
  assert.throws(()=>analyzeFilletWeld({...base,legMm:-2}),/filete/);
  assert.throws(()=>analyzeFilletWeld({...base,weldCount:1.5}),/número entero/);
@@ -43,4 +43,31 @@ test("Cataloged consumables are ordered and have physical strengths",()=>{
 test("A partial metal pass does not imply complete weld connection certification",()=>{
  const r=analyzeFilletWeld(base);
  assert.ok(r.warnings.some(w=>w.includes("metal base")));
+});
+
+test("elastic two-line weld group polar inertia equals analytical line integral",()=>{
+ const g=analyzeFilletWeld({...base,forceParallelKN:0,forceTransverseKN:0,inPlaneMomentNm:100,weldSpacingMm:50});
+ const a=5/Math.sqrt(2);
+ const expectedJ=a*(2*100**3/12+100*50**2/2);
+ assert.ok(Math.abs(g.geometry.polarMomentMm4-expectedJ)<1e-6);
+ const cornerX=50,cornerY=25;
+ const expectedStress=100000*Math.hypot(cornerX,cornerY)/expectedJ;
+ assert.ok(Math.abs(g.performance.stressMPa-expectedStress)<1e-8);
+ assert.ok(Math.abs(g.performance.directStressMPa)<1e-12);
+});
+test("torsional moment increases peak stress for horizontal lines and may fail metal",()=>{
+ const noMoment=analyzeFilletWeld({...base,weldSpacingMm:50});
+ const moment=analyzeFilletWeld({...base,weldSpacingMm:50,inPlaneMomentNm:2000});
+ assert.ok(moment.performance.stressMPa>noMoment.performance.stressMPa);
+ assert.ok(moment.geometry.polarMomentMm4>0);
+ assert.ok(moment.performance.utilization>noMoment.performance.utilization);
+});
+test("equal zero moment retains all previous direct load results",()=>{
+ const a=analyzeFilletWeld(base),b=analyzeFilletWeld({...base,inPlaneMomentNm:0,weldSpacingMm:120});
+ assert.ok(Math.abs(a.performance.stressMPa-b.performance.stressMPa)<1e-12);
+ assert.ok(Math.abs(a.performance.capacityKN-b.performance.capacityKN)<1e-12);
+});
+test("a nonzero moment on multiple coincident welds is not evaluated",()=>{
+ assert.throws(()=>analyzeFilletWeld({...base,inPlaneMomentNm:300,weldSpacingMm:0}),/separación/);
+ assert.throws(()=>analyzeFilletWeld({...base,inPlaneMomentNm:300,weldSpacingMm:""}),/separación/);
 });
