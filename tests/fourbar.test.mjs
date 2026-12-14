@@ -66,3 +66,33 @@ test("singular alignment is not represented as valid angular rates",()=>{
  assert.equal(r.current.kinematicsEvaluable,false);
  assert.ok(r.status.includes("NO EVALUABLE"));
 });
+
+test("arbitrary point P on the coupler has rigid-body velocity and acceleration",()=>{
+ const k=analyzeFourBar({...base,couplerPointAlongMm:70,couplerPointOffsetMm:25});
+ const p=k.current;
+ const c=p.cVec,L=Math.hypot(c.x,c.y);
+ const rx=70*c.x/L-25*c.y/L,ry=70*c.y/L+25*c.x/L;
+ const nearPoint=(a,b)=>assert.ok(Math.abs(a-b)<1e-6,`${a} != ${b}`);
+ nearPoint(p.pointP.x,p.A.x+rx);nearPoint(p.pointP.y,p.A.y+ry);
+ const omega=p.couplerAngularVelocityRadPerS,alpha=p.couplerAngularAccelerationRadPerS2;
+ const ax=p.inputPointAccelerationMmPerS2.x,ay=p.inputPointAccelerationMmPerS2.y;
+ const vx=p.inputPointVelocityMmPerS.x,vy=p.inputPointVelocityMmPerS.y;
+ nearPoint(p.pointVelocityMmPerS.x,vx-omega*ry);
+ nearPoint(p.pointVelocityMmPerS.y,vy+omega*rx);
+ nearPoint(p.pointAccelerationMmPerS2.x,ax-alpha*ry-omega**2*rx);
+ nearPoint(p.pointAccelerationMmPerS2.y,ay+alpha*rx-omega**2*ry);
+});
+test("point P fixed at A has exactly the input pin kinematics",()=>{
+ const r=analyzeFourBar({...base,couplerPointAlongMm:0,couplerPointOffsetMm:0});
+ const p=r.current;
+ assert.deepEqual(p.pointP,p.A);
+ assert.deepEqual(p.pointVelocityMmPerS,p.inputPointVelocityMmPerS);
+ assert.deepEqual(p.pointAccelerationMmPerS2,p.inputPointAccelerationMmPerS2);
+});
+test("changing a coupler point does not modify mechanical closure or angular kinematics",()=>{
+ const a=analyzeFourBar(base),b=analyzeFourBar({...base,couplerPointAlongMm:30,couplerPointOffsetMm:-40});
+ const nearPoint=(x,y)=>assert.ok(Math.abs(x-y)<1e-9);
+ nearPoint(a.current.B.x,b.current.B.x);nearPoint(a.current.B.y,b.current.B.y);
+ nearPoint(a.current.couplerAngularVelocityRadPerS,b.current.couplerAngularVelocityRadPerS);
+ nearPoint(a.current.outputAngularVelocityRadPerS,b.current.outputAngularVelocityRadPerS);
+});
