@@ -33,7 +33,7 @@ Para transmisión abierta, diámetros de referencia d y D (D ≥ d) y distancia 
 - Potencia de diseño: Pd = P·Ks.
 - Capacidad total comparada: Pcap = número de bandas × potencia admisible corregida por banda.
 
-Si se especifica una longitud de banda, la ecuación aproximada se invierte para calcular una distancia nominal compatible. Las ecuaciones son predimensionamiento; para fabricación/compra se debe usar la longitud de referencia y tolerancias de la norma/fabricante.
+Si se especifica una longitud datum de banda, la ecuación aproximada se invierte para calcular una distancia nominal compatible. La entrada avanzada es longitud datum, no longitud efectiva. Las longitudes efectivas de las fichas comerciales se muestran como datos independientes; no se convierten ni se usan para recalcular centros sin una relación dimensional documentada para esa sección y sistema de poleas. Las ecuaciones son predimensionamiento; para fabricación/compra se debe usar la longitud de referencia y tolerancias de la norma/fabricante.
 
 ## 4. Criterios de evaluación
 
@@ -48,7 +48,7 @@ Para Gates Hi-Power II se incorporan los mínimos recomendados de diámetro datu
 
 ### Referencias comerciales verificadas
 
-Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con longitudes interior, efectiva y exterior según fichas oficiales. Son referencias verificadas de muestra, no un catálogo exhaustivo ni una declaración automática de compatibilidad con la longitud calculada. La longitud geométrica de la ecuación corresponde a la línea datum; la ficha comercial publica distintos sistemas de longitud. El módulo muestra las medidas por separado y no convierte ni sustituye una por otra.
+Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con longitudes interior, efectiva y exterior según fichas oficiales. Son referencias verificadas de muestra, no un catálogo exhaustivo ni una declaración automática de compatibilidad con la longitud calculada. La longitud geométrica de la ecuación corresponde a la línea datum; la ficha comercial publica distintos sistemas de longitud. El módulo muestra las medidas por separado y no convierte ni sustituye una por otra. Seleccionar A51/A52 es informativo: no vincula todavía esa referencia con la geometría ni garantiza que sea la longitud comercial adecuada para los centros calculados.
 
 ## 5. Hipótesis y limitaciones
 
