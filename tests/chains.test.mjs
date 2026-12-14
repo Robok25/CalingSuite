@@ -88,3 +88,20 @@ test("measured elongation is reported but not assigned a generic pass/fail crite
 // Regression rerun after exposing the catalog-capacity field in results.
 
 // Final regression trigger after preserving values across Guiado/Avanzado.
+
+test("Tsubaki RS08B catalog returns the official 19-tooth, 1450 rpm, lubrication-B rating",()=>{
+ const model=getTsubakiChainModel("RS08B","bs-din");
+ assert.equal(model.pitchMm,12.7);
+ const rating=lookupTsubakiChainPower({model:"RS08B",smallTeeth:19,inputRPM:1450,lubrication:"B",strands:1});
+ assert.equal(rating.tableRPM,1400);
+ assert.equal(rating.ratedPowerKW,9.43);
+ assert.match(rating.source,/Tsubaki/);
+});
+test("Tsubaki multi-strand factors follow the published table and unsupported combinations stay unevaluable",()=>{
+ const two=lookupTsubakiChainPower({model:"RS08B",smallTeeth:19,inputRPM:1450,lubrication:"B",strands:2});
+ assert.ok(Math.abs(two.ratedPowerKW-16.031)<1e-12);
+ assert.equal(lookupTsubakiChainPower({model:"RS08B",smallTeeth:20,inputRPM:1450,lubrication:"B",strands:1}),null);
+ assert.equal(lookupTsubakiChainPower({model:"RS08B",smallTeeth:19,inputRPM:1450,lubrication:"AII",strands:1}),null);
+ assert.equal(lookupTsubakiChainPower({model:"RS08B",smallTeeth:19,inputRPM:500,lubrication:"B",strands:1}),null);
+ assert.equal(lookupTsubakiChainPower({model:"RS10B",smallTeeth:19,inputRPM:1450,lubrication:"B",strands:1}),null);
+});
