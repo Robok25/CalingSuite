@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {openBeltLength,centerDistanceFromBeltLength,calculateVBeltDrive,calculateGatesHiPowerIIRating} from "../assets/js/belts.mjs";
-import {getVerifiedVBeltProducts} from "../assets/js/belts-catalog.mjs";
 import {getVBeltProfile,getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from "../assets/js/belts-catalog.mjs";
 const base={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,centerDistanceMm:500,serviceFactor:1.3,beltCount:2};
 test("open belt length matches independent geometry",()=>{
