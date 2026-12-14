@@ -30,11 +30,11 @@ La correlación Sut=A/dᵐ usa d en mm y constantes tabuladas del NCEES FE Refer
 | Cromo-vanadio | ASTM A232 | 1790 | 0.155 | 0.50 | 0.8–11.1 mm |
 | Cromo-silicio | ASTM A401 | 1960 | 0.091 | 0.50 | 1.6–9.5 mm |
 
-Los rangos se presentan como referencia de la tabla consultada y no sustituyen la disponibilidad del fabricante.
+Los rangos se presentan como referencia de la tabla consultada y no sustituyen la disponibilidad del fabricante. El motor impide emitir un CUMPLE global si el diámetro elegido queda fuera del intervalo de la correlación de resistencia del material.
 
 ## Criterios y estados
 - CUMPLE · VERIFICACIÓN PARCIAL: el FS estático a altura sólida alcanza el objetivo ingresado, no se detecta riesgo en el cribado de pandeo y no hay contacto de espiras a la longitud instalada.
-- NO CUMPLE · VERIFICACIÓN PARCIAL: falla al menos una de esas verificaciones.
+- NO CUMPLE · VERIFICACIÓN PARCIAL: falla al menos una de esas verificaciones.\n- NO EVALUABLE · FUERA DE RANGO: la geometría queda fuera del intervalo de referencia o el diámetro no corresponde al rango del material.
 - El índice C de 4 a 12 y los límites geométricos de EN 13906-1 se informan como rango de aplicación/referencia, no como certificación de conformidad.
 - Reserva hasta altura sólida inferior al 15% de la compresión de trabajo genera advertencia, no un rechazo normativo.
 - El FS objetivo predeterminado 1.2 es una propuesta de predimensionamiento editable, no un mínimo universal de norma.
@@ -56,4 +56,4 @@ Los rangos se presentan como referencia de la tabla consultada y no sustituyen l
 5. AmesWeb, *Compression Spring Formulas*. https://amesweb.info/MechanicalSprings/compression-spring-formulas.aspx. Relación de cribado de estabilidad/pandeo según condiciones de apoyo.
 
 ## Validación automatizada
-Pruebas: geometría y altura sólida, rigidez/fuerza, esfuerzo Wahl, proporcionalidad fuerza-deflexión, tratamiento de extremos, respuesta del cribado de pandeo, rechazo de contacto sólido, límites geométricos y límites de diámetro de alambre por material.
+Pruebas automatizadas: geometría y altura sólida, rigidez/fuerza, esfuerzo Wahl, proporcionalidad fuerza-deflexión, tratamiento de extremos, respuesta del cribado de pandeo, rechazo de contacto sólido, límites geométricos y límites de diámetro de alambre por material (8 pruebas).
