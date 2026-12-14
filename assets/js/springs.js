@@ -3,21 +3,21 @@ import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountSprings(root,notify=()=>{}){
  root._springsController?.abort();const controller=new AbortController();root._springsController=controller;const signal=controller.signal;
- let mode="guided",lastResult=null;
+ let mode="guided",lastResult=null,unit="mm";
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ELEMENTOS ELÁSTICOS</div><h1 class="view-title">Resortes</h1><p class="view-copy">Predimensionamiento y verificación estática de resortes helicoidales cilíndricos de compresión.</p></div><span class="banner-tag">MÓDULO 07</span></div>
  <div class="mechanical-banner"><div><b>Alcance de esta etapa</b><p>Resortes de compresión de alambre redondo, sección circular y característica aproximadamente lineal. Extensión, torsión, alambre rectangular y análisis de fatiga se desarrollarán por separado.</p></div><span class="banner-tag">PREDIMENSIONAMIENTO</span></div>
- <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" id="spGuided">Guiado</button><button type="button" class="unit-option" id="spAdvanced">Avanzado</button></div><small>Dimensiones en mm · fuerza en N · esfuerzo en MPa · rigidez en N/mm</small></div>
+ <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" id="spGuided">Guiado</button><button type="button" class="unit-option" id="spAdvanced">Avanzado</button></div><span>Unidades</span><div class="unit-switch"><button type="button" class="unit-option active" id="spUnitMM">mm</button><button type="button" class="unit-option" id="spUnitIN">in</button></div><small>Fuerza en N · esfuerzo en MPa · rigidez en N por unidad de longitud</small></div>
  <div class="chain-layout spring-layout">
  <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Datos del resorte</h2><small>ENTRADAS</small></div>
  <p class="chain-intro">Introduce las dimensiones del resorte y la longitud que tendrá instalado. Si no conoces las propiedades del alambre, selecciona un material común; los valores estimados se identifican como tales y pueden editarse en Avanzado.</p>
  <div class="field-grid bearing-fields">
   <label>Material del alambre <span>CATÁLOGO DE REFERENCIA</span><select id="spMaterial"></select></label>
-  <label>Diámetro del alambre <span>mm</span><input id="spWire" type="number" min=".1" step="any" value="3"></label>
-  <label>Diámetro exterior del resorte <span>mm</span><input id="spOuter" type="number" min=".2" step="any" value="30"></label>
+  <label>Diámetro del alambre <span class="spring-length-unit">mm</span><input id="spWire" type="number" min=".1" step="any" value="3"></label>
+  <label>Diámetro exterior del resorte <span class="spring-length-unit">mm</span><input id="spOuter" type="number" min=".2" step="any" value="30"></label>
   <label>Espiras activas <span>PROPUESTO · EDITABLE</span><input id="spActive" type="number" min="2" step="1" value="8"></label>
-  <label>Longitud libre (sin carga) <span>mm</span><input id="spFree" type="number" min=".1" step="any" value="70"></label>
-  <label>Longitud instalada <span>mm</span><input id="spWorking" type="number" min=".1" step="any" value="60"></label>
+  <label>Longitud libre (sin carga) <span class="spring-length-unit">mm</span><input id="spFree" type="number" min=".1" step="any" value="70"></label>
+  <label>Longitud instalada <span class="spring-length-unit">mm</span><input id="spWorking" type="number" min=".1" step="any" value="60"></label>
   <label>Configuración de extremos <span>PROPUESTA</span><select id="spEnds"><option value="squared-ground" selected>Cerrado, escuadrado y rectificado</option><option value="squared">Cerrado / escuadrado</option><option value="plain-ground">Simple rectificado</option><option value="plain">Simple</option></select></label>
   <label>Factor de seguridad objetivo <span>PROPUESTO · EDITABLE</span><input id="spTargetFS" type="number" min=".1" step=".1" value="1.2"></label>
  </div>
@@ -56,6 +56,9 @@ export function mountSprings(root,notify=()=>{}){
  </ul>
  <p class="hint">La salida es una verificación estática parcial. No evalúa fatiga, vida en ciclos, resonancia, relajación, temperatura, corrosión, recubrimientos, tolerancias, tensiones residuales, asentamiento ni efectos de fabricación. La constante de material debe confirmarse con el proveedor. No constituye certificación normativa ni plano de fabricación.</p></section>`;
  const $=s=>root.querySelector(s);
+ const toMm=value=>Number(value)*(unit==="in"?25.4:1);
+ const lengthValue=(value,d=2)=>fmt(Number(value)/(unit==="in"?25.4:1),d)+" "+unit;
+ const rateValue=value=>fmt(Number(value)*(unit==="in"?25.4:1),3)+" N/"+unit;
  installFieldHelp(root,{
   spMaterial:{title:"Material del alambre",body:"El material selecciona una correlación aproximada de resistencia y valores elásticos típicos. Confirma siempre el grado exacto y el certificado del proveedor."},
   spWire:{title:"Diámetro del alambre",body:"Espesor del alambre que forma la hélice. Influye fuertemente en la rigidez y en el esfuerzo del resorte."},
@@ -82,9 +85,19 @@ export function mountSprings(root,notify=()=>{}){
   mode=next;$("#spGuided").classList.toggle("active",mode==="guided");$("#spAdvanced").classList.toggle("active",mode==="advanced");$("#spAdvancedFields").hidden=mode!=="advanced";
  }
  $("#spGuided").addEventListener("click",()=>setMode("guided"),{signal});$("#spAdvanced").addEventListener("click",()=>setMode("advanced"),{signal});
+ $("#spUnitMM").addEventListener("click",()=>setUnits("mm"),{signal});$("#spUnitIN").addEventListener("click",()=>setUnits("in"),{signal});
+ function setUnits(next){
+  if(next===unit)return;
+  const factor=next==="in"?1/25.4:25.4;
+  ["spWire","spOuter","spFree","spWorking"].forEach(id=>{const field=$("#"+id);field.value=fmt(Number(field.value)*factor,4);});
+  unit=next;$("#spUnitMM").classList.toggle("active",unit==="mm");$("#spUnitIN").classList.toggle("active",unit==="in");
+  root.querySelectorAll(".spring-length-unit").forEach(node=>node.textContent=unit);
+  if(lastResult)renderResult(lastResult);else drawSpring(readInput());
+ }
+
  function readInput(){
   const m=material();
-  return {wireDiameterMm:$("#spWire").value,outerDiameterMm:$("#spOuter").value,activeCoils:$("#spActive").value,freeLengthMm:$("#spFree").value,workingLengthMm:$("#spWorking").value,endType:$("#spEnds").value,targetSafetyFactor:$("#spTargetFS").value,
+  return {wireDiameterMm:toMm($("#spWire").value),outerDiameterMm:toMm($("#spOuter").value),activeCoils:$("#spActive").value,freeLengthMm:toMm($("#spFree").value),workingLengthMm:toMm($("#spWorking").value),endType:$("#spEnds").value,targetSafetyFactor:$("#spTargetFS").value,
    shearModulusMPa:mode==="advanced"?$("#spG").value:m.G,elasticModulusMPa:mode==="advanced"?$("#spE").value:m.E,
    tensileA:mode==="advanced"?$("#spA").value:m.A,tensileExponent:mode==="advanced"?$("#spM").value:m.m,shearYieldRatio:mode==="advanced"?$("#spYieldRatio").value:m.shearYieldRatio,materialMinWireMm:m.minWireMm,materialMaxWireMm:m.maxWireMm,
    supportCondition:mode==="advanced"?$("#spSupport").value:"fixed-fixed"};
