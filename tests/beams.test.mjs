@@ -44,3 +44,14 @@ test("invalid unstable support arrangement and invalid section are rejected",()=
  assert.throws(()=>analyzeBeam({...base,supports:[{x:0,type:"simple"}]}),/un solo apoyo necesita un empotramiento/);
  assert.throws(()=>analyzeBeam({...base,section:{type:"tube",widthMm:50,depthMm:50,thicknessMm:30}}),/espesor del tubo/);
 });
+
+test("self-weight is converted to a full-span distributed load",()=>{
+ const r=analyzeBeam({...base,pointLoads:[],distributedLoads:[],selfWeightKgPerM:100});
+ const q=100*9.80665/1000;
+ assert.ok(Math.abs(r.loads.totalAppliedN-100*9.80665*3)<1e-6);
+ assert.ok(Math.abs(r.reactions[0].verticalN-r.loads.totalAppliedN/2)<1e-5);
+ assert.ok(Math.abs(r.performance.maxMomentKNm-q*3**2/8)<.002);
+});
+test("an unloaded beam cannot be reported as passing",()=>{
+ assert.throws(()=>analyzeBeam({...base,pointLoads:[],distributedLoads:[]}),/Introduce al menos una carga/);
+});
