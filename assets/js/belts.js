@@ -45,7 +45,7 @@ export function mountBelts(root,notify=()=>{}){
  <div id="beltError" class="chain-error" hidden></div>
  </section>
  <section class="panel chain-visual-panel"><div class="section-head"><h2>03 · Esquema de transmisión</h2><small>GEOMETRÍA IDEALIZADA</small></div>
- <div class="chain-svg-wrap"><svg viewBox="0 0 620 270" role="img" aria-label="Dos poleas conectadas por banda trapezoidal"><path d="M145 55 H475 A80 80 0 0 1 475 215 H145 A80 80 0 0 1 145 55" fill="none" stroke="#f59a61" stroke-width="9"/><circle cx="145" cy="135" r="80" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/><circle cx="475" cy="135" r="80" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/><circle cx="145" cy="135" r="58" fill="none" stroke="#506879" stroke-width="2" stroke-dasharray="4 4"/><circle cx="475" cy="135" r="58" fill="none" stroke="#506879" stroke-width="2" stroke-dasharray="4 4"/><circle cx="145" cy="135" r="7" fill="#f59a61"/><circle cx="475" cy="135" r="7" fill="#f59a61"/><path d="M145 35 V18 M475 35 V18 M145 12 H475" stroke="#91a7b8" stroke-width="1.4" fill="none"/><path d="M145 8 l7 4 -7 4 M475 8 l-7 4 7 4" stroke="#91a7b8" fill="none"/><text x="310" y="5" text-anchor="middle" fill="#b6c5d1" font-size="12">C · DISTANCIA ENTRE CENTROS</text><text x="145" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">d · POLEA MOTRIZ</text><text x="475" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">D · POLEA CONDUCIDA</text><text x="310" y="263" text-anchor="middle" fill="#91a1b0" font-size="10">Esquema no a escala · transmisión abierta</text></svg></div>
+ <div class="chain-svg-wrap"><svg id="beltDiagram" viewBox="0 0 620 270" role="img" aria-label="Geometría proporcional de dos poleas y banda trapezoidal"></svg></div>
  <div class="chain-visual-legend"><span><i class="chain-dot"></i>Banda trapezoidal</span><span><i class="chain-dot chain-dot-metal"></i>Poleas acanaladas</span></div>
  <div class="chain-result" id="beltResult" aria-live="polite"><div class="chain-result-empty">Introduce los datos y pulsa <b>Calcular y verificar</b>.</div></div>
  </section></div>
@@ -64,7 +64,24 @@ export function mountBelts(root,notify=()=>{}){
   <li><a href="https://media-pim.rubix.com/medias/technical_datasheet/96/53/1300000135396/Optibelt_V_Belt_2.pdf?attachment=true&v=230512223902+0200" target="_blank" rel="noopener">Optibelt · perfiles y dimensiones de sección</a> — designaciones clásicas Y/6, Z/10, A/13, B/17, C/22, D/32, E/40 y estrechas SPZ–SPC.</li>
  </ul>
  <p class="hint">Esta etapa no evalúa tensión inicial, carga radial completa en ejes/rodamientos, deslizamiento, creep, fatiga, temperatura, contaminación, vibración, tolerancias, alineación ni seguridad de máquina. No equivale a una selección final del fabricante.</p></section>`;
+
  const $=s=>root.querySelector(s);
+ function drawBeltDiagram(d,D){
+  const x1=145,x2=475,y=135,scale=76/D,R=D*scale,r=d*scale,C=x2-x1,a=Math.asin((R-r)/C);
+  const sx=x1+r*Math.sin(a),sy=y-r*Math.cos(a),lx=x2+R*Math.sin(a),ly=y-R*Math.cos(a);
+  const lxb=x2-R*Math.sin(a),lyb=y+R*Math.cos(a),sxb=x1-r*Math.sin(a),syb=y+r*Math.cos(a);
+  const svg=$('#beltDiagram');
+  svg.innerHTML='<path d="M '+sx+' '+sy+' L '+lx+' '+ly+' A '+R+' '+R+' 0 0 1 '+lxb+' '+lyb+' L '+sxb+' '+syb+' A '+r+' '+r+' 0 0 1 '+sx+' '+sy+'" fill="none" stroke="#f59a61" stroke-width="9" stroke-linejoin="round"/>'+
+   '<circle cx="'+x1+'" cy="'+y+'" r="'+r+'" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/><circle cx="'+x2+'" cy="'+y+'" r="'+R+'" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/>'+
+   '<circle cx="'+x1+'" cy="'+y+'" r="5" fill="#f59a61"/><circle cx="'+x2+'" cy="'+y+'" r="5" fill="#f59a61"/>'+
+   '<path d="M '+x1+' 38 V 18 M '+x2+' 38 V 18 M '+x1+' 12 H '+x2+'" stroke="#91a7b8" fill="none"/>'+
+   '<text x="310" y="9" text-anchor="middle" fill="#b6c5d1" font-size="12">C · CENTROS</text>'+
+   '<path d="M '+x1+' '+(y-r-8)+' V '+(y-r-22)+' M '+(x1-5)+' '+(y-r-22)+' H '+(x1+5)+'" stroke="#91a7b8" fill="none"/>'+
+   '<text x="'+x1+'" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">d = '+d.toFixed(1)+' mm</text>'+
+   '<text x="'+x2+'" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">D = '+D.toFixed(1)+' mm</text>'+
+   '<text x="310" y="263" text-anchor="middle" fill="#91a1b0" font-size="10">Diámetros proporcionales · transmisión abierta</text>';
+ }
+
  function fillSeries(){
   const list=getVBeltSeries($('#btManufacturer').value).series;
   $('#btSeries').innerHTML=list.map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('');
@@ -89,6 +106,7 @@ export function mountBelts(root,notify=()=>{}){
    const serviceFactor=mode==='guided'?Number($('#btDuty').value):Number($('#btService').value);
    const beltCount=Number($('#btCountGuided').value||1);
    const result=calculateVBeltDrive({powerKW:$('#btPower').value,inputRPM:$('#btRPM').value,smallDatumMm:$('#btSmall').value,largeDatumMm:$('#btLarge').value,centerDistanceMm:$('#btCenter').value,beltLengthMm:mode==='advanced'?$('#btLength').value:'',serviceFactor,beltCount,ratedPowerPerBeltKW:mode==='advanced'?$('#btRating').value:'',ratingSource:mode==='advanced'?$('#btSource').value:'',minimumSheaveMm:getVBeltMinimumSheave($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value)?.diameterMm??''});
+   drawBeltDiagram(result.geometry.smallDatumMm,result.geometry.largeDatumMm);
    const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent,series=$('#btSeries').selectedOptions[0].textContent,product=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,profile).find(x=>x.part===$('#btProduct').value),part=product?.part||$('#btPart').value.trim();
    const capacity=result.capacity.capacityEvaluable?result.capacity.passes?'CUMPLE':'NO CUMPLE':'NO EVALUABLE';
    const state=result.capacity.capacityEvaluable?(result.capacity.passes?'good':'bad'):'warn';
