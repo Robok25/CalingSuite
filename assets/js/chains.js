@@ -24,7 +24,7 @@ export function mountChains(root,notify=()=>{}){
 <div class="field-grid bearing-fields">
  <label>Potencia transmitida <span>kW</span><input id="chPower" type="number" min=".001" step="any" value="2.2"></label>
  <label>Velocidad del eje motriz <span>rpm</span><input id="chRPM" type="number" min=".1" step="any" value="1450"></label>
- <label>Paso de cadena (p) <span>mm</span><select id="chPitch"><option value="6.35">6.35 · 1/4 in</option><option value="8">8 mm</option><option value="9.525">9.525 · 3/8 in</option><option selected value="12.7">12.70 · 1/2 in</option><option value="15.875">15.875 · 5/8 in</option><option value="19.05">19.05 · 3/4 in</option><option value="25.4">25.40 · 1 in</option><option value="31.75">31.75 · 1 1/4 in</option><option value="38.1">38.10 · 1 1/2 in</option><option value="50.8">50.80 · 2 in</option></select></label>
+ <label>Paso de cadena (p) <span>mm</span><select id="chPitch"><option value="6.35">6.35 · 1/4 in</option><option value="8">8 mm</option><option value="9.525">9.525 · 3/8 in</option><option selected value="12.7">12.70 · 1/2 in</option><option value="15.875">15.875 · 5/8 in</option><option value="19.05">19.05 · 3/4 in</option><option value="25.4">25.40 · 1 in</option><option value="31.75">31.75 · 1 1/4 in</option><option value="38.1">38.10 · 1 1/2 in</option><option value="44.45">44.45 · 1 3/4 in</option><option value="50.8">50.80 · 2 in</option><option value="57.15">57.15 · 2 1/4 in</option><option value="63.5">63.50 · 2 1/2 in</option><option value="76.2">76.20 · 3 in</option><option value="88.9">88.90 · 3 1/2 in</option></select></label>
  <label>Dientes del piñón (z₁) <span>dientes</span><input id="chZ1" type="number" min="5" max="120" step="1" value="19"></label>
  <label>Dientes de la catarina (z₂) <span>dientes</span><input id="chZ2" type="number" min="5" max="150" step="1" value="57"></label>
  <label>Distancia entre centros <span>mm</span><input id="chCenter" type="number" min="1" step="any" value="500"></label>
@@ -40,8 +40,8 @@ export function mountChains(root,notify=()=>{}){
    <label>Longitud medida para inspección <span>mm</span><input id="chMeasured" type="number" min=".1" step="any" placeholder="Opcional"></label>
    <label>Pasos incluidos en medición <span>—</span><input id="chMeasuredLinks" type="number" min="2" step="1" value="100"></label>
   </div>
-  <label class="chain-source-label">Referencia exacta de la capacidad de catálogo <span>FABRICANTE / SERIE / TABLA / CONDICIONES</span><input id="chSource" type="text" placeholder="Ej. Fabricante, serie, tabla, rpm, dientes, lubricación y número de hileras"></label>
-  <p class="hint">La potencia admisible debe corresponder a la combinación real de cadena, catarina pequeña, rpm, número de hileras y lubricación. No introduzcas la resistencia a tracción en este campo. Si no tienes el dato verificable, deja el campo vacío: la capacidad quedará NO EVALUABLE.</p>
+  <label class="chain-source-label">Referencia manual de capacidad <span>SOLO SI CAPTURAS UNA POTENCIA MANUAL</span><input id="chSource" type="text" placeholder="Ej. Fabricante, serie, tabla, rpm, dientes, lubricación y número de hileras"></label>
+  <p class="hint">La potencia admisible debe corresponder a la combinación real de cadena, catarina pequeña, rpm, número de hileras y lubricación. No introduzcas la resistencia a tracción en este campo. Si seleccionaste una referencia del catálogo integrado, no necesitas escribirla aquí. Si introduces una potencia manual, documenta su fuente; de lo contrario, quedará NO EVALUABLE.</p>
   <p class="hint">El selector Guiado propone Ks=1.00, 1.30 o 1.50 según impacto suave, moderado o alto, como aproximación inicial a la tabla general de selección Tsubaki para motor/turbina. La tabla del fabricante y el tipo de accionamiento deben confirmarse antes de la selección final. En Avanzado el factor es editable.</p>
  </div>
  <div class="form-actions"><button type="button" class="primary-btn" id="chainCalculate">Calcular y verificar</button></div>
@@ -61,6 +61,8 @@ export function mountChains(root,notify=()=>{}){
   <li><a href="https://www.asme.org/codes-standards/find-codes-standards/precision-power-transmission-roller-chains-attachments-and-sprockets" target="_blank" rel="noopener">ASME B29.1-2011 (R2022)</a> — cadenas y catarinas de transmisión de precisión.</li>
   <li><a href="https://en.tt-net.tsubakimoto.co.jp/tecs/engd/cdc/engd_cdc_sen_ipn.asp" target="_blank" rel="noopener">Tsubaki — método general de selección</a> — factores de servicio, potencia de diseño, dientes y comprobación de capacidad por tablas.</li>
   <li><a href="https://tt-net.tsubakimoto.co.jp/lib/catalog/C_CDC_EN/book/data/all_page.pdf" target="_blank" rel="noopener">Tsubaki — Drive Chain & Sprockets, ver. 2</a> — tablas de potencia, límites de aplicación y condiciones de lubricación.</li>
+  <li><a href="https://tsubaki.es/productos/drive-chain/standard" target="_blank" rel="noopener">Tsubaki — cadena estándar BS/DIN</a> — designaciones y pasos nominales.</li>
+  <li><a href="https://en.tsubaki.in/products/chain/attachment-chain/ansi-standard-attachment-chain/ansi-single-pitch-standard/" target="_blank" rel="noopener">Tsubaki — cadena estándar ANSI</a> — designaciones y pasos nominales.</li>
  </ul>
  <p class="hint">Esta versión no declara conformidad integral con ISO/ASME ni sustituye la selección final del fabricante. No evalúa fatiga detallada de placas/pasadores, presión de articulación, desgaste de bujes, lubricación automática, cargas dinámicas de arranque/frenado, desalineación, vibración, corrosión, guardas ni seguridad de máquina.</p></section>`;
  const $=s=>root.querySelector(s);
