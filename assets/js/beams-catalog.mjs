@@ -7,7 +7,6 @@ export const aiscWProfiles=[
 ];
 
 export const ptrProfiles=[
- {id:"R-100-18",label:"PTR 1 × 1/2 in · 25.4 × 12.7 · cal 18 · 1.21 mm",widthMm:25.4,depthMm:12.7,thicknessMm:1.21,massKgPerM:0.683},
  {id:"R-200-14",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 14 · 1.90 mm",widthMm:50.8,depthMm:25.4,thicknessMm:1.9,massKgPerM:2.24},
  {id:"R-200-11",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 11 · 3.04 mm",widthMm:50.8,depthMm:25.4,thicknessMm:3.04,massKgPerM:3.16},
  {id:"R-250-14",label:"PTR 2 1/2 × 1 1/2 in · 63.5 × 38.1 · cal 14 · 1.90 mm",widthMm:63.5,depthMm:38.1,thicknessMm:1.9,massKgPerM:3.03},
@@ -16,4 +15,4 @@ export const ptrProfiles=[
  {id:"R-300-2-11",label:"PTR 3 × 2 in · 76.2 × 50.8 · cal 11 · 3.04 mm",widthMm:76.2,depthMm:50.8,thicknessMm:3.04,massKgPerM:5.59},
  {id:"R-400-2-14",label:"PTR 4 × 2 in · 101.6 × 50.8 · cal 14 · 1.90 mm",widthMm:101.6,depthMm:50.8,thicknessMm:1.9,massKgPerM:4.61}
 ];
-export const ptrCatalogSource="https://grupoindustrialch.mx/productos/tuberia-rectangular-ptr/";
+export const ptrCatalogSource="https://www.acerosyperfiles.mx/perfiles-comerciales/ptr/";
