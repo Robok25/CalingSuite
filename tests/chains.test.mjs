@@ -114,3 +114,9 @@ test("catalog lookup feeds the engine and verifies capacity with its traceable s
  assert.equal(r.capacity.ratedPowerKW,9.43);
  assert.equal(r.capacity.passes,true);
 });
+
+test("catalog exposes the verified Tsubaki ANSI RS25 pitch and keeps its rating unevaluable",()=>{
+ const model=getTsubakiChainModel("RS25","ansi");
+ assert.equal(model.pitchMm,6.35);
+ assert.equal(lookupTsubakiChainPower({model:"RS25",smallTeeth:19,inputRPM:1450,lubrication:"B",strands:1}),null);
+});
