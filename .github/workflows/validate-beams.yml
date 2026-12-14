@@ -26,7 +26,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Revisar sintaxis
-        run: node --check assets/js/beams.mjs
+      - name: Revisar sintaxis de todos los módulos de la aplicación
+        run: |
+          for file in assets/js/*.js assets/js/*.mjs; do
+            echo "Revisando $file"
+            node --input-type=module --check < "$file"
+          done
       - name: Ejecutar pruebas del motor
         run: node --test tests/beams.test.mjs
