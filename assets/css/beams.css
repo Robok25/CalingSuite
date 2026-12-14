@@ -105,3 +105,103 @@
   .cl-main-fields label:has(#clMaterial),
   .cl-support-fields label:has(#clSupport){grid-column:auto}
 }
+
+
+/* CalingSuite · revisión transversal de formularios y resultados (módulos 01–11).
+   Las cuadrículas usan el ancho disponible del panel, no el viewport. */
+.panel,.chain-layout>*,.beam-layout>*,.shaft-grid>*{min-width:0}
+.field-grid,.field-grid>label,.field-grid>div{min-width:0;max-width:100%}
+.field-grid.bearing-fields:not(.cl-fields):not(.gear-guide-fields){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));
+  align-items:start;
+}
+.shaft-grid .field-grid:not(.bearing-fields){
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));
+}
+.field-grid label{
+  min-width:0;
+  overflow-wrap:break-word;
+}
+.field-grid label>span:not(.field-help){
+  font-size:9px;
+  line-height:1.4;
+  color:var(--muted);
+  overflow-wrap:anywhere;
+}
+.field-grid input,
+.field-grid select,
+.beam-row input,
+.beam-row select,
+.chain-source-label input{
+  box-sizing:border-box;
+  max-width:100%;
+  min-width:0;
+}
+.field-grid select,.beam-row select{
+  padding-right:28px;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.field-grid label:has(>.field-help){
+  position:relative;
+  padding-right:24px;
+  overflow:visible;
+}
+.field-grid label>.field-help{
+  display:inline-flex;
+  position:absolute;
+  top:0;
+  right:0;
+  width:19px;
+  height:19px;
+  margin:0;
+  z-index:5;
+}
+.field-grid label:has(>.field-help)>input,
+.field-grid label:has(>.field-help)>select{
+  width:calc(100% + 24px);
+  max-width:none;
+}
+.field-grid label>.field-help .field-help-popover{
+  left:auto;
+  right:0;
+  transform:none;
+  max-width:min(290px,calc(100vw - 48px));
+}
+.field-grid label:focus-within{z-index:6}
+.panel .section-head{min-width:0;flex-wrap:wrap;align-items:flex-start}
+.panel .section-head>h2{min-width:0;overflow-wrap:anywhere}
+.panel .section-head>small{white-space:normal}
+.panel .hint,.beam-method p,.chain-method-panel p,.spring-method-panel p{
+  overflow-wrap:anywhere;
+}
+.chain-layout .chain-result-grid b,
+.spring-layout .chain-result-grid b,
+.beam-detail-grid b,
+.spring-detail-grid b{
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+.beam-action>.primary-btn{max-width:100%;white-space:normal;text-align:center}
+.unit-toolbar,.unit-toolbar .unit-switch{max-width:100%;min-width:0}
+.unit-toolbar>.unit-switch{flex-wrap:wrap}
+.unit-toolbar .unit-option{white-space:normal}
+.beam-diagram,.chain-svg-wrap,.technical-visual-panel{max-width:100%}
+@media(max-width:680px){
+  .field-grid.bearing-fields:not(.cl-fields):not(.gear-guide-fields),
+  .shaft-grid .field-grid:not(.bearing-fields){
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));
+  }
+  .gear-guide-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .beam-row label,.chain-result-grid>div,.beam-detail-grid>div{min-width:0}
+  .unit-toolbar{gap:9px;padding:10px}
+}
+@media(max-width:420px){
+  .field-grid.bearing-fields:not(.cl-fields):not(.gear-guide-fields),
+  .shaft-grid .field-grid:not(.bearing-fields),
+  .gear-guide-fields{grid-template-columns:minmax(0,1fr)}
+  .panel{padding:14px}
+  .beam-action{gap:10px}
+  .unit-toolbar>.unit-switch{width:100%}
+  .unit-toolbar>.unit-switch>.unit-option{flex:1}
+}
