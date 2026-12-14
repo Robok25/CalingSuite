@@ -1,0 +1,72 @@
+# Módulo 06 · Bandas y poleas
+
+**Estado:** primera etapa de bandas trapezoidales en implementación; no aceptada funcionalmente.  
+**Modelo:** `v-belt-drive-open-v1`.  
+**Alcance de esta etapa:** transmisión abierta de dos poleas con bandas trapezoidales clásicas o estrechas, geometría y cinemática idealizadas, y comparación opcional de capacidad corregida de fabricante.
+
+## 1. Alcance y decisiones
+
+Se inicia con bandas trapezoidales porque son una aplicación industrial general y permiten establecer una base geométrica y de selección clara. Las bandas síncronas/dentadas, Poly-V, planas, variadores y transmisiones con poleas tensoras se incorporarán como métodos separados; no se deben mezclar sus criterios de capacidad ni sus diámetros de referencia.
+
+El selector organiza perfiles clásicos Y, Z, A, B, C, D, E y estrechos SPZ, SPA, SPB, SPC. El fabricante y perfil se seleccionan en Guiado y Avanzado. La selección del perfil no equivale a seleccionar una referencia comercial completa: la designación final de la banda depende también de su longitud y construcción. Se conserva entrada manual para productos no incluidos.
+
+## 2. Entradas y procedencia
+
+- Potencia transmitida y rpm motriz: introducidas.
+- Diámetros de referencia de las poleas: introducidos; deben corresponder al sistema de referencia del fabricante (datum/effective), no mezclarse con diámetro exterior.
+- Distancia entre centros o longitud de referencia: introducida.
+- Factor de servicio: propuesta editable en Avanzado; el valor Guiado es una hipótesis orientativa y no sustituye las tablas de aplicación del fabricante.
+- Número de bandas: introducido.
+- Potencia admisible corregida por banda y fuente: dato de fabricante introducido. Debe corresponder al perfil, diámetro menor, rpm, longitud, ángulo de contacto y aplicación.
+- La capacidad base de una banda sin factores de corrección no es suficiente para declarar CUMPLE.
+
+## 3. Ecuaciones
+
+Para transmisión abierta, diámetros de referencia d y D (D ≥ d) y distancia entre centros C:
+
+- Relación ideal: i = D/d = n₁/n₂.
+- Velocidad lineal: v = π·d·n₁/60, con d en metros.
+- Par: T = 9550·P/n, con P en kW y n en rpm.
+- Fuerza tangencial ideal: Ft = 1000·P/v.
+- Longitud aproximada: L = 2C + π(D+d)/2 + (D−d)²/(4C).
+- Ángulo de contacto en polea menor: θ = 180° − 2 asin((D−d)/(2C)).
+- Potencia de diseño: Pd = P·Ks.
+- Capacidad total comparada: Pcap = número de bandas × potencia admisible corregida por banda.
+
+Si se especifica una longitud de banda, la ecuación aproximada se invierte para calcular una distancia nominal compatible. Las ecuaciones son predimensionamiento; para fabricación/compra se debe usar la longitud de referencia y tolerancias de la norma/fabricante.
+
+## 4. Criterios de evaluación
+
+- Geometría: evaluable si las dimensiones son físicamente válidas.
+- Capacidad: solo evaluable si se proporciona la potencia admisible corregida por banda y una fuente trazable. Sin ambas, **NO EVALUABLE**.
+- CUMPLE solo significa que la capacidad total documentada supera la potencia de diseño bajo las condiciones declaradas; no certifica vida, tensión, adherencia ni montaje.
+- No se infiere capacidad de un perfil por una tabla de otro fabricante o familia.
+
+## 5. Hipótesis y limitaciones
+
+- Dos poleas, transmisión abierta, ejes paralelos, sin polea tensora.
+- Velocidades y pares ideales; no se incluye deslizamiento, creep ni pérdidas.
+- No se calcula tensión inicial, tensión de ramal tenso/flojo completa, carga radial sobre ejes/rodamientos, vibración, resonancia, flexión inversa, fatiga, temperatura, contaminación, conductividad, tolerancias, desalineación ni protección de máquina.
+- El ángulo de contacto se informa; no se usa un factor universal para corregir capacidad.
+- Diámetros de referencia y longitud deben usar el sistema dimensional que corresponda al producto seleccionado. No se intercambian diámetro exterior, datum y primitivo.
+- No se integra aún una tabla de potencia Gates/Optibelt. La capacidad queda NO EVALUABLE hasta disponer de una tabla digitalizada/verificada para la combinación concreta.
+
+## 6. Fuentes
+
+1. ISO, **ISO 4184:2025**, *Belt drives — Classical and narrow V-belts — Lengths in datum system*, 3.ª edición, octubre 2025. https://www.iso.org/standard/88704.html
+2. ISO, **ISO 4183:2026**, *Belt drives — Classical and narrow V-belts — Grooved pulleys (system based on datum width)*, 4.ª edición, enero 2026. https://www.iso.org/standard/88705.html
+3. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, septiembre 2010. Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf
+4. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
+5. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
+
+## 7. Validación
+
+Caso base automatizado: P=2.2 kW, n₁=1450 rpm, d=100 mm, D=200 mm, C=500 mm, Ks=1.30, dos bandas. La longitud aproximada se calcula con la ecuación abierta y la velocidad de salida ideal es 725 rpm. La capacidad no se evalúa sin rating corregido y fuente.
+
+Las pruebas comparan longitud con cálculo independiente, invierten la longitud para recuperar centros, comprueban cierre potencia/fuerza, evalúan estados de capacidad y rechazan entradas no físicas.
+
+## 8. Estado
+
+- Implementado: primera etapa V-belt pendiente de integración final.
+- Validado técnicamente: pendiente CI.
+- Aceptado conjuntamente: pendiente validación funcional del usuario.
