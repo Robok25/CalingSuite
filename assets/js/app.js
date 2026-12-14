@@ -11,7 +11,7 @@ const $=s=>document.querySelector(s),content=$('#content'),breadcrumb=$('#breadc
 let currentCategory='all',searchTerm='';
 
 // Aviso global de resultados desactualizados: aplica a todos los módulos actuales y futuros.
-const freshnessSelectors=['#shaftResults','#bearingResults','#fastenerResults','#gearResults','#chainResult','#beltResult','#spResult','#bmResult'];
+const freshnessSelectors=['#shaftResults','#bearingResults','#fastenerResults','#gearResults','#chainResult','#beltResult','#spResult'];
 let freshnessResultNode=null,freshnessCalculated=false;
 function currentResultNode(){return freshnessSelectors.map(selector=>content.querySelector(selector)).find(Boolean)||null;}
 function syncFreshnessTarget(){
@@ -38,7 +38,6 @@ content.addEventListener('input',event=>{
  if(!(field instanceof HTMLInputElement||field instanceof HTMLSelectElement||field instanceof HTMLTextAreaElement))return;
  if(field instanceof HTMLInputElement&&['button','submit','search','checkbox','radio'].includes(field.type))return;
  showStaleCalculationNotice();
- queueMicrotask(refreshIfModuleRecalculated);
 });
 content.addEventListener('change',event=>{
  const field=event.target;
