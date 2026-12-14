@@ -89,11 +89,11 @@ export function calculateVBeltDrive(input){
  const designPowerKW=powerKW*serviceFactor;
  const minimumSheaveMm=optionalPositive(input.minimumSheaveMm,"Diámetro mínimo recomendado de polea");
  const minimumSheavePass=minimumSheaveMm===null?null:smallDatumMm>=minimumSheaveMm;
- const catalogProducts={A51:{datumLengthMm:1328.42,lengthCorrectionFactor:.92},A52:{datumLengthMm:1353.82,lengthCorrectionFactor:.92}};
- const catalogProduct=catalogProducts[input.catalogPart];
- const catalogCenterDistance=catalogProduct?centerDistanceFromBeltLength(catalogProduct.datumLengthMm,smallDatumMm,largeDatumMm):null;
- const catalogLengthCompatible=catalogProduct?Math.abs(centerDistanceMm-catalogCenterDistance)<=8.89:null;
- const catalogRating=input.catalogPart&&input.catalogProfile==="A"?calculateGatesHiPowerIIRating({profile:input.catalogProfile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM,datumLengthMm:catalogProduct?.datumLengthMm,lengthCorrectionFactor:catalogProduct?.lengthCorrectionFactor}):null;
+ const catalogProduct=input.catalogPart?{datumLengthMm:Number(input.catalogDatumLengthMm),lengthCorrectionFactor:Number(input.catalogLengthCorrectionFactor),lengthToleranceMm:Number(input.catalogLengthToleranceMm)}:null;
+ const catalogProductValid=catalogProduct&&catalogProduct.datumLengthMm>0&&catalogProduct.lengthCorrectionFactor>0;
+ const catalogCenterDistance=catalogProductValid?centerDistanceFromBeltLength(catalogProduct.datumLengthMm,smallDatumMm,largeDatumMm):null;
+ const catalogLengthCompatible=catalogProductValid&&Number.isFinite(catalogProduct.lengthToleranceMm)&&catalogProduct.lengthToleranceMm>0?Math.abs(centerDistanceMm-catalogCenterDistance)<=catalogProduct.lengthToleranceMm:null;
+ const catalogRating=input.catalogPart&&input.catalogProfile==="A"&&catalogProductValid?calculateGatesHiPowerIIRating({profile:input.catalogProfile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM,datumLengthMm:catalogProduct.datumLengthMm,lengthCorrectionFactor:catalogProduct.lengthCorrectionFactor}):null;
  const manualRating=optionalPositive(input.ratedPowerPerBeltKW,"Potencia admisible corregida por banda");
  const ratedPerBelt=catalogRating?.evaluable?catalogRating.ratedKWPerBelt:manualRating;
  const ratingSource=String(input.ratingSource??catalogRating?.source??"").trim();
@@ -118,6 +118,6 @@ export function calculateVBeltDrive(input){
   checks:{geometry:true,minimumSheave:minimumSheavePass,capacity:capacityPass,catalogLength:catalogLengthCompatible},
   sheave:{minimumRecommendedMm:minimumSheaveMm,passes:minimumSheavePass},
   warnings,
-  conclusion:!capacityEvaluable?"GEOMETRÍA CALCULADA · CAPACIDAD NO EVALUABLE":catalogLengthCompatible===false?"REFERENCIA COMERCIAL NO COMPATIBLE":capacityPass?"CAPACIDAD CUMPLE":"CAPACIDAD NO CUMPLE"
+  conclusion:catalogLengthCompatible===false?"REFERENCIA COMERCIAL NO COMPATIBLE":input.catalogPart&&catalogLengthCompatible===null?"LONGITUD SIN TOLERANCIA · CAPACIDAD NO EVALUABLE":!capacityEvaluable?"GEOMETRÍA CALCULADA · CAPACIDAD NO EVALUABLE":capacityPass?"CAPACIDAD CUMPLE":"CAPACIDAD NO CUMPLE"
  };
 }
