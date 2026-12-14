@@ -44,7 +44,28 @@ export function calculateCompressionSpring(input){
  const clearance=Lw-Ls,reserveRatio=clearance/compression,energyJ=.5*springRate*compression**2/1000;
  const springIndexValid=C>=4&&C<=12,standardGeometryApplicable=d<=20&&Na>=2&&springIndexValid;
  const materialRangeValid=(input.materialMinWireMm==null||input.materialMaxWireMm==null)||(d>=Number(input.materialMinWireMm)&&d<=Number(input.materialMaxWireMm));
- const staticPass=safetyFactorAtSolid>=targetFS,overallPass=standardGeometryApplicable&&materialRangeValid?(staticPass&&!bucklingRisk&&clearance>0):null;
+ const staticPass=safetyFactorAtSolid>=targetFS;
+ let fatigue=null;
+ if(input.fatigueEnabled===true){
+  const Fmin=finite(input.fatigueMinForceN,"fuerza cíclica mínima"),Fmax=finite(input.fatigueMaxForceN,"fuerza cíclica máxima");
+  if(Fmin<0||Fmax<=Fmin)throw new Error("La fuerza máxima cíclica debe superar a la mínima y ambas deben ser no negativas.");
+  if(Fmax>=forceAtSolid)throw new Error("La fuerza máxima cíclica no debe alcanzar la altura sólida.");
+  const tauMin=wahl*8*Fmin*D/(Math.PI*d**3),tauMax=wahl*8*Fmax*D/(Math.PI*d**3);
+  const tauMean=(tauMax+tauMin)/2,tauAlternating=(tauMax-tauMin)/2;
+  const staticAtPeakSafety=shearYield/tauMax,staticAtPeakPass=staticAtPeakSafety>=targetFS;
+  const enduranceAvailable=input.fatigueEnduranceShearMPa!==""&&input.fatigueEnduranceShearMPa!=null;
+  const ultimateAvailable=input.fatigueUltimateShearMPa!==""&&input.fatigueUltimateShearMPa!=null;
+  if(enduranceAvailable&&ultimateAvailable){
+   const Sse=positive(input.fatigueEnduranceShearMPa,"resistencia alternante en cortante Sse");
+   const Ssu=positive(input.fatigueUltimateShearMPa,"resistencia última en cortante Ssu");
+   const factor=1/(tauAlternating/Sse+tauMean/Ssu);
+   fatigue={evaluated:true,minimumForceN:Fmin,maximumForceN:Fmax,minStressMPa:tauMin,maxStressMPa:tauMax,meanStressMPa:tauMean,amplitudeStressMPa:tauAlternating,enduranceShearMPa:Sse,ultimateShearMPa:Ssu,goodmanFactor:factor,staticAtPeakSafety,staticAtPeakPass,passes:factor>=targetFS&&staticAtPeakPass};
+  }else{
+   fatigue={evaluated:false,reason:"Faltan resistencias en cortante Sse y Ssu documentadas para la vida y estado superficial requeridos.",minimumForceN:Fmin,maximumForceN:Fmax,minStressMPa:tauMin,maxStressMPa:tauMax,meanStressMPa:tauMean,amplitudeStressMPa:tauAlternating,staticAtPeakSafety,staticAtPeakPass,passes:null};
+  }
+ }
+ const preliminaryPass=staticPass&&!bucklingRisk&&clearance>0;
+ const overallPass=standardGeometryApplicable&&materialRangeValid?(fatigue&&!fatigue.evaluated?null:(preliminaryPass&&(fatigue?fatigue.passes:true))):null;
  const warnings=[];
  if(!springIndexValid)warnings.push("Índice de resorte fuera del intervalo 4–12 de referencia para resortes cilíndricos de alambre redondo; revisar fabricación y método.");
  if(d>20)warnings.push("Diámetro de alambre fuera del alcance indicado para resortes conformados en frío en EN 13906-1.");
@@ -52,13 +73,19 @@ export function calculateCompressionSpring(input){
  if(!staticPass)warnings.push("NO CUMPLE · El factor de seguridad estático a altura sólida es inferior al objetivo indicado.");
  if(bucklingRisk)warnings.push("RIESGO DE PANDEO · La esbeltez supera el límite de cribado para la condición de apoyo seleccionada.");
  if(reserveRatio<.15)warnings.push("Reserva de recorrido inferior al 15% de la compresión de trabajo; revisar tolerancias y sobrecarrera.");
- warnings.push("Fatiga, relajación, temperatura, corrosión, resonancia y vida dinámica NO EVALUADAS.");
+ if(fatigue){
+  if(!fatigue.evaluated)warnings.push("FATIGA NO EVALUABLE: "+fatigue.reason);
+  else if(!fatigue.passes)warnings.push("NO CUMPLE · Factor Goodman o fluencia máxima en ciclo inferior al FS objetivo.");
+  else warnings.push("Fatiga Goodman · cribado preliminar con Sse/Ssu documentados por el usuario; NO equivale a vida por curva S-N, fiabilidad ni ensayo de lote.");
+ }else warnings.push("Fatiga NO EVALUADA: habilita el ciclo de fuerza en Avanzado si el resorte trabajará repetidamente.");
+ warnings.push("Relajación, temperatura, corrosión, resonancia, ciclo de vida S-N y vida dinámica detallada NO EVALUADAS.");
  return {
   geometry:{wireDiameterMm:d,outerDiameterMm:Do,meanDiameterMm:D,innerDiameterMm:Di,springIndex:C,activeCoils:Na,totalCoils:Nt,endCoils:end.endCoils,endType:end.label,pitchMm:pitch,freeLengthMm:L0,workingLengthMm:Lw,solidHeightMm:Ls,clearanceMm:clearance,compressionMm:compression},
   material:{shearModulusMPa:G,elasticModulusMPa:E,tensileStrengthMPa:Sut,shearYieldMPa:shearYield,shearYieldRatio},
   performance:{springRateNPerMm:springRate,forceN:force,forceAtSolidN:forceAtSolid,wahlFactor:wahl,shearStressMPa:stress,shearStressAtSolidMPa:stressAtSolid,safetyFactor,safetyFactorAtSolid,targetSafetyFactor:targetFS,storedEnergyJ:energyJ},
+  fatigue,
   stability:{supportCondition:support.label,slenderness,criticalSlenderness,bucklingRisk},
-  checks:{springIndexValid,standardGeometryApplicable,materialRangeValid,staticPass,bucklingPass:!bucklingRisk,overallPass,reserveRatio,reserveRecommended:reserveRatio>=.15},
+  checks:{springIndexValid,standardGeometryApplicable,materialRangeValid,staticPass,fatiguePass:fatigue?fatigue.passes:null,bucklingPass:!bucklingRisk,overallPass,reserveRatio,reserveRecommended:reserveRatio>=.15},
   warnings,status:overallPass===null?"NO EVALUABLE · GEOMETRÍA O MATERIAL FUERA DE RANGO":overallPass?"CUMPLE · VERIFICACIÓN PARCIAL":"NO CUMPLE · VERIFICACIÓN PARCIAL"
  };
 }
