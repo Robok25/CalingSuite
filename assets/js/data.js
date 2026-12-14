@@ -22,7 +22,7 @@ export const mechanicalTools=[
  {id:'belts',category:'transmission',name:'Transmisión por bandas y poleas',description:'Bandas trapezoidales: geometría, relación, velocidad, longitud y capacidad documentada.',icon:'↻',status:'DISPONIBLE'},
  {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Geometría, desplazamiento, velocidades y aceleraciones de mecanismos.',icon:'⟳',status:'PLANIFICADO'},
  {id:'springs',category:'elements',name:'Resortes helicoidales de compresión',description:'Rigidez, fuerza, deformación, esfuerzo corregido, altura sólida y estabilidad.',icon:'≋',status:'DISPONIBLE'},
- {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, cortante, momento, esfuerzo y deflexión.',icon:'⌗',status:'PLANIFICADO'},
+ {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, diagramas de cortante y momento, esfuerzo, deflexión y selección inicial de perfiles W.',icon:'⌗',status:'DISPONIBLE'},
  {id:'columns',category:'structures',name:'Columnas y pandeo',description:'Esbeltez, carga crítica y revisión de estabilidad.',icon:'↕',status:'PLANIFICADO'},
  {id:'plates',category:'structures',name:'Placas y soportes',description:'Análisis de cargas, esfuerzos y deformación en placas y ménsulas.',icon:'▤',status:'PLANIFICADO'},
  {id:'materials',category:'materials',name:'Propiedades de materiales',description:'Consulta y comparación de propiedades mecánicas para diseño.',icon:'◈',status:'PLANIFICADO'}
