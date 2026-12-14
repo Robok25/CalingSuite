@@ -97,13 +97,15 @@ export function mountBeams(root,notify=()=>{}){
  function renderDistributed(){
   $("#bmDistributed").innerHTML=distributed.map((q,i)=>`<div class="beam-row beam-dist-row"><label>Desde X (${unit})<input type="number" min="0" step="any" data-bmdist-start="${i}" value="${inputNum(fromMM(q.start))}"></label><label>Hasta X (${unit})<input type="number" min="0" step="any" data-bmdist-end="${i}" value="${inputNum(fromMM(q.end))}"></label><label>Intensidad (kN/m)<input type="number" step="any" data-bmdist-q="${i}" value="${q.intensityKNm}"></label><button type="button" class="remove-btn" data-bmremove-dist="${i}">×</button></div>`).join("");
  }
+ // Un campo redondeado solo para visualizar no debe reemplazar el valor exacto almacenado.
+ function preservedMm(el,previous){return el.value===""?NaN:(el.value===inputNum(fromMM(previous))?previous:toMM(el.value));}
  function syncRows(){
-  root.querySelectorAll("[data-bmsupport]").forEach(el=>supports[+el.dataset.bmsupport].x=el.value===""?NaN:toMM(el.value));
+  root.querySelectorAll("[data-bmsupport]").forEach(el=>supports[+el.dataset.bmsupport].x=preservedMm(el,supports[+el.dataset.bmsupport].x));
   root.querySelectorAll("[data-bmstype]").forEach(el=>supports[+el.dataset.bmstype].type=el.value);
-  root.querySelectorAll("[data-bmpoint-x]").forEach(el=>points[+el.dataset.bmpointX].x=el.value===""?NaN:toMM(el.value));
+  root.querySelectorAll("[data-bmpoint-x]").forEach(el=>points[+el.dataset.bmpointX].x=preservedMm(el,points[+el.dataset.bmpointX].x));
   root.querySelectorAll("[data-bmpoint-f]").forEach(el=>points[+el.dataset.bmpointF].forceKN=el.value===""?NaN:Number(el.value));
-  root.querySelectorAll("[data-bmdist-start]").forEach(el=>distributed[+el.dataset.bmdistStart].start=el.value===""?NaN:toMM(el.value));
-  root.querySelectorAll("[data-bmdist-end]").forEach(el=>distributed[+el.dataset.bmdistEnd].end=el.value===""?NaN:toMM(el.value));
+  root.querySelectorAll("[data-bmdist-start]").forEach(el=>distributed[+el.dataset.bmdistStart].start=preservedMm(el,distributed[+el.dataset.bmdistStart].start));
+  root.querySelectorAll("[data-bmdist-end]").forEach(el=>distributed[+el.dataset.bmdistEnd].end=preservedMm(el,distributed[+el.dataset.bmdistEnd].end));
   root.querySelectorAll("[data-bmdist-q]").forEach(el=>distributed[+el.dataset.bmdistQ].intensityKNm=el.value===""?NaN:Number(el.value));
  }
  function saveSection(type){
@@ -111,7 +113,7 @@ export function mountBeams(root,notify=()=>{}){
   Object.keys(sectionDefaults[type]).forEach(key=>{
    if(["profileId","source","measureId"].includes(key))return;
    const el=$("#bmSec_"+key);
-   if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?toMM(el.value):Number(el.value);
+   if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?preservedMm(el,sectionState[type][key]):Number(el.value);
   });
  }
  function readSection(){
