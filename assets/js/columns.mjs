@@ -56,12 +56,15 @@ export function analyzeColumn(input){
  });
  const critical=axes.reduce((a,b)=>a.allowableKN<b.allowableKN?a:b);
  const Pallow=critical.allowableKN;
+ // Empate numérico de capacidades: ambos ejes gobiernan, no elegir arbitrariamente Y.
+ const axesTied=Math.abs(axes[0].allowableKN-axes[1].allowableKN)<=1e-9*Math.max(1,Pallow);
+ const governingAxis=axesTied?"X / Y · capacidad idéntica":critical.axis;
  const capacityFactor=load===0?null:Pallow/load;
  return {
   input:{lengthMm:L,EMPa:E,FyMPa:Fy,loadKN:load,omega,support:preset.id,K,section,sectionLabel},
   geometry:{areaMm2:A,inertiaXmm4:Ix,inertiaYmm4:Iy,radiusXmm:rx,radiusYmm:ry,effectiveLengthMm:K*L},
   axes,critical,
-  result:{eulerCriticalKN:Math.min(...axes.map(a=>a.eulerKN)),nominalKN:critical.nominalKN,allowableKN:Pallow,loadKN:load,utilization:load/Pallow*100,margin:capacityFactor,stressMPa:load*1000/A,axis:critical.axis,passes:load<=Pallow,status:load<=Pallow?"CUMPLE · PANDEO FLEXIONAL GLOBAL":"NO CUMPLE · PANDEO FLEXIONAL GLOBAL"},
+  result:{eulerCriticalKN:Math.min(...axes.map(a=>a.eulerKN)),nominalKN:critical.nominalKN,allowableKN:Pallow,loadKN:load,utilization:load/Pallow*100,margin:capacityFactor,stressMPa:load*1000/A,axis:governingAxis,passes:load<=Pallow,status:load<=Pallow?"CUMPLE · PANDEO FLEXIONAL GLOBAL":"NO CUMPLE · PANDEO FLEXIONAL GLOBAL"},
   warnings:[
    "Alcance parcial: modelo de miembro prismático a compresión axial concéntrica; se revisa únicamente pandeo flexional global en X e Y con curva de resistencia AISC E3 (ASD).",
    "NO se verifica pandeo local, flexotorsional o torsional, interacción flexión-compresión, imperfecciones, excentricidad, tensiones residuales particulares ni efectos de segundo orden P-Δ/P-δ.",
