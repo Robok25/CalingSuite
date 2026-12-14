@@ -89,5 +89,5 @@ Las pruebas comparan longitud con cálculo independiente, invierten la longitud 
 ## 8. Estado
 
 - Implementado: geometría, cinemática, Guiado/Avanzado, catálogo de perfiles, tamaños Gates A43–A180 con KL, SKU oficiales A51/A52 y rating Gates D34 para A43–A83.
-- Validado técnicamente: CI `49322406326` SUCCESS; sintaxis y 15 pruebas del motor correctas, incluida la comparación independiente de D34 contra la tabla 18 Gates 14995-A.
+- Validado técnicamente: CI `49323589169` SUCCESS; sintaxis y 16 pruebas del motor correctas, incluida la comparación independiente de D34 contra la tabla 18 Gates 14995-A y pruebas de catálogo A43–A180.
 - Aceptado conjuntamente: pendiente validación funcional del usuario.
