@@ -287,7 +287,12 @@ input,select,textarea,button{font-family:var(--font-ui)}
 .joint-method-choice select:focus{border-color:var(--orange);box-shadow:0 0 0 2px #f0783220}
 #jAdvancedMethodHelp{max-width:560px;margin:6px 0 10px;padding:7px 9px;background:#14212b;border:1px solid #2d414f;border-radius:7px;font-size:10px;line-height:1.55;color:var(--muted);box-sizing:border-box}
 @media(max-width:680px){.joint-method-choice,#jAdvancedMethodHelp{max-width:100%}.joint-method-choice{padding:11px}}
-\n/* Estado común de cálculo: los resultados anteriores no deben confundirse con los datos actuales. */\n.calculation-stale-notice{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:0 0 12px;padding:10px 12px;background:#302719;border:1px solid #8a6334;border-left:3px solid #f0a34d;border-radius:8px;color:#f4d9ae;font-size:12px;line-height:1.45;box-sizing:border-box}\n.calculation-stale-notice strong{font-size:10px;letter-spacing:.08em;color:#ffc477}\n.calculation-stale-notice[hidden]{display:none}\n
+
+/* Estado común de cálculo: los resultados anteriores no deben confundirse con los datos actuales. */
+.calculation-stale-notice{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px;margin:0 0 12px;padding:10px 12px;background:#302719;border:1px solid #8a6334;border-left:3px solid #f0a34d;border-radius:8px;color:#f4d9ae;font-size:12px;line-height:1.45;box-sizing:border-box}
+.calculation-stale-notice strong{font-size:10px;letter-spacing:.08em;color:#ffc477}
+.calculation-stale-notice[hidden]{display:none}
+
 /* Estados de disponibilidad: únicamente el color del texto de la etiqueta. */
 .specialty-status.status-ready,.tool-status.status-ready,.tool-foot-status.status-ready,.nav-state.ready{color:#65dca1}
 .specialty-status.status-progress,.tool-status.status-progress,.tool-foot-status.status-progress{color:#ffad79}
