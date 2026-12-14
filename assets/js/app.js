@@ -51,7 +51,8 @@ content.addEventListener('click',event=>{
  const result=syncFreshnessTarget();
  if(result){freshnessCalculated=true;content.querySelector('#calculationStaleNotice')?.remove();}
 });
-\nfunction notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),2600)}
+
+function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),2600)}
 function setActive(id){document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id))}
 function dashboard(){breadcrumb.textContent='PANEL PRINCIPAL';setActive('dashboard');content.innerHTML=`
 <section class="hero"><div><div class="eyebrow">ENGINEERING WORKSPACE / INICIO</div><h1>Centro de ingeniería</h1><p>Calcula, dimensiona y verifica tus diseños con herramientas técnicas organizadas por especialidad.</p></div><div class="date">${new Intl.DateTimeFormat('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())}</div></section>
