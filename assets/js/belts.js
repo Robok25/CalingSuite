@@ -131,10 +131,10 @@ export function mountBelts(root,notify=()=>{}){
     <div><span>Factor de servicio Ks</span><b>${fmt(result.loads.serviceFactor,2)}</b></div>
     <div><span>Potencia de diseño</span><b>${fmt(result.loads.designPowerKW,3)} kW</b></div>
     <div><span>Número de bandas</span><b>${result.loads.beltCount}</b></div>
-    <div><span>Potencia admisible corregida por banda</span><b>${result.capacity.ratedPowerPerBeltKW===null?'NO EVALUABLE':fmt(result.capacity.ratedPowerPerBeltKW,3)+' kW'}</b></div><div><span>Capacidad total documentada</span><b>${result.capacity.totalRatedPowerKW===null?'NO EVALUABLE':fmt(result.capacity.totalRatedPowerKW,3)+' kW'}</b></div>
+    <div><span>Potencia admisible corregida por banda</span><b>${result.capacity.ratedPowerPerBeltKW===null?'NO EVALUABLE':fmt(result.capacity.ratedPowerPerBeltKW,3)+' kW'}</b></div><div><span>Capacidad total documentada</span><b>${result.capacity.totalRatedPowerKW===null?'NO EVALUABLE':fmt(result.capacity.totalRatedPowerKW,3)+' kW'}</b></div>${result.capacity.catalogRating?`<div><span>Factores Gates aplicados</span><b>Kφ ${fmt(result.capacity.catalogRating.kPhi,2)} · KL ${fmt(result.capacity.catalogRating.kLength,2)}</b><small>Fórmula D34 · tablas D17, D26, D40 y D45 · factor de longitud A51/A52.</small></div>`:""}
    </div>
    <div class="chain-warnings">${result.warnings.map(w=>'<p>'+w+'</p>').join('')}</div>
-   <p class="chain-formula-note">La geometría y la cinemática son de predimensionamiento. La potencia admisible solo se evalúa con el rating corregido y su fuente trazable.</p>`;
+   <p class="chain-formula-note">La geometría y la cinemática son de predimensionamiento. La capacidad Gates se calcula automáticamente solo para A51/A52 sección A; otras referencias requieren rating corregido y fuente trazable.</p>`;
    $('#beltError').hidden=true;notify('Cálculo de bandas actualizado.');
   }catch(error){$('#beltError').textContent=error.message;$('#beltError').hidden=false;}
  },{signal});
