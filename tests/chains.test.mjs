@@ -55,7 +55,7 @@ test("catalog capacity is not evaluated without both rating and traceable source
 test("catalog capacity compares design power, not ultimate tensile strength",()=>{
  const r=calculateRollerChainDrive({...base,ratedPowerKW:3,ratingSource:"Tsubaki RS08B table, 19T, 1450 rpm, lubrication B, single strand"});
  assert.equal(r.capacity.capacityEvaluable,true);
- assert.equal(r.loads.designPowerKW,2.86);
+ assert.ok(Math.abs(r.loads.designPowerKW-2.86)<1e-12);
  assert.equal(r.capacity.passes,true);
  const fail=calculateRollerChainDrive({...base,ratedPowerKW:2.5,ratingSource:"Manufacturer table reference"});
  assert.equal(fail.capacity.passes,false);
