@@ -19,7 +19,7 @@ export const mechanicalTools=[
  {id:'welds',category:'elements',name:'Diseño de uniones soldadas',description:'Garganta efectiva, esfuerzos en cordones y verificación preliminar.',icon:'ϟ',status:'PLANIFICADO'},
  {id:'gears',category:'transmission',name:'Engranes cilíndricos rectos',description:'Geometría de evolvente, relación, velocidades, fuerzas y verificaciones preliminares Lewis y contacto AGMA.',icon:'⚙',status:'DISPONIBLE'},
  {id:'chains',category:'transmission',name:'Transmisión por cadenas',description:'Geometría, relación, velocidad, fuerzas y verificación preliminar de capacidad.',icon:'⛓',status:'DISPONIBLE'},
- {id:'belts',category:'transmission',name:'Transmisión por bandas y poleas',description:'Relación, velocidad, potencia transmitida y tensiones de banda.',icon:'↻',status:'PLANIFICADO'},
+ {id:'belts',category:'transmission',name:'Transmisión por bandas y poleas',description:'Bandas trapezoidales: geometría, relación, velocidad, longitud y capacidad documentada.',icon:'↻',status:'DISPONIBLE'},
  {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Geometría, desplazamiento, velocidades y aceleraciones de mecanismos.',icon:'⟳',status:'PLANIFICADO'},
  {id:'springs',category:'elements',name:'Resortes',description:'Rigidez, fuerza, deformación, esfuerzo y selección preliminar.',icon:'≋',status:'PLANIFICADO'},
  {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, cortante, momento, esfuerzo y deflexión.',icon:'⌗',status:'PLANIFICADO'},
