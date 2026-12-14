@@ -143,3 +143,25 @@ test("Gates A catalog exposes documented lengths and factors, with bounded fit c
  assert.equal(notBounded.capacity.catalogLengthCompatible,null);
  assert.equal(notBounded.capacity.capacityEvaluable,false);
 });
+
+test("speed-increasing belt transmission uses large motor sheave and smaller output sheave",()=>{
+ const r=calculateVBeltDrive({...base,driverSheave:"large"});
+ assert.equal(r.geometry.driverSheave,"large");
+ assert.equal(r.kinematics.outputRPM,2900);
+ assert.equal(r.kinematics.smallSheaveRPM,2900);
+ assert.ok(Math.abs(r.kinematics.beltSpeed-Math.PI*0.2*1450/60)<1e-10);
+ assert.ok(Math.abs(r.kinematics.torqueInput-9550*2.2/1450)<1e-10);
+ assert.ok(Math.abs(r.kinematics.torqueOutput-9550*2.2/2900)<1e-10);
+ assert.ok(Math.abs(r.loads.tangentialForce*r.kinematics.beltSpeed-2200)<1e-8);
+});
+test("reversing motor pulley with equivalent small-sheave speed preserves belt geometry and speed",()=>{
+ const reducing=calculateVBeltDrive({...base,inputRPM:2900,driverSheave:"small"});
+ const increasing=calculateVBeltDrive({...base,inputRPM:1450,driverSheave:"large"});
+ assert.equal(reducing.kinematics.smallSheaveRPM,increasing.kinematics.smallSheaveRPM);
+ assert.ok(Math.abs(reducing.kinematics.beltSpeed-increasing.kinematics.beltSpeed)<1e-12);
+ assert.ok(Math.abs(reducing.geometry.beltLengthMm-increasing.geometry.beltLengthMm)<1e-12);
+ assert.ok(Math.abs(reducing.geometry.wrapSmallDeg-increasing.geometry.wrapSmallDeg)<1e-12);
+});
+test("unsupported motor pulley selector is rejected",()=>{
+ assert.throws(()=>calculateVBeltDrive({...base,driverSheave:"center"}),/polea es motriz/);
+});
