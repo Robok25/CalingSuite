@@ -150,3 +150,10 @@ test("custom commercial beam remains shear non-evaluable without web geometry",(
  assert.equal(r.checks.shearPass,null);
  assert.ok(r.warnings.some(x=>x.includes("Cortante NO EVALUABLE")));
 });
+
+test("commercial custom beam cannot be globally approved without shear section data",()=>{
+ const r=analyzeBeam({...base,section:{type:"custom",customLabel:"Perfil manual",inertiaMm4:30000000,sectionModulusMm3:300000,depthMm:200,areaMm2:4000}});
+ assert.equal(r.checks.shearPass,null);
+ assert.equal(r.checks.overallPass,null);
+ assert.match(r.status,/CORTANTE NO EVALUABLE/);
+});
