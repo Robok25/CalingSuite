@@ -78,7 +78,7 @@ export function mountChains(root,notify=()=>{}){
  function render(){
   try{
    const r=calculateRollerChainDrive(read());lastResult=r;
-   const cap=r.capacity.capacityEvaluable?(r.capacity.passes?'<span class="chain-state good">CAPACIDAD CUMPLE</span>':'<span class="chain-state bad">CAPACIDAD NO CUMPLE</span>'):'<span class="chain-state warn">CAPACIDAD NO EVALUABLE</span>';
+   const cap=r.wear.passes===false?'<span class="chain-state bad">NO CUMPLE · DESGASTE</span>':r.capacity.capacityEvaluable?(r.capacity.passes?'<span class="chain-state good">CAPACIDAD CUMPLE · VERIFICACIÓN PARCIAL</span>':'<span class="chain-state bad">CAPACIDAD NO CUMPLE</span>'):'<span class="chain-state warn">CAPACIDAD NO EVALUABLE</span>';
    const capacityDetail=r.capacity.capacityEvaluable?'<div><span>Potencia admisible de catálogo</span><b>'+fmt(r.capacity.ratedPowerKW,2)+' kW</b></div>':'';
    const selectedCatalog=$('#chManufacturer').value==='tsubaki'?getTsubakiChainModel($('#chModel').value,$('#chFamily').value):null;
    const catalogDetail=selectedCatalog?'<div><span>Cadena seleccionada</span><b>Tsubaki '+selectedCatalog.model+' · '+fmt(selectedCatalog.pitchMm,3)+' mm</b></div>':'<div><span>Cadena seleccionada</span><b>Selección manual</b></div>';
