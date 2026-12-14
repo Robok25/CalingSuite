@@ -11,7 +11,17 @@ export function mountChains(root,notify=()=>{}){
  <div class="chain-layout">
  <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Datos de la transmisión</h2><small>ENTRADAS PRINCIPALES</small></div>
  <p class="chain-intro">Indica qué potencia y velocidad debe transmitir el sistema, el tamaño de las catarinas y el espacio disponible. La aplicación calculará la relación, la velocidad de cadena y la longitud geométrica aproximada.</p>
- <div class="field-grid bearing-fields">
+ <div class="chain-catalog-box">
+ <div class="section-head"><h2>Selección de cadena</h2><small>CATÁLOGO INICIAL</small></div>
+ <div class="field-grid bearing-fields chain-catalog-fields">
+  <label>Fabricante <span>CATÁLOGO / MANUAL</span><select id="chManufacturer"><option value="manual" selected>Manual / otro fabricante</option><option value="tsubaki">Tsubaki</option></select></label>
+  <label id="chFamilyWrap" hidden>Norma / familia <span>ESTÁNDAR</span><select id="chFamily"><option value="bs-din" selected>BS / DIN · serie B</option><option value="ansi">ANSI</option></select></label>
+  <label id="chModelWrap" hidden>Modelo de cadena <span>REFERENCIA AUTOMÁTICA</span><select id="chModel"></select></label>
+  <label>Lubricación <span>CONFIRMAR EN INSTALACIÓN</span><select id="chLubrication"><option value="">Por definir</option><option value="AI">AI · manual</option><option value="AII">AII · goteo</option><option value="B">B · baño / disco</option><option value="C">C · forzada</option></select></label>
+ </div>
+ <p class="hint" id="chainCatalogHint">Puedes introducir un paso manualmente. Al elegir un modelo del catálogo, el paso y la referencia se completan automáticamente. La potencia solo se carga en combinaciones con tabla verificable.</p>
+</div>
+<div class="field-grid bearing-fields">
  <label>Potencia transmitida <span>kW</span><input id="chPower" type="number" min=".001" step="any" value="2.2"></label>
  <label>Velocidad del eje motriz <span>rpm</span><input id="chRPM" type="number" min=".1" step="any" value="1450"></label>
  <label>Paso de cadena (p) <span>mm</span><select id="chPitch"><option value="6.35">6.35 · 1/4 in</option><option value="8">8 mm</option><option value="9.525">9.525 · 3/8 in</option><option selected value="12.7">12.70 · 1/2 in</option><option value="15.875">15.875 · 5/8 in</option><option value="19.05">19.05 · 3/4 in</option><option value="25.4">25.40 · 1 in</option><option value="31.75">31.75 · 1 1/4 in</option><option value="38.1">38.10 · 1 1/2 in</option><option value="50.8">50.80 · 2 in</option></select></label>
