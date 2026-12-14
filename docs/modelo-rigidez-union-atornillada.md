@@ -1,6 +1,6 @@
 # Modelo verificable de rigidez para uniones atornilladas
 
-**Estado:** especificación técnica previa a implementación  
+**Estado:** implementado y validado técnicamente en el alcance documentado; pendiente aceptación funcional conjunta  
 **Módulo:** 03 · Tornillería y uniones  
 **Alcance inicial:** unión coaxial, simétrica, lineal-elástica, con tornillo pasante y paquete de miembros comprimidos. Sin excentricidad, momentos, flexión de placas ni *prying*.
 
