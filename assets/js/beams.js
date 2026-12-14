@@ -53,7 +53,7 @@ export function mountBeams(root,notify=()=>{}){
   rectangle:{widthMm:100,depthMm:150},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:100,depthMm:150,thicknessMm:5},circle:{diameterMm:100},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"},catalog:{depthMm:207,inertiaMm4:25.8e6,sectionModulusMm3:249e3,areaMm2:3390,customLabel:"W8X18",profileId:"W8X18",source:"AISC Shapes Database v16.0"}
  };
  const sectionState={rectangle:{...sectionDefaults.rectangle}};
- let autoSelfWeightKgPerM=null;
+ let activeSectionType="rectangle",autoSelfWeightKgPerM=null;
  const guidedMeasures={
   rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}}],
   tube:[{id:"50x50x3",label:"PTR 50 × 50 × 3 mm",values:{widthMm:50,depthMm:50,thicknessMm:3}},{id:"75x50x3",label:"PTR 75 × 50 × 3 mm",values:{widthMm:75,depthMm:50,thicknessMm:3}},{id:"100x50x3",label:"PTR 100 × 50 × 3 mm",values:{widthMm:100,depthMm:50,thicknessMm:3}},{id:"100x100x4",label:"PTR 100 × 100 × 4 mm",values:{widthMm:100,depthMm:100,thicknessMm:4}},{id:"150x100x4",label:"PTR 150 × 100 × 4 mm",values:{widthMm:150,depthMm:100,thicknessMm:4}},{id:"150x100x6",label:"PTR 150 × 100 × 6 mm",values:{widthMm:150,depthMm:100,thicknessMm:6}}],
@@ -104,13 +104,16 @@ export function mountBeams(root,notify=()=>{}){
   root.querySelectorAll("[data-bmdist-end]").forEach(el=>distributed[+el.dataset.bmdistEnd].end=el.value===""?NaN:toMM(el.value));
   root.querySelectorAll("[data-bmdist-q]").forEach(el=>distributed[+el.dataset.bmdistQ].intensityKNm=Number(el.value));
  }
- function readSection(){
-  const type=$("#bmSection").value,keys=Object.keys(sectionDefaults[type]);
-  keys.forEach(key=>{
+ function saveSection(type){
+  sectionState[type]??={...sectionDefaults[type]};
+  Object.keys(sectionDefaults[type]).forEach(key=>{
    if(key==="profileId"||key==="source")return;
    const el=$("#bmSec_"+key);
    if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?toMM(el.value):Number(el.value);
   });
+ }
+ function readSection(){
+  const type=$("#bmSection").value;saveSection(type);
   const source=type==="catalog"?"AISC Shapes Database v16.0":"manual";
   return {type:type==="catalog"?"custom":type,...sectionState[type],customLabel:sectionState[type].customLabel,source};
  }
@@ -155,9 +158,10 @@ export function mountBeams(root,notify=()=>{}){
  $("#bmMaterial").addEventListener("change",()=>{const m=$("#bmMaterial").value;if(m==="a36"){$("#bmE").value=200;$("#bmFy").value=250;}else if(m==="a572"||m==="a992"){$("#bmE").value=200;$("#bmFy").value=345;}else{$("#bmE").value="";$("#bmFy").value="";}invalidate();});
  $("#bmSelfWeight").addEventListener("input",()=>{if(autoSelfWeightKgPerM!==null&&Number($("#bmSelfWeight").value)!==autoSelfWeightKgPerM)autoSelfWeightKgPerM=null;});
  $("#bmSection").addEventListener("change",()=>{
+  saveSection(activeSectionType);
   if(autoSelfWeightKgPerM!==null&&Number($("#bmSelfWeight").value)===autoSelfWeightKgPerM)$("#bmSelfWeight").value=0;
   autoSelfWeightKgPerM=null;
-  const type=$("#bmSection").value;
+  const type=$("#bmSection").value;activeSectionType=type;
   sectionState[type]??={...sectionDefaults[type]};
   if(type==="catalog")applyWProfile(sectionState.catalog.profileId||"W8X18");
   renderSectionFields();invalidate();renderDiagram();
@@ -181,7 +185,7 @@ export function mountBeams(root,notify=()=>{}){
    }
   }
  });
- $("#bmGuided").addEventListener("click",()=>{mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;renderSectionFields();});
+ $("#bmGuided").addEventListener("click",()=>{readSection();mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;renderSectionFields();});
  $("#bmAdvanced").addEventListener("click",()=>{readSection();mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;renderSectionFields();});
  $("#bmMM").addEventListener("click",()=>changeUnit("mm"));$("#bmIN").addEventListener("click",()=>changeUnit("in"));
  function changeUnit(next){
