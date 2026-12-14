@@ -13,15 +13,15 @@ export function mountColumns(root,notify=()=>{}){
  <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button id="clGuided" class="unit-option active" type="button">Guiado</button><button id="clAdvanced" class="unit-option" type="button">Avanzado</button></div><span>Unidades de longitud</span><div class="unit-switch"><button id="clMM" class="unit-option active" type="button">mm</button><button id="clIN" class="unit-option" type="button">in</button></div><small>Carga en kN · esfuerzos en MPa · hasta 4 decimales de captura</small></div>
  <div class="beam-layout">
  <section class="panel"><div class="section-head"><h2>01 · Geometría y material</h2><small>ENTRADAS</small></div>
- <div class="field-grid bearing-fields">
+ <div class="field-grid bearing-fields cl-fields cl-main-fields">
   <label>Longitud no arriostrada L <span class="cl-length-unit">mm</span><input id="clLength" type="number" min=".0001" step="any" value="2000"></label>
   <label>Tipo de sección <span>GEOMETRÍA</span><select id="clSection"><option value="rectangle">Rectangular maciza</option><option value="circle">Redonda maciza</option><option value="tube">PTR rectangular · idealizado</option><option value="manual">Perfil comercial · propiedades manuales</option></select></label>
   <label>Material <span>REFERENCIA · CONFIRMAR</span><select id="clMaterial">${columnMaterials.map(m=>'<option value="'+m.id+'">'+esc(m.label)+'</option>').join("")}</select></label>
  </div>
- <div class="field-grid bearing-fields" id="clSectionFields"></div>
+ <div class="field-grid bearing-fields cl-fields" id="clSectionFields"></div>
  <p class="hint">La geometría define el área, las inercias Ix/Iy y los radios de giro. En secciones no macizas se requiere comprobar también pandeo local; aquí NO se realiza esa comprobación.</p>
  <div class="beam-advanced" id="clAdvancedFields" hidden><div class="section-head"><h2>02 · Propiedades y resistencia</h2><small>AVANZADO</small></div>
- <div class="field-grid bearing-fields">
+ <div class="field-grid bearing-fields cl-fields cl-advanced-fields">
   <label>Módulo de elasticidad E <span>MPa · EDITABLE</span><input id="clE" type="number" min=".01" step="any" value="200000"></label>
   <label>Fluencia Fy <span>MPa · EDITABLE</span><input id="clFy" type="number" min=".01" step="any" value="250"></label>
   <label>Factor ASD Ωc <span>AISC E1 · EDITABLE</span><input id="clOmega" type="number" min="1" step="any" value="1.67"></label>
@@ -29,7 +29,7 @@ export function mountColumns(root,notify=()=>{}){
  </div><p class="hint">E, Fy, K y Ωc deben justificarse con ficha técnica, arriostramiento y norma del proyecto. K de apoyos clásicos es idealizado y no se calcula automáticamente de la rigidez de marco.</p></div>
  </section>
  <section class="panel"><div class="section-head"><h2>03 · Apoyos y carga axial</h2><small>COMPRESIÓN</small></div>
- <div class="field-grid bearing-fields">
+ <div class="field-grid bearing-fields cl-fields cl-support-fields">
   <label>Condiciones en extremos <span>TIPO DE APOYO</span><select id="clSupport">${columnSupportTypes.map(t=>'<option value="'+t.id+'">'+esc(t.label)+'</option>').join("")}</select></label>
   <label>Carga axial de compresión P <span>kN · SIN MOMENTOS</span><input id="clLoad" type="number" step="any" min="0" value="50"></label>
  </div>
