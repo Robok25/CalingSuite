@@ -29,7 +29,7 @@ test("capacity remains not evaluable without corrected rating and source",()=>{
 });
 test("capacity compares corrected per-belt rating times belt count with design power",()=>{
  const r=calculateVBeltDrive({...base,ratedPowerPerBeltKW:2,ratingSource:"Gates table, profile B, corrected for selected drive"});
- assert.equal(r.loads.designPowerKW,2.86);
+ assert.ok(Math.abs(r.loads.designPowerKW-2.86)<1e-12);
  assert.equal(r.capacity.totalRatedPowerKW,4);
  assert.equal(r.capacity.passes,true);
  const fail=calculateVBeltDrive({...base,ratedPowerPerBeltKW:1,ratingSource:"Manufacturer table"});
