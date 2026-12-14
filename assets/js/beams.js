@@ -117,8 +117,17 @@ export function mountBeams(root,notify=()=>{}){
   const source=type==="catalog"?"AISC Shapes Database v16.0":"manual";
   return {type:type==="catalog"?"custom":type,...sectionState[type],customLabel:sectionState[type].customLabel,source};
  }
+ function syncMaterialSelection(){
+  const selected=$("#bmMaterial").value;
+  if(selected!==lastMaterialSelection){
+   const defaults={a36:{E:200,Fy:250},a572:{E:200,Fy:345},a992:{E:200,Fy:345}};
+   if(defaults[selected]){$("#bmE").value=defaults[selected].E;$("#bmFy").value=defaults[selected].Fy;}
+   else{$("#bmE").value="";$("#bmFy").value="";}
+   lastMaterialSelection=selected;
+  }
+ }
  function readInput(){
-  syncRows();const sec=readSection();
+  syncMaterialSelection();syncRows();const sec=readSection();
   return {lengthMm:toMM($("#bmLength").value),elasticModulusMPa:Number($("#bmE").value)*1000,yieldStrengthMPa:Number($("#bmFy").value),targetSafetyFactor:Number($("#bmFS").value||1.5),deflectionLimit:Number($("#bmLimit").value||360),section:sec,supports,pointLoads:points,distributedLoads:distributed,selfWeightKgPerM:Number($("#bmSelfWeight").value||0)};
  }
  function renderDiagram(){
