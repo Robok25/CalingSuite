@@ -43,7 +43,7 @@ export function calculateCompressionSpring(input){
  const slenderness=L0/D,criticalSlenderness=(Math.PI/support.alpha)*Math.sqrt(2*(E-G)/(2*G+E)),bucklingRisk=slenderness>=criticalSlenderness;
  const clearance=Lw-Ls,reserveRatio=clearance/compression,energyJ=.5*springRate*compression**2/1000;
  const springIndexValid=C>=4&&C<=12,standardGeometryApplicable=d<=20&&Na>=2&&springIndexValid;
- const staticPass=safetyFactorAtSolid>=targetFS,overallPass=staticPass&&!bucklingRisk&&clearance>0;
+ const staticPass=safetyFactorAtSolid>=targetFS,overallPass=standardGeometryApplicable?(staticPass&&!bucklingRisk&&clearance>0):null;
  const warnings=[];
  if(!springIndexValid)warnings.push("Índice de resorte fuera del intervalo 4–12 de referencia para resortes cilíndricos de alambre redondo; revisar fabricación y método.");
  if(d>20)warnings.push("Diámetro de alambre fuera del alcance indicado para resortes conformados en frío en EN 13906-1.");
@@ -57,7 +57,7 @@ export function calculateCompressionSpring(input){
   performance:{springRateNPerMm:springRate,forceN:force,forceAtSolidN:forceAtSolid,wahlFactor:wahl,shearStressMPa:stress,shearStressAtSolidMPa:stressAtSolid,safetyFactor,safetyFactorAtSolid,targetSafetyFactor:targetFS,storedEnergyJ:energyJ},
   stability:{supportCondition:support.label,slenderness,criticalSlenderness,bucklingRisk},
   checks:{springIndexValid,standardGeometryApplicable,staticPass,bucklingPass:!bucklingRisk,overallPass,reserveRatio,reserveRecommended:reserveRatio>=.15},
-  warnings,status:overallPass?"CUMPLE · VERIFICACIÓN PARCIAL":"NO CUMPLE · VERIFICACIÓN PARCIAL"
+  warnings,status:overallPass===null?"NO EVALUABLE · GEOMETRÍA FUERA DE RANGO":overallPass?"CUMPLE · VERIFICACIÓN PARCIAL":"NO CUMPLE · VERIFICACIÓN PARCIAL"
  };
 }
 export const springMaterialCatalog=[

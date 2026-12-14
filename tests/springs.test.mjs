@@ -29,7 +29,7 @@ test("buckling screen responds to end support condition",()=>{
 test("invalid solid contact, dimensions and spring index are handled",()=>{
  assert.throws(()=>calculateCompressionSpring({...base,workingLengthMm:30}),/altura sólida/);
  assert.throws(()=>calculateCompressionSpring({...base,outerDiameterMm:5}),/mayor que dos veces/);
- assert.equal(calculateCompressionSpring({...base,outerDiameterMm:18}).checks.springIndexValid,false);
+ const outside=calculateCompressionSpring({...base,outerDiameterMm:14});assert.equal(outside.checks.springIndexValid,false);assert.equal(outside.checks.overallPass,null);
 });
 test("catalog includes only wire grades with documented tensile fits",()=>{
  assert.deepEqual(springMaterialCatalog.map(x=>x.id),["A228","A229","A227","A232","A401"]);assert.equal(springMaterialCatalog[0].range,"0.10–6.5 mm");

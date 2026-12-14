@@ -91,7 +91,7 @@ export function mountSprings(root,notify=()=>{}){
    (solid!==null?'<text x="18" y="166" fill="#f59a61" font-size="10">Altura sólida '+fmt(solid)+' mm</text>':'');
  }
  function renderResult(r){
-  const state=r.checks.overallPass?"good":"bad";
+  const state=r.checks.overallPass===null?"warn":r.checks.overallPass?"good":"bad";
   const g=r.geometry,p=r.performance,s=r.stability,m=r.material;
   $("#spResult").innerHTML='<div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b class="chain-state '+state+'">'+r.status+'</b></div>'+
    '<div class="chain-kpis"><div><small>Rigidez del resorte</small><strong>'+fmt(p.springRateNPerMm,3)+' N/mm</strong></div><div><small>Fuerza a longitud instalada</small><strong>'+fmt(p.forceN)+' N</strong></div><div><small>Esfuerzo cortante de trabajo</small><strong>'+fmt(p.shearStressMPa)+' MPa</strong></div><div><small>FS estático a altura sólida</small><strong>'+fmt(p.safetyFactorAtSolid,2)+'</strong></div></div>'+
