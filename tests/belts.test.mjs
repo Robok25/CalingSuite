@@ -7,7 +7,7 @@ test("open belt length matches independent geometry",()=>{
  const L=openBeltLength(500,100,200);
  const expected=2*500+Math.PI/2*(100+200)+(200-100)**2/(4*500);
  assert.ok(Math.abs(L-expected)<1e-12);
- assert.ok(Math.abs(L-1470.68583470577)<1e-8);
+ assert.ok(Math.abs(L-1476.23889803847)<1e-8);
 });
 test("inverse belt length returns the original center distance",()=>{
  const L=openBeltLength(500,100,200);
