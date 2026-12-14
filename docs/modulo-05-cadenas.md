@@ -1,6 +1,6 @@
 # Módulo 05 · Cadenas de transmisión
 
-**Estado:** implementado; motor validado mediante GitHub Actions (10 pruebas automatizadas); pendiente validación funcional conjunta en la PWA.  
+**Estado:** módulo base aceptado funcionalmente por el usuario; selector de catálogo Tsubaki en ampliación y pendiente de nueva validación funcional.  
 **Modelo:** `roller-chain-drive-v1`  
 **Alcance:** transmisión de potencia por cadena de rodillos de paso corto entre dos catarinas, ejes paralelos, operación continua y geometría idealizada.
 
@@ -78,3 +78,17 @@ Las pruebas automatizadas comparan los resultados con expresiones independientes
 - Implementado: pendiente confirmación de CI y despliegue.
 - Validado técnicamente: pendiente ejecución de pruebas automatizadas en GitHub Actions.
 - Aceptado conjuntamente: pendiente prueba del usuario en la PWA.
+
+## 9. Selector de catálogo Tsubaki (ampliación)
+
+El selector inicial incluye referencias dimensionales BS/DIN (serie B) y ANSI Tsubaki. Al elegir un modelo, la aplicación completa automáticamente el paso nominal y conserva la referencia seleccionada. Para modelos sin tabla de potencia integrada, la capacidad permanece NO EVALUABLE; no se extrapolan tablas entre tamaños, familias ni fabricantes.
+
+La primera tabla de potencia integrada es **Tsubaki RS08B**, cadena BS/DIN de paso 12.70 mm. La lookup inicial cubre únicamente piñón de 19 dientes, lubricación B, velocidad del piñón entre 1000 y 4000 rpm y una, dos o tres hileras. La velocidad se resuelve usando la columna tabulada inmediatamente inferior o igual a la velocidad de entrada; para 1450 rpm se utiliza la columna 1400 rpm (9.43 kW por hilera simple). Para cadenas de dos y tres hileras se aplican los factores publicados 1.7 y 2.5, respectivamente. No se aplica factor genérico a cuatro hileras.
+
+**Fuente de potencia:** Tsubaki, *Drive Chains & Sprockets*, sección Standard Roller Chains, BS/DIN, RS08B, tabla “Maximum kilowatt ratings”, fila 19 dientes, columnas 1000–4000 rpm; tabla “Multi-strand factors”; tabla “Lubrication systems and methods”. https://en.tsubaki.ph/assets/Tsubaki-Drive-Chains-and-Sprockets.pdf#page=62
+
+**Fuente de dimensiones BS/DIN:** Tsubaki, Standard Roller Chain product specifications. https://tsubaki.es/productos/drive-chain/standard
+
+**Fuente de dimensiones ANSI:** Tsubaki, ANSI Single Pitch Standard Chain. https://en.tsubaki.in/products/chain/attachment-chain/ansi-standard-attachment-chain/ansi-single-pitch-standard/
+
+El usuario debe confirmar la lubricación real y verificar las condiciones de montaje/servicio antes de usar la comparación. La potencia de catálogo no constituye por sí sola una aceptación integral de la transmisión.
