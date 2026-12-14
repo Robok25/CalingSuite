@@ -44,11 +44,15 @@ export function analyzeBeam(input){
  const supports=(input.supports||[]).map(s=>({x:Number(s.x),type:s.type||"simple"}));
  const pointLoads=(input.pointLoads||[]).map(p=>({x:Number(p.x),forceN:Number(p.forceKN)*1000}));
  const distributedLoads=(input.distributedLoads||[]).map(q=>({start:Number(q.start),end:Number(q.end),intensity:Number(q.intensityKNm)}));
+ const selfWeight=Number(input.selfWeightKgPerM??0);
+ if(!Number.isFinite(selfWeight)||selfWeight<0)throw new Error("El peso propio lineal debe ser cero o positivo.");
+ if(selfWeight>0)distributedLoads.push({start:0,end:L,intensity:selfWeight*9.80665/1000});
  if(supports.length<1||supports.some(s=>!Number.isFinite(s.x)||s.x<0||s.x>L||!["simple","fixed"].includes(s.type)))throw new Error("Define al menos un apoyo válido dentro de la longitud de la viga.");
  const sortedSupports=[...supports].sort((a,b)=>a.x-b.x);
  if(sortedSupports.some((s,i)=>i&&Math.abs(s.x-sortedSupports[i-1].x)<EPS))throw new Error("No puede haber dos apoyos en la misma posición.");
  if(!supports.some(s=>s.type==="fixed")&&supports.length<2)throw new Error("Una viga con un solo apoyo necesita un empotramiento; agrega otro apoyo o cambia el tipo.");
  if(pointLoads.some(p=>!Number.isFinite(p.x)||p.x<0||p.x>L||!Number.isFinite(p.forceN)))throw new Error("Revisa la posición y magnitud de las cargas puntuales.");
+ if(pointLoads.every(p=>Math.abs(p.forceN)<EPS)&&distributedLoads.every(q=>Math.abs(q.intensity)<EPS))throw new Error("Introduce al menos una carga puntual, distribuida o peso propio para analizar la viga.");
  if(distributedLoads.some(q=>!Number.isFinite(q.start)||!Number.isFinite(q.end)||q.start<0||q.end>L||q.end<=q.start||!Number.isFinite(q.intensity)))throw new Error("Revisa el inicio, final y magnitud de cada carga distribuida.");
  const xs=[0,L,...supports.map(s=>s.x),...pointLoads.map(p=>p.x),...distributedLoads.flatMap(q=>[q.start,q.end])];
  // Divide cada tramo cargado en elementos cortos para representar con precisión la curvatura.
