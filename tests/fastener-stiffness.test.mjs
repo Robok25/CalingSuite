@@ -472,3 +472,93 @@ test("rejects invalid layer properties", () => {
     layers: [{ thickness: 0, elasticModulus: 200000 }]
   }), /thickness/);
 });
+
+function explicitJointCase(overrides = {}) {
+  return {
+    boltCount: 4,
+    nominalDiameter: 10,
+    tensileStressArea: 58,
+    proofStrength: 580,
+    yieldStrength: 640,
+    preloadPercent: 0.5,
+    nutFactor: 0.2,
+    gripLength: 30,
+    threadedGripLength: 12,
+    boltElasticModulus: 200000,
+    holeDiameter: 11,
+    topSupportDiameter: 18,
+    bottomSupportDiameter: 18,
+    coneAngleDeg: 30,
+    layers: [
+      { id: "plate", thickness: 15, elasticModulus: 200000 },
+      { id: "frame", thickness: 15, elasticModulus: 200000 }
+    ],
+    tensilePathMembers: [
+      { id: "plate", thickness: 15, elasticModulus: 200000, tensileArea: 1000 },
+      { id: "frame", thickness: 15, elasticModulus: 200000, tensileArea: 2000 }
+    ],
+    loadingPlaneStart: 5,
+    loadingPlaneEnd: 25,
+    axialLoad: 0,
+    shearLoad: 0,
+    frictionCoefficient: 0.15,
+    frictionPlanes: 1,
+    requiredSafetyFactor: 1,
+    ...overrides
+  };
+}
+
+test("complete joint agrees with independent spring-equilibrium equations before separation", () => {
+  const input = explicitJointCase({ axialLoad: 20000, shearLoad: 0 });
+  const result = analyzePreloadedJoint(input);
+  const preload = input.preloadPercent * input.proofStrength * input.tensileStressArea;
+  const axialPerBolt = input.axialLoad / input.boltCount;
+  const expectedBoltTension = preload + result.loadFraction * axialPerBolt;
+  const expectedClamp = preload - (1 - result.loadFraction) * axialPerBolt;
+  assert.equal(result.separated, false);
+  assert.ok(Math.abs(result.preload - preload) < 1e-10);
+  assert.ok(Math.abs(result.boltTension - expectedBoltTension) < 1e-10);
+  assert.ok(Math.abs(result.clampPerBolt - expectedClamp) < 1e-10);
+  assert.ok(Math.abs(result.boltTension + result.clampPerBolt -
+    (2 * preload + (2 * result.loadFraction - 1) * axialPerBolt)) < 1e-8);
+});
+
+test("joint load transfer is continuous at the analytical separation threshold", () => {
+  const base = analyzePreloadedJoint(explicitJointCase());
+  const preload = base.preload;
+  const fraction = base.loadFraction;
+  const perBoltAtSeparation = preload / (1 - fraction);
+  const totalAtSeparation = perBoltAtSeparation * 4;
+  const below = analyzePreloadedJoint(explicitJointCase({
+    axialLoad: totalAtSeparation * (1 - 1e-8)
+  }));
+  const at = analyzePreloadedJoint(explicitJointCase({
+    axialLoad: totalAtSeparation
+  }));
+  const above = analyzePreloadedJoint(explicitJointCase({
+    axialLoad: totalAtSeparation * (1 + 1e-8)
+  }));
+  assert.equal(below.separated, false);
+  assert.equal(at.separated, true);
+  assert.equal(above.separated, true);
+  assert.ok(below.clampPerBolt > 0);
+  assert.equal(at.clampPerBolt, 0);
+  assert.equal(above.clampPerBolt, 0);
+  assert.ok(Math.abs(below.boltTension - perBoltAtSeparation) /
+    perBoltAtSeparation < 2e-8);
+  assert.ok(Math.abs(at.boltTension - perBoltAtSeparation) /
+    perBoltAtSeparation < 1e-10);
+  assert.ok(Math.abs(above.boltTension - perBoltAtSeparation * (1 + 1e-8)) /
+    perBoltAtSeparation < 2e-8);
+});
+
+test("after separation the complete external axial load is carried by each bolt share", () => {
+  const input = explicitJointCase({ axialLoad: 80000, shearLoad: 0 });
+  const result = analyzePreloadedJoint(input);
+  assert.equal(result.separated, true);
+  assert.equal(result.clampPerBolt, 0);
+  assert.equal(result.boltTension, input.axialLoad / input.boltCount);
+  assert.equal(result.checks.separation, false);
+  assert.equal(result.passes, false);
+});
+
