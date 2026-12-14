@@ -1,3 +1,4 @@
+import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace} from "./material-link.mjs";
 import {analyzeBeam} from "./beams.mjs";
 import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {installFieldHelp} from "./field-help.js";
@@ -125,8 +126,12 @@ export function mountBeams(root,notify=()=>{}){
   const selected=$("#bmMaterial").value;
   if(selected!==lastMaterialSelection){
    const defaults={a36:{E:200,Fy:250},a572:{E:200,Fy:345},a992:{E:200,Fy:345}};
-   if(defaults[selected]){$("#bmE").value=defaults[selected].E;$("#bmFy").value=defaults[selected].Fy;}
+   const linked=linkedMaterial(selected);
+   if(linked){$("#bmE").value=String(linked.E/1000);$("#bmFy").value=String(linked.Fy);setSharedMaterial(linked);
+     let note=$("#bmLibraryNote");if(!note){note=document.createElement("p");note.id="bmLibraryNote";note.className="hint";$("#bmMaterial").closest("label").after(note);}note.textContent=linkedTrace(linked);
+   }else if(defaults[selected]){$("#bmE").value=defaults[selected].E;$("#bmFy").value=defaults[selected].Fy;}
    else{$("#bmE").value="";$("#bmFy").value="";}
+   if(!linked&&$("#bmLibraryNote"))$("#bmLibraryNote").remove();
    lastMaterialSelection=selected;
   }
  }
@@ -167,6 +172,15 @@ export function mountBeams(root,notify=()=>{}){
   bmFS:{title:"Factor de seguridad",body:"Margen aplicado a la fluencia para una comparación elástica preliminar. No cubre inestabilidad ni otros estados límite."},
   bmLimit:{title:"Límite de deflexión",body:"Relación entre la luz y la deflexión permitida. El valor adecuado depende del uso, acabados, equipos y especificación del proyecto."}
  });
+ addLibraryOptions($("#bmMaterial"));
+ const linkedChoice=sharedSelectionFor();
+ if(linkedChoice){
+   const material=linkedMaterial(linkedChoice);
+   if(material&&[...$("#bmMaterial").options].some(o=>o.value===linkedChoice)){
+     $("#bmMaterial").value=linkedChoice;$("#bmE").value=String(material.E/1000);$("#bmFy").value=String(material.Fy);lastMaterialSelection=linkedChoice;
+     const note=document.createElement("p");note.className="hint";note.id="bmLibraryNote";note.textContent=linkedTrace(material);$("#bmMaterial").closest("label").after(note);
+   }
+ }
  renderSectionFields();renderSupports();renderPoints();renderDistributed();renderDiagram();
  $("#bmMaterial").addEventListener("change",()=>{lastMaterialSelection="";syncMaterialSelection();invalidate();});
  $("#bmSelfWeight").addEventListener("input",()=>{if(autoSelfWeightKgPerM!==null&&Number($("#bmSelfWeight").value)!==autoSelfWeightKgPerM)autoSelfWeightKgPerM=null;});
