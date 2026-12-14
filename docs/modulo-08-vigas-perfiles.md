@@ -48,7 +48,7 @@ Propiedades geométricas ideales:
 
 ## Materiales
 
-Se precargan valores típicos de referencia para acero ASTM A36 (E=200 GPa, Fy=250 MPa) y ASTM A572 Grado 50 (E=200 GPa, Fy=345 MPa). Los valores se pueden editar y no sustituyen certificados, especificación de compra ni verificación del grado y condición real.
+Se precargan valores típicos de referencia para acero ASTM A36 (E=200 GPa, Fy=250 MPa), ASTM A572 Grado 50 (E=200 GPa, Fy=345 MPa) y ASTM A992 (E=200 GPa, Fy=345 MPa). Al seleccionar un perfil W AISC se propone ASTM A992, de uso habitual en W-shapes; confirma el grado especificado en el proyecto y certificado del proveedor. Los valores se pueden editar y no sustituyen certificados, especificación de compra ni verificación del grado y condición real.
 
 ## Estados de verificación
 
