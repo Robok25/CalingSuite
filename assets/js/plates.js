@@ -1,3 +1,4 @@
+import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace} from "./material-link.mjs";
 import {analyzePlate,plateMaterials} from "./plates.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>{const n=Number(Number(v).toFixed(d));return(n===0?0:n).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});};
@@ -90,7 +91,23 @@ export function mountPlates(root,notify=()=>{}){
  ["plPressure","plE","plFy","plNu","plFS"].forEach(id=>$("#"+id).addEventListener("input",()=>{invalidate();drawing();}));
  $("#plLoadRegion").addEventListener("change",()=>{if($("#plLoadRegion").value==="patch"&&mode!=="advanced")changeMode("advanced");$("#plPatchFields").hidden=$("#plLoadRegion").value!=="patch";invalidate();drawing();});
  ["plLimit","plTerms"].forEach(id=>$("#"+id).addEventListener("change",()=>invalidate()));
- $("#plMaterial").addEventListener("change",()=>{const m=plateMaterials.find(e=>e.id===$("#plMaterial").value);if(m.id!=="custom"){$("#plE").value=m.EMPa;$("#plFy").value=m.FyMPa;$("#plNu").value=m.nu;}invalidate();});
+ addLibraryOptions($("#plMaterial"));
+ const linkedChoice=sharedSelectionFor();
+ if(linkedChoice){
+   const m=linkedMaterial(linkedChoice);
+   if(m&&[...$("#plMaterial").options].some(o=>o.value===linkedChoice)){
+     $("#plMaterial").value=linkedChoice;$("#plE").value=String(m.E);$("#plFy").value=String(m.Fy);$("#plNu").value=String(m.nu);
+     const note=document.createElement("p");note.id="plLibraryNote";note.className="hint";note.textContent=linkedTrace(m);$("#plMaterial").closest("label").after(note);
+   }
+ }
+ $("#plMaterial").addEventListener("change",()=>{
+   const linked=linkedMaterial($("#plMaterial").value),m=linked||plateMaterials.find(e=>e.id===$("#plMaterial").value);
+   if(linked){setSharedMaterial(linked);$("#plE").value=linked.E;$("#plFy").value=linked.Fy;$("#plNu").value=linked.nu;}
+   else if(m&&m.id!=="custom"){$("#plE").value=m.EMPa;$("#plFy").value=m.FyMPa;$("#plNu").value=m.nu;}
+   $("#plLibraryNote")?.remove();
+   if(linked){const note=document.createElement("p");note.id="plLibraryNote";note.className="hint";note.textContent=linkedTrace(linked);$("#plMaterial").closest("label").after(note);}
+   invalidate();drawing();
+ });
  $("#plMM").addEventListener("click",()=>changeUnit("mm"));$("#plIN").addEventListener("click",()=>changeUnit("in"));$("#plGuided").addEventListener("click",()=>changeMode("guided"));$("#plAdvanced").addEventListener("click",()=>changeMode("advanced"));$("#plCalculate").addEventListener("click",calculate);
  installFieldHelp(root,{
   plLength:{title:"Longitud a",body:"Dimensión de la placa en dirección X. Los cuatro bordes completos están simplemente apoyados."},
