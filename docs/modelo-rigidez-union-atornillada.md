@@ -1,6 +1,6 @@
 # Modelo verificable de rigidez para uniones atornilladas
 
-**Estado:** implementado y validado técnicamente en el alcance documentado; pendiente aceptación funcional conjunta  
+**Estado:** implementado y validado analíticamente en el alcance documentado; pendiente confirmación funcional final en la PWA. No equivale a validación física por FEA o ensayo.  
 **Módulo:** 03 · Tornillería y uniones  
 **Alcance inicial:** unión coaxial, simétrica, lineal-elástica, con tornillo pasante y paquete de miembros comprimidos. Sin excentricidad, momentos, flexión de placas ni *prying*.
 
@@ -266,7 +266,7 @@ El programa comprueba:
 - rechazo de geometrías inválidas;
 - invariancia ante conversión de unidades.
 
-Estos oráculos verifican la ecuación de rigidez, la suma en serie y la reconstrucción geométrica del caso específico NASA del Apéndice C, incluyendo la intersección asimétrica de los conos y la partición en siete segmentos. **No** validan todavía un generador genérico para cualquier configuración de placas/arandelas, la selección física de (K_a), el factor de introducción de carga ni el modelo completo de separación. Esas pruebas siguen pendientes.
+Estos oráculos verifican la ecuación de rigidez, la suma en serie y la reconstrucción geométrica del caso específico NASA del Apéndice C, incluyendo la intersección asimétrica de los conos y la partición en siete segmentos. Las pruebas JavaScript adicionales contrastan (K_a), SBLIF, φ y el equilibrio completo de la unión antes, en el umbral y después de la separación contra ecuaciones algebraicas independientes. Esto valida la implementación matemática del modelo 1D, pero **no** sustituye una comparación física con FEA o ensayo ni valida geometrías generales con arandelas, bordes o interferencias.
 
 ## 8.6 Motor geométrico y análisis integrado (JavaScript)
 
@@ -414,4 +414,4 @@ La etapa 2 (precarga y comportamiento de la unión) mantiene su selector Guiado/
 - **Prueba funcional:** cambiar de nivel sin perder entradas; recalcular con el botón; cambiar un dato después del primer cálculo; confirmar que la aproximación está identificada; y comprobar que el método explícito bloquea el cálculo mientras falten áreas reales.
 - **Separación de alcances:** etapa 1 comprueba resistencia estática del tornillo; etapa 2 analiza la unión precargada. Los resultados favorables de una etapa no sustituyen las comprobaciones de la otra.
 
-**Estado:** integración actualizada; pendiente regresión automática y prueba funcional conjunta en la PWA publicada.
+**Estado:** integración y regresión automática completadas; CI y despliegue Pages exitosos. Pendiente únicamente la confirmación funcional final del usuario en la PWA publicada. La validación física por FEA/ensayo y los fenómenos excluidos permanecen fuera del alcance de esta versión.
