@@ -205,3 +205,14 @@
   .unit-toolbar>.unit-switch{width:100%}
   .unit-toolbar>.unit-switch>.unit-option{flex:1}
 }
+
+
+/* Corrección de defecto de cascada: la regla .app global posterior anulaba el
+   diseño de una columna en móviles y dejaba la calculadora casi sin ancho. */
+@media(max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .main,.content{min-width:0;max-width:100%;width:100%}
+}
+/* Factores de rodamientos: nunca permitir controles numéricos fuera de la tarjeta. */
+#brFactorMode,#brX,#brY,#brX0,#brY0{min-width:0;max-width:100%;box-sizing:border-box}
+.field-grid.bearing-fields label>input[type="number"]{min-width:0}
