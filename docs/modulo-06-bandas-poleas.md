@@ -1,6 +1,6 @@
 # Módulo 06 · Bandas y poleas
 
-**Estado:** primera etapa de bandas trapezoidales en implementación; no aceptada funcionalmente.  
+**Estado:** primera etapa implementada; validación técnica automatizada en curso y aceptación funcional del usuario pendiente.  
 **Modelo:** `v-belt-drive-open-v1`.  
 **Alcance de esta etapa:** transmisión abierta de dos poleas con bandas trapezoidales clásicas o estrechas, geometría y cinemática idealizadas, y comparación opcional de capacidad corregida de fabricante.
 
@@ -50,6 +50,14 @@ Para Gates Hi-Power II se incorporan los mínimos recomendados de diámetro datu
 
 Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con longitudes interior, efectiva y exterior según sus fichas oficiales. Su longitud datum se toma de la tabla de tamaños Hi-Power II del manual Gates 14995-A: A51 = 52.3 in (1328.42 mm) y A52 = 53.3 in (1353.82 mm). El módulo compara esa longitud datum nominal con la longitud geométrica calculada y calcula la distancia entre centros teórica que correspondería a la referencia seleccionada. La comparación es nominal y no sustituye tolerancias, recorrido de ajuste, tensión ni confirmación de montaje. La longitud efectiva de la ficha se muestra separada y no se usa en la ecuación datum.
 
+### Capacidad Gates Hi-Power II A51/A52
+
+Para las únicas referencias con longitud y factor de longitud verificados (A51 y A52), se calcula potencia admisible por banda con la fórmula D34 del manual Gates 14995-A: `Hp = d·r·[K1 − K2/d − K3·(d·r)² − K4·log10(d·r)] + KSR·r`. Se usan K1–K4 de tabla D40, KSR de tabla D45 según relación, Kφ de tabla D26 según arco de contacto y factor de longitud KL=0.92 de tabla 50 para A51/A52. Para sección A en polea de ranura estándar, el diámetro de paso para D34 se toma como diámetro datum + 0.25 in conforme a tabla D17. Los HP se convierten a kW con 0.7457.
+
+La interpolación de Kφ no se usa: se toma el siguiente valor tabulado de `(D−d)/C`, de forma conservadora. La relación de velocidad debe caer en uno de los intervalos D45; fuera de ellos la capacidad no se evalúa. La referencia comercial también debe coincidir nominalmente con la geometría: para A51/A52 se compara el centro calculado con el centro real dentro de ±0.35 in (±8.89 mm), límite de tabla D21 para longitudes Hi-Power II de 35–85 in. Estar dentro de ese límite no sustituye el recorrido necesario para montaje, tensado y retensado.
+
+No se extrapolan estos factores a otras longitudes, secciones, familias ni fabricantes. La ecuación no constituye una certificación de producto ni una selección final de Gates.
+
 ## 5. Hipótesis y limitaciones
 
 - Dos poleas, transmisión abierta, ejes paralelos, sin polea tensora.
@@ -57,7 +65,7 @@ Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con lo
 - No se calcula tensión inicial, tensión de ramal tenso/flojo completa, carga radial sobre ejes/rodamientos, vibración, resonancia, flexión inversa, fatiga, temperatura, contaminación, conductividad, tolerancias, desalineación ni protección de máquina.
 - El ángulo de contacto se informa; no se usa un factor universal para corregir capacidad.
 - Diámetros de referencia y longitud deben usar el sistema dimensional que corresponda al producto seleccionado. No se intercambian diámetro exterior, datum y primitivo.
-- No se integra aún una tabla de potencia Gates/Optibelt. La capacidad queda NO EVALUABLE hasta disponer de una tabla digitalizada/verificada para la combinación concreta.
+- La capacidad Gates se calcula automáticamente solo para las referencias verificadas Hi-Power II A51/A52 y sección A, mediante la ecuación D34 del manual y factores documentados. Para cualquier otra referencia, familia o fabricante, la capacidad permanece NO EVALUABLE salvo que el usuario introduzca un rating corregido y su fuente trazable.
 
 ## 6. Fuentes
 
@@ -65,9 +73,10 @@ Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con lo
 2. ISO, **ISO 4183:2026**, *Belt drives — Classical and narrow V-belts — Grooved pulleys (system based on datum width)*, 4.ª edición, enero 2026. https://www.iso.org/standard/88705.html
 3. Gates, *Industrial Power Transmission Catalog*, sección **Hi-Power II & Hi-Power II PowerBand**, identifica las secciones clásicas A, B, C, D y E y sus designaciones comerciales. https://www.gates.com/content/dam/gates/home/knowledge-center/resource-library/catalogs/power-transmission-catalog.pdf
 4. Gates, ficha oficial **Hi-Power II Belts**, muestra el producto y referencias de compra por sección (ejemplo A51) y confirma las secciones A–E. https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02043.html
-5. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, mayo 2001. Incluye tabla de tamaños Hi-Power II; A51 = 52.3 in datum y A52 = 53.3 in datum. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf
-6. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
-7. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
+5. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, septiembre 2010. Fórmula D34, tablas D17, D26, D40, D45 y D21. https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf
+6. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, mayo 2001. Incluye tabla de tamaños Hi-Power II; A51 = 52.3 in datum y A52 = 53.3 in datum. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf
+7. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
+8. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
 
 Referencias comerciales Gates verificadas: [A51 · producto 90022051](https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02051.html) y [A52 · producto 90022052](https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02052.html). Las fichas oficiales reportan longitud interior, efectiva y exterior. El manual de diseño Gates 14995-A, tabla de tamaños Hi-Power II sección A, reporta A51 = 52.3 in datum y A52 = 53.3 in datum: https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf (tabla en página impresa 6).
 
@@ -75,10 +84,10 @@ Referencias comerciales Gates verificadas: [A51 · producto 90022051](https://ww
 
 Caso base automatizado: P=2.2 kW, n₁=1450 rpm, d=100 mm, D=200 mm, C=500 mm, Ks=1.30, dos bandas. La longitud aproximada se calcula con la ecuación abierta y la velocidad de salida ideal es 725 rpm. La capacidad no se evalúa sin rating corregido y fuente.
 
-Las pruebas comparan longitud con cálculo independiente, invierten la longitud para recuperar centros, comprueban cierre potencia/fuerza, evalúan estados de capacidad, rechazan entradas no físicas y verifican que Gates Hi-Power II solo ofrezca A–E (no Z), los mínimos de polea documentados, el rechazo de diámetros menores y las referencias Gates A51/A52.
+Las pruebas comparan longitud con cálculo independiente, invierten la longitud para recuperar centros, comprueban cierre potencia/fuerza, evalúan estados de capacidad, rechazan entradas no físicas, verifican secciones y mínimos de polea, y contrastan la ecuación Gates A51/A52 con un caso numérico reproducible y con la compatibilidad nominal de longitud.
 
 ## 8. Estado
 
-- Implementado: primera etapa V-belt pendiente de integración final.
-- Validado técnicamente: pendiente CI.
+- Implementado: geometría, cinemática, Guiado/Avanzado, catálogo de perfiles, referencias A51/A52 y rating Gates documentado para esas dos referencias.
+- Validado técnicamente: pruebas automatizadas pendientes de la última ejecución CI.
 - Aceptado conjuntamente: pendiente validación funcional del usuario.
