@@ -117,6 +117,7 @@ export function mountBelts(root,notify=()=>{}){
    <div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b class="chain-state ${state}">CAPACIDAD ${capacity}</b></div>
    <div class="chain-kpis"><div><small>Relación de transmisión</small><strong>${fmt(result.geometry.ratio,3)} : 1</strong></div><div><small>Velocidad de salida</small><strong>${fmt(result.kinematics.outputRPM,1)} rpm</strong></div></div>
    <div class="chain-result-grid">
+    <div><span>Polea motriz y tipo de relación</span><b>${result.geometry.driverSheave==="small"?"Menor · reductora":"Mayor · multiplicadora"}</b></div><div><span>RPM de polea menor (capacidad)</span><b>${fmt(result.kinematics.smallSheaveRPM,1)} rpm</b></div>
     <div><span>Fabricante / línea / sección</span><b>${manufacturer} · ${series} · ${profile}</b></div>
     <div><span>Referencia comercial</span><b>${part||"No especificada · sección únicamente"}</b></div>
     <div><span>Longitud geométrica aproximada · datum</span><b>${fmt(result.geometry.beltLengthMm)} mm</b></div>
