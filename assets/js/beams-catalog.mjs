@@ -5,3 +5,15 @@ export const aiscWProfiles=[
  {id:"W10X22",designation:"W10X22 / W250X32.7",massKgPerM:32.7,areaMm2:4190,depthMm:259,inertiaXmm4:49.1e6,sectionModulusXmm3:380e3,sourceUrl:"https://labeelabs.com/SteelSections/?shape=W10X22"},
  {id:"W12X26",designation:"W12X26 / W310X38.7",massKgPerM:38.7,areaMm2:4940,depthMm:310,inertiaXmm4:84.9e6,sectionModulusXmm3:547e3,sourceUrl:"https://labeelabs.com/SteelSections/shapes/w12x26/"}
 ];
+
+export const ptrProfiles=[
+ {id:"R-100-18",label:"PTR 1 × 1/2 in · 25.4 × 12.7 · cal 18 · 1.21 mm",widthMm:25.4,depthMm:12.7,thicknessMm:1.21,massKgPerM:0.683},
+ {id:"R-200-14",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 14 · 1.90 mm",widthMm:50.8,depthMm:25.4,thicknessMm:1.9,massKgPerM:2.24},
+ {id:"R-200-11",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 11 · 3.04 mm",widthMm:50.8,depthMm:25.4,thicknessMm:3.04,massKgPerM:3.16},
+ {id:"R-250-14",label:"PTR 2 1/2 × 1 1/2 in · 63.5 × 38.1 · cal 14 · 1.90 mm",widthMm:63.5,depthMm:38.1,thicknessMm:1.9,massKgPerM:3.03},
+ {id:"R-300-14",label:"PTR 3 × 1 1/2 in · 76.2 × 38.1 · cal 14 · 1.90 mm",widthMm:76.2,depthMm:38.1,thicknessMm:1.9,massKgPerM:3.43},
+ {id:"R-300-2-14",label:"PTR 3 × 2 in · 76.2 × 50.8 · cal 14 · 1.90 mm",widthMm:76.2,depthMm:50.8,thicknessMm:1.9,massKgPerM:3.82},
+ {id:"R-300-2-11",label:"PTR 3 × 2 in · 76.2 × 50.8 · cal 11 · 3.04 mm",widthMm:76.2,depthMm:50.8,thicknessMm:3.04,massKgPerM:5.59},
+ {id:"R-400-2-14",label:"PTR 4 × 2 in · 101.6 × 50.8 · cal 14 · 1.90 mm",widthMm:101.6,depthMm:50.8,thicknessMm:1.9,massKgPerM:4.61}
+];
+export const ptrCatalogSource="https://grupoindustrialch.mx/productos/tuberia-rectangular-ptr/";
