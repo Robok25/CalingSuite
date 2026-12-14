@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {analyzeBeam} from "../assets/js/beams.mjs";
+const base={lengthMm:3000,elasticModulusMPa:200000,yieldStrengthMPa:250,targetSafetyFactor:1.5,deflectionLimit:360,section:{type:"rectangle",widthMm:100,depthMm:150},supports:[{x:0,type:"simple"},{x:3000,type:"simple"}],pointLoads:[{x:1500,forceKN:10}],distributedLoads:[]};
+test("simply supported beam with central point load: reactions, moment and deflection",()=>{
+ const r=analyzeBeam(base),I=100*150**3/12;
+ assert.ok(Math.abs(r.reactions[0].verticalN-5000)<1e-5);
+ assert.ok(Math.abs(r.reactions[1].verticalN-5000)<1e-5);
+ assert.ok(Math.abs(r.performance.maxMomentKNm-7.5)<1e-6);
+ const expected=5*10000*3000**3/(384*200000*I);
+ assert.ok(Math.abs(r.performance.maxDeflectionMm-expected)<1e-5);
+ assert.equal(r.checks.overallPass,true);
+});
+test("simply supported beam with full-span uniform load",()=>{
+ const r=analyzeBeam({...base,pointLoads:[],distributedLoads:[{start:0,end:3000,intensityKNm:4}]});
+ const I=100*150**3/12,expected=5*4*3000**4/(384*200000*I);
+ assert.ok(Math.abs(r.reactions[0].verticalN-6000)<1e-4);
+ assert.ok(Math.abs(r.reactions[1].verticalN-6000)<1e-4);
+ assert.ok(Math.abs(r.performance.maxMomentKNm-4.5)<.002);
+ assert.ok(Math.abs(r.performance.maxDeflectionMm-expected)<.002);
+});
+test("cantilever with end load: fixed reaction and classic deflection",()=>{
+ const r=analyzeBeam({...base,supports:[{x:0,type:"fixed"}],pointLoads:[{x:3000,forceKN:2}]});
+ const I=100*150**3/12;
+ assert.ok(Math.abs(r.reactions[0].verticalN-2000)<1e-5);
+ assert.ok(Math.abs(r.reactions[0].momentNmm-6000000)<1e-3);
+ assert.ok(Math.abs(r.performance.maxMomentKNm-6)<1e-6);
+ assert.ok(Math.abs(r.performance.maxDeflectionMm-(2000*3000**3/(3*200000*I)))<1e-5);
+});
+test("section formulas for idealized I, tube and circular sections",()=>{
+ const i=analyzeBeam({...base,section:{type:"ibeam",depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10}});
+ assert.ok(i.section.inertiaMm4>0&&i.section.sectionModulusMm3>0);
+ const t=analyzeBeam({...base,section:{type:"tube",widthMm:100,depthMm:150,thicknessMm:5}});
+ assert.ok(t.section.inertiaMm4>0&&t.section.areaMm2>0);
+ const c=analyzeBeam({...base,section:{type:"circle",diameterMm:100}});
+ assert.ok(Math.abs(c.section.inertiaMm4-Math.PI*100**4/64)<1e-6);
+});
+test("multiple supports and loads satisfy global vertical equilibrium",()=>{
+ const r=analyzeBeam({...base,supports:[{x:0,type:"simple"},{x:1500,type:"simple"},{x:3000,type:"simple"}],pointLoads:[{x:700,forceKN:3},{x:2400,forceKN:5}],distributedLoads:[{start:500,end:2500,intensityKNm:1.2}]});
+ assert.ok(Math.abs(r.loads.equilibriumErrorN)<1e-5);
+ assert.ok(r.reactions.every(x=>Number.isFinite(x.verticalN)));
+});
+test("invalid unstable support arrangement and invalid section are rejected",()=>{
+ assert.throws(()=>analyzeBeam({...base,supports:[{x:0,type:"simple"}]}),/un solo apoyo necesita un empotramiento/);
+ assert.throws(()=>analyzeBeam({...base,section:{type:"tube",widthMm:50,depthMm:50,thicknessMm:30}}),/espesor del tubo/);
+});
