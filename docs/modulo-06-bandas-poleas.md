@@ -89,5 +89,5 @@ Las pruebas comparan longitud con cálculo independiente, invierten la longitud 
 ## 8. Estado
 
 - Implementado: geometría, cinemática, Guiado/Avanzado, catálogo de perfiles, referencias A51/A52 y rating Gates documentado para esas dos referencias.
-- Validado técnicamente: CI del último cambio de motor pendiente; la prueba de capacidad incluye contraste independiente con la tabla 18 Gates 14995-A.
+- Validado técnicamente: CI `49322406326` SUCCESS; sintaxis y 15 pruebas del motor correctas, incluida la comparación independiente de D34 contra la tabla 18 Gates 14995-A.
 - Aceptado conjuntamente: pendiente validación funcional del usuario.
