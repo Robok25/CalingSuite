@@ -9,7 +9,49 @@ import {mountSprings} from './springs.js';
 import {mountBeams} from './beams.js';
 const $=s=>document.querySelector(s),content=$('#content'),breadcrumb=$('#breadcrumb'),sidebar=$('#sidebar'),toast=$('#toast');
 let currentCategory='all',searchTerm='';
-function notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),2600)}
+
+// Aviso global de resultados desactualizados: aplica a todos los módulos actuales y futuros.
+const freshnessSelectors=['#shaftResults','#bearingResults','#fastenerResults','#gearResults','#chainResult','#beltResult','#spResult','#bmResult'];
+let freshnessResultNode=null,freshnessCalculated=false;
+function currentResultNode(){return freshnessSelectors.map(selector=>content.querySelector(selector)).find(Boolean)||null;}
+function syncFreshnessTarget(){
+ const node=currentResultNode();
+ if(node!==freshnessResultNode){freshnessResultNode=node;freshnessCalculated=false;content.querySelector('#calculationStaleNotice')?.remove();}
+ return node;
+}
+function showStaleCalculationNotice(){
+ const result=syncFreshnessTarget();
+ if(!result||!freshnessCalculated)return;
+ let notice=content.querySelector('#calculationStaleNotice');
+ if(!notice){
+  notice=document.createElement('div');
+  notice.id='calculationStaleNotice';
+  notice.className='calculation-stale-notice';
+  notice.setAttribute('role','status');
+  notice.innerHTML='<strong>RESULTADOS DESACTUALIZADOS</strong><span>Los datos cambiaron. Pulsa <b>Calcular y verificar</b> para actualizar los resultados.</span>';
+  result.parentElement.insertBefore(notice,result);
+ }
+ notice.hidden=false;
+}
+content.addEventListener('input',event=>{
+ const field=event.target;
+ if(!(field instanceof HTMLInputElement||field instanceof HTMLSelectElement||field instanceof HTMLTextAreaElement))return;
+ if(field instanceof HTMLInputElement&&['button','submit','search','checkbox','radio'].includes(field.type))return;
+ showStaleCalculationNotice();
+});
+content.addEventListener('change',event=>{
+ const field=event.target;
+ if(field instanceof HTMLInputElement||field instanceof HTMLSelectElement||field instanceof HTMLTextAreaElement)showStaleCalculationNotice();
+});
+content.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button)return;
+ const action=(button.id+' '+button.textContent).toLocaleLowerCase('es');
+ if(!action.includes('calculate')&&!action.includes('calcular'))return;
+ const result=syncFreshnessTarget();
+ if(result){freshnessCalculated=true;content.querySelector('#calculationStaleNotice')?.remove();}
+});
+\nfunction notify(message){toast.textContent=message;toast.classList.add('show');clearTimeout(notify.timer);notify.timer=setTimeout(()=>toast.classList.remove('show'),2600)}
 function setActive(id){document.querySelectorAll('[data-nav]').forEach(b=>b.classList.toggle('active',b.dataset.nav===id))}
 function dashboard(){breadcrumb.textContent='PANEL PRINCIPAL';setActive('dashboard');content.innerHTML=`
 <section class="hero"><div><div class="eyebrow">ENGINEERING WORKSPACE / INICIO</div><h1>Centro de ingeniería</h1><p>Calcula, dimensiona y verifica tus diseños con herramientas técnicas organizadas por especialidad.</p></div><div class="date">${new Intl.DateTimeFormat('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())}</div></section>
