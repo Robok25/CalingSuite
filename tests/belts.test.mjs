@@ -49,6 +49,8 @@ test("rejects invalid diameters, center distance and noninteger belt count",()=>
 test("profile catalog distinguishes classical and narrow sections",()=>{
  assert.equal(getVBeltProfile("SPB","gates","super-hc").family,"narrow");
  assert.equal(getVBeltProfile("A","gates","hi-power-ii").family,"classical");
+ assert.deepEqual(getVBeltProfiles("gates","classical","hi-power-ii").map(x=>x.id),["A","B","C","D","E"]);
+ assert.equal(getVBeltProfile("Z","gates","hi-power-ii"),null);
  assert.equal(getVBeltProfile("Y","gates"),null);
  assert.equal(getVBeltProfile("Y/6","optibelt","vb-sc").family,"classical");
  assert.deepEqual(getVBeltSeries("gates").series.map(x=>x.id),["hi-power-ii","super-hc","truflex"]);
