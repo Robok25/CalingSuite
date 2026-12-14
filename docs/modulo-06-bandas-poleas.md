@@ -48,7 +48,7 @@ Para Gates Hi-Power II se incorporan los mínimos recomendados de diámetro datu
 
 ### Referencias comerciales verificadas
 
-Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con longitudes interior, efectiva y exterior según fichas oficiales. Son referencias verificadas de muestra, no un catálogo exhaustivo ni una declaración automática de compatibilidad con la longitud calculada. La longitud geométrica de la ecuación corresponde a la línea datum; la ficha comercial publica distintos sistemas de longitud. El módulo muestra las medidas por separado y no convierte ni sustituye una por otra. Seleccionar A51/A52 es informativo: no vincula todavía esa referencia con la geometría ni garantiza que sea la longitud comercial adecuada para los centros calculados.
+Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con longitudes interior, efectiva y exterior según sus fichas oficiales. Su longitud datum se toma de la tabla de tamaños Hi-Power II del manual Gates 14995-A: A51 = 52.3 in (1328.42 mm) y A52 = 53.3 in (1353.82 mm). El módulo compara esa longitud datum nominal con la longitud geométrica calculada y calcula la distancia entre centros teórica que correspondería a la referencia seleccionada. La comparación es nominal y no sustituye tolerancias, recorrido de ajuste, tensión ni confirmación de montaje. La longitud efectiva de la ficha se muestra separada y no se usa en la ecuación datum.
 
 ## 5. Hipótesis y limitaciones
 
@@ -65,7 +65,7 @@ Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con lo
 2. ISO, **ISO 4183:2026**, *Belt drives — Classical and narrow V-belts — Grooved pulleys (system based on datum width)*, 4.ª edición, enero 2026. https://www.iso.org/standard/88705.html
 3. Gates, *Industrial Power Transmission Catalog*, sección **Hi-Power II & Hi-Power II PowerBand**, identifica las secciones clásicas A, B, C, D y E y sus designaciones comerciales. https://www.gates.com/content/dam/gates/home/knowledge-center/resource-library/catalogs/power-transmission-catalog.pdf
 4. Gates, ficha oficial **Hi-Power II Belts**, muestra el producto y referencias de compra por sección (ejemplo A51) y confirma las secciones A–E. https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02043.html
-5. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, septiembre 2010. Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf
+5. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, mayo 2001. Incluye tabla de tamaños Hi-Power II; A51 = 52.3 in datum y A52 = 53.3 in datum. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf
 6. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
 7. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
 
