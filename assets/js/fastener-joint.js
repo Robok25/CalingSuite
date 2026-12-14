@@ -208,6 +208,6 @@ export function mountFastenerJoint(root,back){
  const autoCalculate=()=>{if(hasCalculated)runCalculation();};
  root.querySelectorAll('.shaft-inputs input,.shaft-inputs select').forEach(field=>{field.addEventListener('input',autoCalculate);field.addEventListener('change',autoCalculate);});
  $('#jointCalculate').addEventListener('click',event=>{event.preventDefault();const button=$('#jointCalculate');button.classList.remove('is-pressed');void button.offsetWidth;button.classList.add('is-pressed');runCalculation();hasCalculated=true;});
- $('#jointResults').addEventListener('click',()=>{const selection=window.getSelection();if(!selection)return;const range=document.createRange();range.selectNodeContents($('#jointResults'));selection.removeAllRanges();selection.addRange(range);});
+ // Se conserva la selección nativa para copiar datos puntuales.
  $('#fastenerBack').addEventListener('click',back);updateMaterial();bindInputOrigins();applyMode('guided');runCalculation();hasCalculated=true;
 }
