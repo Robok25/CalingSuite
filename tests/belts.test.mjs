@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {openBeltLength,centerDistanceFromBeltLength,calculateVBeltDrive,calculateGatesHiPowerIIRating} from "../assets/js/belts.mjs";
+import {getVerifiedVBeltProducts} from "../assets/js/belts-catalog.mjs";
 import {getVBeltProfile,getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from "../assets/js/belts-catalog.mjs";
 const base={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,centerDistanceMm:500,serviceFactor:1.3,beltCount:2};
 test("open belt length matches independent geometry",()=>{
@@ -99,7 +100,7 @@ test("Gates Hi-Power II A51 rating follows D34 and is cross-checked against Tabl
  assert.ok(Math.abs(r.ratedKWPerBelt-2.3994558808)<1e-8);
 });
 test("catalog rating is available only for verified A51/A52 and flags nominal length mismatch",()=>{
- const common={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,serviceFactor:1.3,beltCount:2,minimumSheaveMm:76.2,catalogProfile:"A"};
+ const common={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,serviceFactor:1.3,beltCount:2,minimumSheaveMm:76.2,catalogProfile:"A",catalogDatumLengthMm:1328.42,catalogLengthCorrectionFactor:.92,catalogLengthToleranceMm:8.89};
  const mismatch=calculateVBeltDrive({...common,centerDistanceMm:500,catalogPart:"A51"});
  assert.equal(mismatch.capacity.capacityEvaluable,true);
  assert.equal(mismatch.capacity.catalogLengthCompatible,false);
@@ -119,4 +120,26 @@ test("Gates D34 reproduces the independent 2001 Table 18 A-section rating within
  assert.equal(r.evaluable,true);
  assert.ok(Math.abs(r.basicHP-3.37)<.005);
  assert.ok(Math.abs(r.ratioAdditionHP-.32)<.002);
+});
+
+test("Gates A catalog exposes documented lengths and factors, with bounded fit checks",()=>{
+ const products=getVerifiedVBeltProducts("gates","hi-power-ii","A");
+ const a43=products.find(x=>x.part==="A43"),a51=products.find(x=>x.part==="A51"),a180=products.find(x=>x.part==="A180");
+ assert.ok(products.length>=50);
+ assert.ok(Math.abs(a43.datumLengthMm-44.3*25.4)<1e-9);
+ assert.equal(a43.lengthCorrectionFactor,.88);
+ assert.equal(a51.productNumber,"90022051");
+ assert.equal(a51.catalogLengthToleranceMm,8.89);
+ assert.equal(a180.lengthCorrectionFactor,1.19);
+ assert.equal(a180.catalogLengthToleranceMm,null);
+ const C=centerDistanceFromBeltLength(a43.datumLengthMm,100,200);
+ const base={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,centerDistanceMm:C,serviceFactor:1.3,beltCount:2,catalogPart:"A43",catalogProfile:"A",catalogDatumLengthMm:a43.datumLengthMm,catalogLengthCorrectionFactor:a43.lengthCorrectionFactor,catalogLengthToleranceMm:a43.catalogLengthToleranceMm};
+ const supported=calculateVBeltDrive(base);
+ assert.equal(supported.capacity.catalogLengthCompatible,true);
+ assert.equal(supported.capacity.capacityEvaluable,true);
+ const long=products.find(x=>x.part==="A85");
+ const longCenter=centerDistanceFromBeltLength(long.datumLengthMm,100,200);
+ const notBounded=calculateVBeltDrive({...base,catalogPart:"A85",catalogDatumLengthMm:long.datumLengthMm,catalogLengthCorrectionFactor:long.lengthCorrectionFactor,catalogLengthToleranceMm:"",centerDistanceMm:longCenter});
+ assert.equal(notBounded.capacity.catalogLengthCompatible,null);
+ assert.equal(notBounded.capacity.capacityEvaluable,false);
 });
