@@ -17,7 +17,7 @@ const MATERIALS = {
 };
 const fmt = (v,d=2) => Number(v).toLocaleString('es-MX',{maximumFractionDigits:d,minimumFractionDigits:d});
 // Los campos input[type=number] exigen punto decimal sin separadores de millares.
-const inputNum=(v,d=5)=>Number.isFinite(Number(v))?String(Number(Number(v).toFixed(d))):'';
+const inputNum=(v,d=6)=>Number.isFinite(Number(v))?String(Number(Number(v).toFixed(d))):'';
 function solve(A,b){
  const n=b.length, m=A.map((r,i)=>[...r,b[i]]);
  for(let k=0;k<n;k++){
@@ -130,10 +130,10 @@ export function mountShaft(root,notify){
   });
  };
  const renderSupportRows=()=>{
-  $('#supportRows',root).innerHTML=state.supports.map((support,i)=>`<div class="row-input"><label>Apoyo ${i+1} · X (${unitLabel()})<input type="number" min="0" step="any" data-support="${i}" value="${Number.isFinite(support.x)?inputNum(fromMM(support.x),3):''}" placeholder="Posición"></label><label>Tipo<select data-support-type="${i}"><option value="simple" ${support.type==='simple'?'selected':''}>Simple (giro libre)</option><option value="fixed" ${support.type==='fixed'?'selected':''}>Empotramiento (giro restringido)</option></select></label><button type="button" class="remove-btn" data-rsupport="${i}" aria-label="Eliminar apoyo">×</button></div>`).join('');
+  $('#supportRows',root).innerHTML=state.supports.map((support,i)=>`<div class="row-input"><label>Apoyo ${i+1} · X (${unitLabel()})<input type="number" min="0" step="any" data-support="${i}" value="${Number.isFinite(support.x)?inputNum(fromMM(support.x),6):''}" placeholder="Posición"></label><label>Tipo<select data-support-type="${i}"><option value="simple" ${support.type==='simple'?'selected':''}>Simple (giro libre)</option><option value="fixed" ${support.type==='fixed'?'selected':''}>Empotramiento (giro restringido)</option></select></label><button type="button" class="remove-btn" data-rsupport="${i}" aria-label="Eliminar apoyo">×</button></div>`).join('');
  };
  const renderLoadRows=()=>{
-  $('#loadRows',root).innerHTML=state.loads.map((l,i)=>`<tr><td><input type="number" min="0" data-load="${i}" data-key="x" value="${Number.isFinite(l.x)?inputNum(fromMM(l.x),3):''}" placeholder="X"></td><td><input type="number" data-load="${i}" data-key="fy" value="${l.fy??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="fz" value="${l.fz??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="torque" value="${l.torque??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="axial" value="${l.axial??''}" placeholder="0"></td><td><button type="button" class="remove-btn" data-rload="${i}">×</button></td></tr>`).join('');
+  $('#loadRows',root).innerHTML=state.loads.map((l,i)=>`<tr><td><input type="number" min="0" data-load="${i}" data-key="x" value="${Number.isFinite(l.x)?inputNum(fromMM(l.x),6):''}" placeholder="X"></td><td><input type="number" data-load="${i}" data-key="fy" value="${l.fy??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="fz" value="${l.fz??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="torque" value="${l.torque??''}" placeholder="0"></td><td><input type="number" data-load="${i}" data-key="axial" value="${l.axial??''}" placeholder="0"></td><td><button type="button" class="remove-btn" data-rload="${i}">×</button></td></tr>`).join('');
  };
  const renderRows=()=>{renderSupportRows();renderLoadRows();};
  renderRows();
@@ -152,7 +152,7 @@ export function mountShaft(root,notify){
  root.addEventListener('click',e=>{
   if(e.target.dataset.shaftMode){setShaftMode(e.target.dataset.shaftMode);return;}
 
-  if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=inputNum(num($('#shL',root).value)*factor,3);$('#shD',root).value=inputNum(num($('#shD',root).value)*factor,3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();$('#shaftResults',root).innerHTML='';}}
+  if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=inputNum(num($('#shL',root).value)*factor,6);$('#shD',root).value=inputNum(num($('#shD',root).value)*factor,6);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();$('#shaftResults',root).innerHTML='';}}
   if(e.target.closest('#addSupport')){e.preventDefault();syncRowsFromDOM();state.supports.push({x:0,type:'simple'});renderSupportRows();invalidateResults()}
   if(e.target.closest('#addLoad')){e.preventDefault();syncRowsFromDOM();state.loads.push({x:0,fy:0,fz:0,torque:0,axial:0});renderLoadRows();invalidateResults()}
   if(e.target.dataset.rsupport!==undefined){syncRowsFromDOM();state.supports.splice(+e.target.dataset.rsupport,1);renderSupportRows();invalidateResults()}
