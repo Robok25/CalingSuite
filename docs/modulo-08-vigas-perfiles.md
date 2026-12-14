@@ -9,6 +9,7 @@ Análisis elástico lineal de vigas prismáticas con sección constante, materia
 - Cargas distribuidas uniformes por tramos.
 - Peso propio lineal opcional, introducido en kg/m y convertido a carga uniforme sobre toda la luz.
 - Geometría rectangular maciza, sección I idealizada, tubo rectangular idealizado y sección circular maciza.
+- Selector inicial de perfiles W AISC: W8X18, W10X22 y W12X26, con Ix, Sx, área, peralte y masa lineal procedentes de AISC Shapes Database v16.0. La lista es una muestra inicial, no un catálogo completo ni una garantía de disponibilidad en México.
 - Propiedades de perfil comercial introducidas por el usuario (Ix, Sx y peralte), con referencia de catálogo.
 
 El motor resuelve desplazamientos y giros nodales por el método de rigidez matricial de elementos Euler–Bernoulli. Las cargas distribuidas se incorporan mediante fuerzas nodales consistentes y discretización local para muestrear la respuesta.
@@ -70,7 +71,8 @@ Se precargan valores típicos de referencia para acero ASTM A36 (E=200 GPa, Fy=2
 1. AISC, *Shapes Database v16.0*, datos dimensionales y propiedades geométricas de perfiles, consistentes con la 16.ª edición del Steel Construction Manual (2023). https://www.aisc.org/aisc/publications/steel-construction-manual/shapes-database-v160/
 2. AISC, *ANSI/AISC 360-22, Specification for Structural Steel Buildings*, 2022. Referencia normativa futura para desarrollar resistencia a flexión, estabilidad y estados límite; no está implementada integralmente en esta etapa. https://www.aisc.org/aisc/publications/current-standards/aisc-360/
 3. AISC, *Revisions and Errata*, página de seguimiento de correcciones de ANSI/AISC 360-22. https://www.aisc.org/aisc/publications/revisions-and-errata
-4. Hibbeler, R. C., *Structural Analysis*, método de rigidez y análisis de vigas; la implementación se contrasta además con soluciones cerradas clásicas de vigas simplemente apoyadas y voladizos.
+4. Labee Labs, páginas de propiedades W8X18, W10X22 y W12X26, que reproducen los valores de AISC Shapes Database v16.0 y mantienen la designación SI asociada. Se usan como transcripción trazable de la tabla, no como autoridad normativa: https://labeelabs.com/SteelSections/shapes/w8x18/ · https://labeelabs.com/SteelSections/?shape=W10X22 · https://labeelabs.com/SteelSections/shapes/w12x26/.
+5. Hibbeler, R. C., *Structural Analysis*, método de rigidez y análisis de vigas; la implementación se contrasta además con soluciones cerradas clásicas de vigas simplemente apoyadas y voladizos.
 
 ## Validación automatizada
 
