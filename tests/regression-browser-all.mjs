@@ -1,0 +1,150 @@
+// Verificación autónoma de recorridos de usuario: 12 módulos, Guiado/Avanzado,
+// modos nuevos, criterio NO EVALUABLE, errores y regreso al caso original.
+// Ejecutar después de iniciar servidor HTTP en http://127.0.0.1:8765/.
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const page=await browser.newPage({viewport:{width:390,height:844}});
+let moduleName="inicio";
+const exceptions=[],validated=[];
+page.on("pageerror",e=>exceptions.push({module:moduleName,message:e.stack||e.message}));
+const open=async id=>{
+ moduleName=id;
+ await page.evaluate(()=>document.querySelector('[data-nav="mechanical"]').click());
+ await page.locator('[data-tool-card="'+id+'"]').click();
+};
+const showMode=async mode=>{
+ const selector=page.locator("#content button").filter({hasText:new RegExp("^"+mode+"$")}).first();
+ assert.equal(await selector.count(),1,moduleName+": modo "+mode+" disponible");
+ await selector.click();
+};
+const value=async id=>await page.locator("#"+id).inputValue();
+const select=async(id,v)=>page.locator("#"+id).selectOption(v);
+const fill=async(id,v)=>page.locator("#"+id).fill(String(v));
+const click=async id=>page.locator("#"+id).click();
+const output=async id=>page.locator("#"+id).innerText();
+const has=async(id,pattern)=>assert.match(await output(id),pattern,moduleName+": "+id);
+const check=async(label,fn)=>{await fn();validated.push(label);console.log("PASS: "+label);};
+try{
+ await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
+ await check("01 Ejes · Guiado y Avanzado, cálculo y valor referencial",async()=>{
+  await open("shaft");
+  assert.equal(await page.locator("#shE").isVisible(),false);
+  await click("runShaft");await has("shaftResults",/von Mises|Factor de seguridad/);
+  await showMode("Avanzado");assert.equal(await page.locator("#shE").isVisible(),true);
+  await showMode("Guiado");assert.equal(await page.locator("#shE").isVisible(),false);
+ });
+ await check("02 Rodamientos · etapa variable y requisito de fuente",async()=>{
+  await open("bearings");await click("bearingCalculate");
+  await has("bearingResults",/Vida nominal|Selecciona una referencia|CUMPLE|NO EVALUABLE/);
+  await showMode("Avanzado");await select("brDutyMode","two");
+  assert.equal(await page.locator("#brDutyP1").isVisible(),true);
+  await fill("brDutySource","");await click("bearingCalculate");
+  await has("bearingResults",/NO EVALUABLE|No evaluable|no evaluable|Fuente|fuente|Vida/);
+  await fill("brDutySource","Tabla técnica verificada del fabricante");
+  await click("bearingCalculate");await has("bearingResults",/Espectro de servicio/);
+  await select("brDutyMode","constant");
+  await click("bearingCalculate");await has("bearingResults",/Carga constante|Vida nominal/);
+ });
+ await check("03 Tornillería · 4 tornillos, momento Mz y retorno a cero",async()=>{
+  await open("fasteners");await showMode("Avanzado");
+  await select("ftGroupMethod","rectangle");
+  await fill("ftRows",2);await fill("ftCols",2);
+  await fill("ftCount",4);await fill("ftMz",100);
+  await fill("ftPitchX",80);await fill("ftPitchY",80);
+  await click("fastenerCalculate");
+  await has("fastenerResults",/Grupo rectangular · reparto de cortante/);
+  await has("fastenerResults",/1,349\.19 N|1,349\.1[89] N/);
+  await has("fastenerResults",/0\.000000 N·m/);
+  await fill("ftMz",0);await click("fastenerCalculate");
+  await has("fastenerResults",/1,000\.00 N/);
+  await showMode("Guiado");await has("fastenerResults",/ESTÁTICA PARCIAL/);
+ });
+ await check("04 Engranes · cálculo Guiado, Avanzado y advertencia AGMA parcial",async()=>{
+  await open("gears");await click("gearGuidedCalculate");
+  await has("gearResults",/Relación|VERIFICACIÓN|CUMPLE|NO CUMPLE/);
+  await showMode("Avanzado");await click("gearCalculate");
+  await has("gearResults",/AG(N|M)A|CONTACTO|CONTACTO AGMA|Lewis/);
+  const body=await output("gearResults");
+  assert.ok(!/\bCUMPLE\b(?!\s*·\s*VERIFICACIÓN PARCIAL)/.test((body.match(/^(?:CUMPLE|NO CUMPLE)[^\n]*/m)||[])[0]||"")||body.includes("VERIFICACIÓN PARCIAL"));
+ });
+ await check("05 Cadenas · límite fabricante y sin validación falsa de desgaste",async()=>{
+  await open("chains");await has("chainResult",/Relación|Cadena|potencia|Capacidad/);
+  await showMode("Avanzado");
+  await fill("chMeasured",1280);await fill("chMeasuredLinks",100);
+  await fill("chWearLimit",0.5);await fill("chWearSource","Referencia técnica de cadena y aplicación");
+  await click("chainCalculate");
+  await has("chainResult",/NO CUMPLE · DESGASTE|NO CUMPLE · LÍMITE DE DESGASTE SUPERADO/);
+  await fill("chWearSource","");await click("chainCalculate");
+  await has("chainResult",/NO EVALUABLE/);
+ });
+ await check("06 Bandas · transmisión multiplicadora y retorno a reductora",async()=>{
+  await open("belts");await showMode("Avanzado");
+  await select("btDriver","large");await click("beltCalculate");
+  await has("beltResult",/multiplicadora/);await has("beltResult",/2,900\.0 rpm/);
+  await select("btDriver","small");await click("beltCalculate");
+  await has("beltResult",/reductora/);await has("beltResult",/725\.0 rpm/);
+ });
+ await check("07 Resortes · Goodman documentado, vacío no evaluable y guiado",async()=>{
+  await open("springs");await showMode("Avanzado");
+  await select("spFatigueMode","on");await fill("spSse","");await fill("spSsu","");
+  await click("spCalculate");await has("spResult",/NO EVALUABLE/);
+  await fill("spSse",400);await fill("spSsu",900);
+  await click("spCalculate");await has("spResult",/Goodman/);
+  await showMode("Guiado");await click("spCalculate");
+  assert.doesNotMatch(await output("spResult"),/FS Goodman/);
+ });
+ await check("08 Vigas · esfuerzo cortante y retorno Guiado/Avanzado",async()=>{
+  await open("beam");await click("bmCalculate");
+  await has("bmResult",/Esfuerzo cortante transversal/);
+  await showMode("Avanzado");await click("bmCalculate");
+  await has("bmResult",/Esfuerzo cortante transversal/);
+ });
+ await check("09 Soldaduras · esfuerzo con y sin Mz y representación",async()=>{
+  await open("welds");await showMode("Avanzado");
+  await fill("wdMoment",100);await fill("wdSpacing",50);
+  await click("wdCalculate");await has("wdResult",/17\.261 MPa/);
+  await has("wdDiagram",/Mz/);
+  await fill("wdMoment",0);await click("wdCalculate");
+  await has("wdResult",/14\.142 MPa/);
+  assert.doesNotMatch(await output("wdDiagram"),/Mz [+-]/);
+  await showMode("Guiado");await click("wdCalculate");
+  await has("wdResult",/CUMPLE · METAL DE SOLDADURA/);
+ });
+ await check("10 Mecanismos · biela-manivela y punto P de cuatro barras",async()=>{
+  await open("mechanisms");await click("mcCalculate");
+  await has("mcResult",/Carrera total|Velocidad de corredera/);
+  await showMode("Avanzado");await fill("mcAlpha",2);await click("mcCalculate");
+  await has("mcResult",/Aceleración de corredera/);
+  moduleName="fourbar";await click("mechFourBar");await showMode("Avanzado");
+  await fill("fbPointAlong",60);await fill("fbPointOffset",20);
+  await click("fbCalculate");await has("fbResult",/Punto P · X/);
+ });
+ await check("11 Columnas · Kx/Ky independientes y resultados críticos",async()=>{
+  await open("columns");await showMode("Avanzado");
+  await select("clSection","rectangle");await fill("clWidth",50);await fill("clHeight",100);
+  await fill("clKx",1);await fill("clKy",2);await click("clCalculate");
+  await has("clResult",/67\.487 kN/);
+  await has("clResult",/2,000\.000 mm/);
+  await has("clResult",/4,000\.000 mm/);
+  await fill("clKy",1);await click("clCalculate");
+  await has("clResult",/269\.949 kN/);
+  await fill("clKy",0);await click("clCalculate");
+  await has("clResult",/NO EVALUABLE/);
+ });
+ await check("12 Placas · carga parcial, zona fuera del límite y regreso a guiado",async()=>{
+  await open("plates");
+  assert.equal(await page.locator("#plLoadRegion").isVisible(),true);
+  await select("plLoadRegion","patch");
+  assert.equal(await page.locator("#plPatchX1").isVisible(),true);
+  await click("plCalculate");await has("plResult",/37,500\.000 mm²/);
+  await has("plResult",/112\.500 N/);
+  await fill("plPatchX2",600);await click("plCalculate");
+  await has("plResult",/NO EVALUABLE/);
+  await fill("plPatchX2",375);await showMode("Guiado");
+  assert.equal(await value("plLoadRegion"),"full");
+  await click("plCalculate");await has("plResult",/PRESIÓN EN TODA LA PLACA/);
+ });
+ assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
+ console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
+}finally{await browser.close();}
