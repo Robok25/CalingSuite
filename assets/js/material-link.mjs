@@ -3,6 +3,7 @@
 import {materialCatalog,validateMaterial} from "./materials.mjs";
 let active=null;
 export const linkedPrefix="lib:";
+export const materialInputNumber=(value,places=6)=>Number.isFinite(Number(value))?String(Number(Number(value).toFixed(places))):"";
 const structuralIds=new Set(["a36","a572","a992"]);
 export function isStructuralCatalogMaterial(m){return !!m&&structuralIds.has(m.id);}
 export function getSharedMaterial(){return active?{...active}:null;}
