@@ -40,9 +40,10 @@ export function mountSprings(root,notify=()=>{}){
  <section class="panel chain-visual-panel"><div class="section-head"><h2>03 · Geometría del resorte</h2><small>ESQUEMA IDEALIZADO</small></div>
  <div class="chain-svg-wrap spring-svg-wrap"><svg id="spDiagram" viewBox="0 0 560 310" role="img" aria-label="Resorte helicoidal de compresión con cotas"></svg></div>
  <div class="chain-visual-legend"><span><i class="chain-dot"></i>Alambre del resorte</span><span><i class="chain-dot chain-dot-metal"></i>Placas de apoyo</span></div>
- <div class="chain-result" id="spResult" aria-live="polite"><div class="chain-result-empty">Introduce las dimensiones y pulsa <b>Calcular y verificar</b>.</div></div>
  </section></div>
- <section class="panel chain-method-panel spring-method-panel"><div class="section-head"><h2>04 · Método, hipótesis y referencias</h2><small>TRAZABILIDAD</small></div>
+ <section class="panel spring-results result-panel" id="spResultsPanel"><div class="section-head"><h2>04 · Resultados del análisis</h2><small>VERIFICACIÓN</small></div>
+ <div id="spResult" aria-live="polite"><div class="chain-result-empty">Introduce las dimensiones y pulsa <b>Calcular y verificar</b>.</div></div></section>
+ <section class="panel chain-method-panel spring-method-panel"><div class="section-head"><h2>05 · Método, hipótesis y referencias</h2><small>TRAZABILIDAD</small></div>
  <p><b>Rigidez:</b> k = G·d⁴ / (8·D³·Na). Fuerza de trabajo: F = k·(L₀ − L₁).</p>
  <p><b>Esfuerzo:</b> τ = Kw·8FD/(πd³), con Kw = (4C−1)/(4C−4) + 0.615/C. C = D/d. Se evalúa en la longitud instalada y en altura sólida.</p>
  <p><b>Resistencia:</b> Sut = A/dᵐ. La fluencia cortante se estima como 0.45·Sut para A227/A228/A229 y 0.50·Sut para A232/A401. Son estimaciones de referencia, no propiedades garantizadas de compra.</p>
@@ -122,32 +123,44 @@ export function mountSprings(root,notify=()=>{}){
    (solid!==null?'<text x="18" y="166" fill="#f59a61" font-size="10">Altura sólida '+fmt(solid)+' mm</text>':'');
  }
  function renderResult(r){
-  const state=r.checks.overallPass===null?"warn":r.checks.overallPass?"good":"bad";
+  const state=r.checks.overallPass===null?"warn":r.checks.overallPass?"ok":"bad";
   const g=r.geometry,p=r.performance,s=r.stability,m=r.material;
-  $("#spResult").innerHTML='<div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b class="chain-state '+state+'">'+r.status+'</b></div>'+
-   '<div class="chain-kpis"><div><small>Rigidez del resorte</small><strong>'+rateValue(p.springRateNPerMm)+'</strong></div><div><small>Fuerza a longitud instalada</small><strong>'+fmt(p.forceN)+' N</strong></div><div><small>Esfuerzo cortante de trabajo</small><strong>'+fmt(p.shearStressMPa)+' MPa</strong></div><div><small>FS estático a altura sólida</small><strong>'+fmt(p.safetyFactorAtSolid,2)+'</strong></div></div>'+
-   '<div class="chain-result-grid">'+
-   '<div><span>Diámetro medio / interior</span><b>'+lengthValue(g.meanDiameterMm)+' / '+lengthValue(g.innerDiameterMm)+'</b></div>'+
-   '<div><span>Índice de resorte C</span><b>'+fmt(g.springIndex,2)+(r.checks.springIndexValid?" · EN RANGO":" · REVISAR")+'</b></div>'+
-   '<div><span>Espiras activas / totales</span><b>'+g.activeCoils+' / '+g.totalCoils+'</b></div>'+
-   '<div><span>Paso calculado</span><b>'+lengthValue(g.pitchMm)+'</b></div>'+
-   '<div><span>Altura sólida</span><b>'+lengthValue(g.solidHeightMm)+'</b></div>'+
-   '<div><span>Reserva hasta altura sólida</span><b>'+lengthValue(g.clearanceMm)+'</b></div>'+
-   '<div><span>Compresión de trabajo</span><b>'+lengthValue(g.compressionMm)+'</b></div>'+
-   '<div><span>Fuerza al llegar a altura sólida</span><b>'+fmt(p.forceAtSolidN)+' N</b></div>'+
-   '<div><span>Factor Wahl Kw</span><b>'+fmt(p.wahlFactor,4)+'</b></div>'+
-   '<div><span>Esfuerzo cortante a altura sólida</span><b>'+fmt(p.shearStressAtSolidMPa)+' MPa</b></div>'+
-   '<div><span>Resistencia última estimada Sut</span><b>'+fmt(m.tensileStrengthMPa)+' MPa</b></div>'+
-   '<div><span>Fluencia cortante estimada</span><b>'+fmt(m.shearYieldMPa)+' MPa</b></div>'+
-   '<div><span>FS a longitud instalada</span><b>'+fmt(p.safetyFactor,2)+'</b></div>'+
-   '<div><span>FS objetivo</span><b>'+fmt(p.targetSafetyFactor,2)+'</b></div>'+
-   '<div><span>Energía almacenada</span><b>'+fmt(p.storedEnergyJ,3)+' J</b></div>'+
-   '<div><span>Esbeltez L₀/D</span><b>'+fmt(s.slenderness,2)+'</b></div>'+
-   '<div><span>Límite de cribado de pandeo</span><b>'+fmt(s.criticalSlenderness,2)+'</b></div>'+
-   '<div><span>Estabilidad</span><b>'+(s.bucklingRisk?"RIESGO DE PANDEO":"SIN RIESGO EN CRIBADO")+'</b></div>'+
-   '<div><span>Geometría de referencia EN 13906-1</span><b>'+(r.checks.standardGeometryApplicable?"DENTRO DE RANGO":"REVISAR ALCANCE")+'</b></div>'+
-   '<div><span>Diámetro dentro del rango del alambre</span><b>'+(r.checks.materialRangeValid?"SÍ":"NO · NO EVALUABLE")+'</b></div>'+
-   '<div><span>Reserva de recorrido vs. compresión</span><b>'+fmt(r.checks.reserveRatio*100,1)+'%</b></div>'+
+  const metric=(label,value)=>'<div><small>'+label+'</small><b>'+value+'</b></div>';
+  const line=(label,value)=>'<div><span>'+label+'</span><b>'+value+'</b></div>';
+  $("#spResult").innerHTML=
+   '<div class="result-title"><h2>Estado de la verificación</h2><span class="result-status '+state+'">'+r.status+'</span></div>'+
+   '<div class="result-metrics">'+
+    metric("Rigidez del resorte",rateValue(p.springRateNPerMm))+
+    metric("Fuerza a longitud instalada",fmt(p.forceN)+' N')+
+    metric("Esfuerzo cortante de trabajo",fmt(p.shearStressMPa)+' MPa')+
+    metric("FS estático a altura sólida",fmt(p.safetyFactorAtSolid,2))+
+   '</div>'+
+   '<h3>Geometría del resorte</h3><div class="result-lines spring-detail-grid">'+
+    line("Diámetro medio / interior",lengthValue(g.meanDiameterMm)+' / '+lengthValue(g.innerDiameterMm))+
+    line("Índice de resorte C",fmt(g.springIndex,2)+(r.checks.springIndexValid?" · EN RANGO":" · REVISAR"))+
+    line("Espiras activas / totales",g.activeCoils+' / '+g.totalCoils)+
+    line("Paso calculado",lengthValue(g.pitchMm))+
+    line("Altura sólida",lengthValue(g.solidHeightMm))+
+    line("Reserva hasta altura sólida",lengthValue(g.clearanceMm))+
+    line("Compresión de trabajo",lengthValue(g.compressionMm))+
+    line("Reserva de recorrido vs. compresión",fmt(r.checks.reserveRatio*100,1)+'%')+
+   '</div>'+
+   '<h3>Resistencia y comportamiento</h3><div class="result-lines spring-detail-grid">'+
+    line("Fuerza al llegar a altura sólida",fmt(p.forceAtSolidN)+' N')+
+    line("Factor de Wahl Kw",fmt(p.wahlFactor,4))+
+    line("Esfuerzo cortante a altura sólida",fmt(p.shearStressAtSolidMPa)+' MPa')+
+    line("Resistencia última estimada Sut",fmt(m.tensileStrengthMPa)+' MPa')+
+    line("Fluencia cortante estimada",fmt(m.shearYieldMPa)+' MPa')+
+    line("FS a longitud instalada",fmt(p.safetyFactor,2))+
+    line("FS objetivo",fmt(p.targetSafetyFactor,2))+
+    line("Energía almacenada",fmt(p.storedEnergyJ,3)+' J')+
+   '</div>'+
+   '<h3>Estabilidad y alcance</h3><div class="result-lines spring-detail-grid">'+
+    line("Esbeltez L₀/D",fmt(s.slenderness,2))+
+    line("Límite de cribado de pandeo",fmt(s.criticalSlenderness,2))+
+    line("Estabilidad",s.bucklingRisk?"RIESGO DE PANDEO":"SIN RIESGO EN CRIBADO")+
+    line("Geometría de referencia EN 13906-1",r.checks.standardGeometryApplicable?"DENTRO DE RANGO":"REVISAR ALCANCE")+
+    line("Diámetro dentro del rango del alambre",r.checks.materialRangeValid?"SÍ":"NO · NO EVALUABLE")+
    '</div>'+
    '<div class="chain-warnings">'+r.warnings.map(w=>'<p>'+w+'</p>').join("")+'</div>'+
    '<div class="chain-formula-note">Material seleccionado: '+material().name+'. Resistencia calculada con una correlación de referencia; confirma grado, diámetro, tratamiento y certificado del alambre con el proveedor.</div>';
