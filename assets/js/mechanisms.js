@@ -1,6 +1,6 @@
-import {analyzeSliderCrank} from "./mechanisms.mjs";
+import {analyzeSliderCrank,formatMechanismNumber as fmt} from "./mechanisms.mjs";
 import {installFieldHelp} from "./field-help.js";
-const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
+
 const field=(v)=>Number.isFinite(v)?String(Number(v.toFixed(4))):"";
 const esc=(v)=>String(v).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 export function mountMechanisms(root,notify=()=>{}){
