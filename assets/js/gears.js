@@ -186,9 +186,9 @@ export function mountGears(root,notify=()=>{}){
   const gearCycles=r.kinematics.outputRPM*60*lifeHours;
   const hardFail=Object.values(r.checks).some(v=>v===false);
   const incomplete=Object.values(r.checks).some(v=>v===null);
-  const status=hardFail?'NO CUMPLE':incomplete?'VERIFICACIÓN PARCIAL':'CUMPLE';
+  const status=hardFail?'NO CUMPLE · VERIFICACIÓN PARCIAL':incomplete?'VERIFICACIÓN PARCIAL · DATOS INCOMPLETOS':'CUMPLE · VERIFICACIÓN PARCIAL';
   const stateClass=hardFail?'bad':incomplete?'pending':'ok';
-  const conclusion=hardFail?'El conjunto NO CUMPLE todos los criterios evaluados: revisa los indicadores de geometría, flexión y/o contacto AGMA.':incomplete?'La verificación es PARCIAL. La geometría y los esfuerzos calculados se muestran, pero faltan datos admisibles de material para cerrar una o más verificaciones de resistencia. No interpretes esta condición como cumplimiento.':'El conjunto cumple los criterios geométricos y resistentes introducidos para esta evaluación preliminar. La conclusión no sustituye una calificación completa AGMA/ISO ni una validación del diseño.';
+  const conclusion=hardFail?'El conjunto NO CUMPLE todos los criterios evaluados: revisa los indicadores de geometría, flexión y/o contacto AGMA.':incomplete?'La verificación es PARCIAL. La geometría y los esfuerzos calculados se muestran, pero faltan datos admisibles de material para cerrar una o más verificaciones de resistencia. No interpretes esta condición como cumplimiento.':'Los criterios geométricos, de flexión Lewis y de contacto preliminar introducidos se satisfacen, pero la calificación de resistencia AGMA/ISO completa NO está evaluada: faltan factores aplicados de vida, confiabilidad, temperatura, calidad y geometría normativa. No uses este resultado como aprobación integral.';
 
   const metric=(label,value)=>`<div><small>${label}</small><b>${value}</b></div>`;
   const line=(label,value)=>`<span>${label}: <b>${value}</b></span>`;
