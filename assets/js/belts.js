@@ -101,6 +101,8 @@ export function mountBelts(root,notify=()=>{}){
     <div><span>Longitud aproximada</span><b>${fmt(result.geometry.beltLengthMm)} mm</b></div>
     <div><span>Distancia entre centros</span><b>${fmt(result.geometry.centerDistanceMm)} mm</b></div>
     <div><span>Ángulo de contacto menor</span><b>${fmt(result.geometry.wrapSmallDeg,1)}°</b></div>
+    <div><span>Diámetro mínimo recomendado</span><b>${result.sheave.minimumRecommendedMm===null?"NO DOCUMENTADO":fmt(result.sheave.minimumRecommendedMm)+" mm · "+(result.sheave.passes?"CUMPLE":"NO CUMPLE")}</b></div>
+    ${product?`<div><span>Longitud efectiva comercial</span><b>${fmt(product.effectiveLengthMm)} mm · ${product.part}</b></div>`:""}
     <div><span>Velocidad de banda</span><b>${fmt(result.kinematics.beltSpeed,2)} m/s</b></div>
     <div><span>Fuerza tangencial ideal</span><b>${fmt(result.loads.tangentialForce,1)} N</b></div>
     <div><span>Par de entrada</span><b>${fmt(result.kinematics.torqueInput)} N·m</b></div>
