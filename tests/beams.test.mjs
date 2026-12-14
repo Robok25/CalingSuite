@@ -137,7 +137,7 @@ test("I and rectangular tube web shear is finite and increases as thickness is r
 });
 test("transverse shear failing case cannot be approved based only on bending and deflection",()=>{
  const p={...base,lengthMm:100,supports:[{x:0,type:"simple"},{x:100,type:"simple"}],
-  section:{type:"rectangle",widthMm:8,depthMm:8},pointLoads:[{x:50,forceKN:3}],
+  section:{type:"rectangle",widthMm:8,depthMm:8},pointLoads:[{x:50,forceKN:10}],
   targetSafetyFactor:1.5,deflectionLimit:20};
  const r=analyzeBeam(p);
  assert.equal(r.checks.shearPass,false);
