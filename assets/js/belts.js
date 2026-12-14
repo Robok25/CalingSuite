@@ -20,7 +20,7 @@ export function mountBelts(root,notify=()=>{}){
   <label>Referencia comercial verificada <span>CATÁLOGO · OPCIONAL</span><select id="btProduct"><option value="">Sin seleccionar</option></select></label>
   <label>Referencia manual / SKU <span>OTRO TAMAÑO O FABRICANTE</span><input id="btPart" type="text" placeholder="Código de pedido del fabricante"></label>
  </div>
- <p class="hint">Las referencias verificadas muestran longitudes reales. La longitud efectiva publicada se mantiene separada de la longitud datum calculada; no se intercambian ambos sistemas.</p><div class="hint" id="btProductDetail" aria-live="polite"></div>
+ <p class="hint">Las referencias verificadas muestran longitudes reales. La longitud efectiva publicada se mantiene separada de la longitud datum calculada; no se intercambian ambos sistemas. Seleccionar una referencia comercial no cambia automáticamente la geometría: confirma la longitud datum compatible antes de definir centros o comprar.</p><div class="hint" id="btProductDetail" aria-live="polite"></div>
  </div>
  <div class="field-grid bearing-fields">
   <label>Potencia transmitida <span>kW</span><input id="btPower" type="number" min=".001" step="any" value="2.2"></label>
@@ -35,11 +35,11 @@ export function mountBelts(root,notify=()=>{}){
   <div class="section-head"><h2>02 · Parámetros avanzados</h2><small>MODO AVANZADO</small></div>
   <div class="field-grid bearing-fields">
    <label>Factor de servicio Ks <span>—</span><input id="btService" type="number" min=".1" step=".01" value="1.3"></label>
-   <label>Longitud de referencia de banda <span>mm · opcional</span><input id="btLength" type="number" min=".1" step="any" placeholder="Si ya conoces la longitud"></label>
+   <label>Longitud de referencia datum <span>mm · opcional</span><input id="btLength" type="number" min=".1" step="any" placeholder="Si ya conoces la longitud"></label>
    <label>Potencia admisible corregida por banda <span>kW</span><input id="btRating" type="number" min=".001" step="any" placeholder="Dato de fabricante"></label>
   </div>
   <label class="chain-source-label">Referencia / fuente de capacidad <span>REQUERIDA PARA EVALUAR CUMPLE</span><input id="btSource" type="text" placeholder="Fabricante, catálogo, perfil, longitud y tabla de potencia corregida"></label>
-  <p class="hint">Introduce únicamente la potencia admisible ya corregida para diámetro menor, rpm, longitud, ángulo de contacto, perfil y condiciones de servicio. No se aplica una corrección universal. Sin tabla aplicable y fuente trazable, la capacidad permanece NO EVALUABLE.</p>
+  <p class="hint">Introduce únicamente la potencia admisible ya corregida para diámetro menor, rpm, longitud, ángulo de contacto, perfil y condiciones de servicio. La longitud aquí solicitada es datum; no copies la longitud efectiva comercial. No se aplica una corrección universal. Sin tabla aplicable y fuente trazable, la capacidad permanece NO EVALUABLE.</p>
  </div>
  <div class="form-actions"><button type="button" class="primary-btn" id="beltCalculate">Calcular y verificar</button></div>
  <div id="beltError" class="chain-error" hidden></div>
@@ -116,11 +116,11 @@ export function mountBelts(root,notify=()=>{}){
    <div class="chain-result-grid">
     <div><span>Fabricante / línea / sección</span><b>${manufacturer} · ${series} · ${profile}</b></div>
     <div><span>Referencia comercial</span><b>${part||"No especificada · sección únicamente"}</b></div>
-    <div><span>Longitud aproximada</span><b>${fmt(result.geometry.beltLengthMm)} mm</b></div>
+    <div><span>Longitud geométrica aproximada · datum</span><b>${fmt(result.geometry.beltLengthMm)} mm</b></div>
     <div><span>Distancia entre centros</span><b>${fmt(result.geometry.centerDistanceMm)} mm</b></div>
     <div><span>Ángulo de contacto menor</span><b>${fmt(result.geometry.wrapSmallDeg,1)}°</b></div>
     <div><span>Diámetro mínimo recomendado</span><b>${result.sheave.minimumRecommendedMm===null?"NO DOCUMENTADO":fmt(result.sheave.minimumRecommendedMm)+" mm · "+(result.sheave.passes?"CUMPLE":"NO CUMPLE")}</b></div>
-    ${product?`<div><span>Longitud efectiva comercial</span><b>${fmt(product.effectiveLengthMm)} mm · ${product.part}</b></div>`:""}
+    ${product?`<div><span>Longitud efectiva comercial · ficha Gates</span><b>${fmt(product.effectiveLengthMm)} mm · ${product.part}</b><small>Dato independiente; no se convierte automáticamente a longitud datum ni modifica los centros.</small></div>`:""}
     <div><span>Velocidad de banda</span><b>${fmt(result.kinematics.beltSpeed,2)} m/s</b></div>
     <div><span>Fuerza tangencial ideal</span><b>${fmt(result.loads.tangentialForce,1)} N</b></div>
     <div><span>Par de entrada</span><b>${fmt(result.kinematics.torqueInput)} N·m</b></div>
