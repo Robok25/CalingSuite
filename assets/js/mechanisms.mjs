@@ -1,4 +1,6 @@
 // Módulo 10 · biela-manivela en línea. Movimiento plano, conjunto rígido, sin holguras.
+// Redondeo exclusivo de presentación: evita "-0.000" sin alterar la física.
+export const formatMechanismNumber=(value,decimals=2)=>Number(Number(value).toFixed(decimals)).toLocaleString("es-MX",{minimumFractionDigits:decimals,maximumFractionDigits:decimals});
 const num=(v,label,nonnegative=false)=>{
  if(v===null||v===undefined||v===""||!Number.isFinite(Number(v))||(nonnegative&&Number(v)<0))
    throw new Error("Introduce un valor numérico válido para "+label+".");
