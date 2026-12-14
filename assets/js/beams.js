@@ -1,5 +1,5 @@
 import {analyzeBeam} from "./beams.mjs";
-import {aiscWProfiles} from "./beams-catalog.mjs";
+import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -56,7 +56,7 @@ export function mountBeams(root,notify=()=>{}){
  let activeSectionType="rectangle",autoSelfWeightKgPerM=null;
  const guidedMeasures={
   rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}}],
-  tube:[{id:"R-100-18",label:"PTR 1 × 1/2 in · 25.4 × 12.7 · cal 18 · 1.21 mm",values:{widthMm:25.4,depthMm:12.7,thicknessMm:1.21},massKgPerM:0.683},{id:"R-200-14",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 14 · 1.90 mm",values:{widthMm:50.8,depthMm:25.4,thicknessMm:1.9},massKgPerM:2.24},{id:"R-200-11",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 11 · 3.04 mm",values:{widthMm:50.8,depthMm:25.4,thicknessMm:3.04},massKgPerM:3.16},{id:"R-250-14",label:"PTR 2 1/2 × 1 1/2 in · 63.5 × 38.1 · cal 14 · 1.90 mm",values:{widthMm:63.5,depthMm:38.1,thicknessMm:1.9},massKgPerM:3.03},{id:"R-300-14",label:"PTR 3 × 1 1/2 in · 76.2 × 38.1 · cal 14 · 1.90 mm",values:{widthMm:76.2,depthMm:38.1,thicknessMm:1.9},massKgPerM:3.43},{id:"R-300-2-14",label:"PTR 3 × 2 in · 76.2 × 50.8 · cal 14 · 1.90 mm",values:{widthMm:76.2,depthMm:50.8,thicknessMm:1.9},massKgPerM:3.82},{id:"R-300-2-11",label:"PTR 3 × 2 in · 76.2 × 50.8 · cal 11 · 3.04 mm",values:{widthMm:76.2,depthMm:50.8,thicknessMm:3.04},massKgPerM:5.59},{id:"R-400-2-14",label:"PTR 4 × 2 in · 101.6 × 50.8 · cal 14 · 1.90 mm",values:{widthMm:101.6,depthMm:50.8,thicknessMm:1.9},massKgPerM:4.61}],
+  tube:ptrProfiles.map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM})),
   circle:[{id:"25",label:"Ø 25 mm",values:{diameterMm:25}},{id:"32",label:"Ø 32 mm",values:{diameterMm:32}},{id:"38",label:"Ø 38 mm",values:{diameterMm:38}},{id:"50",label:"Ø 50 mm",values:{diameterMm:50}},{id:"63",label:"Ø 63 mm",values:{diameterMm:63}},{id:"75",label:"Ø 75 mm",values:{diameterMm:75}},{id:"100",label:"Ø 100 mm",values:{diameterMm:100}}]
  };
  function renderSectionFields(){
