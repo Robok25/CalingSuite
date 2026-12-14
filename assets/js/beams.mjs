@@ -35,7 +35,7 @@ function sectionProperties(s){
   if(!(I>0&&S>0&&h>0))throw new Error("Para un perfil comercial introduce Ix, Sx y peralte positivos desde su ficha técnica.");
   label=s.customLabel?.trim()||"Perfil con propiedades introducidas";
  }else throw new Error("Tipo de sección no reconocido.");
- return {type,label,inertiaMm4:I,sectionModulusMm3:S,areaMm2:A,depthMm:h};
+ return {type,label,inertiaMm4:I,sectionModulusMm3:S,areaMm2:A,depthMm:h,source:s.source||"manual"};
 }
 export function analyzeBeam(input){
  const L=Number(input.lengthMm),E=Number(input.elasticModulusMPa),Sy=Number(input.yieldStrengthMPa),FS=Number(input.targetSafetyFactor),limit=Number(input.deflectionLimit);
@@ -104,7 +104,7 @@ export function analyzeBeam(input){
  const totalApplied=pointLoads.reduce((s,p)=>s+p.forceN,0)+distributedLoads.reduce((s,q)=>s+q.intensity*(q.end-q.start),0);
  const totalReaction=reactions.reduce((s,r)=>s+r.verticalN,0);
  const warnings=["Verificación elástica de flexión y deflexión solamente. No equivale a diseño completo conforme a AISC, CISC, Eurocódigo u otra norma.","No se evalúan pandeo lateral-torsional, pandeo local, cortante, aplastamiento del alma, conexiones, vibración, fatiga ni cargas sísmicas.","La sección I idealizada no incluye radios de laminación; para perfiles comerciales introduce Ix y Sx de la ficha del fabricante o catálogo."];
- if(section.type==="custom")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
+ if(section.type==="custom"&&section.source!=="AISC Shapes Database v16.0")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
  return {
   section,geometry:{lengthMm:L,elasticModulusMPa:E,yieldStrengthMPa:Sy,targetSafetyFactor:FS,deflectionLimit:limit,allowableDeflectionMm},
   reactions,diagram,deflection,loads:{pointCount:pointLoads.length,distributedCount:distributedLoads.length,totalAppliedN:totalApplied,totalReactionN:totalReaction,equilibriumErrorN:totalReaction-totalApplied},
