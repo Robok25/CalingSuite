@@ -69,6 +69,8 @@ Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con lo
 6. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
 7. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
 
+Referencias comerciales Gates verificadas: [A51 · producto 90022051](https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02051.html) y [A52 · producto 90022052](https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02052.html). Las fichas oficiales reportan longitud interior, efectiva y exterior.
+
 ## 7. Validación
 
 Caso base automatizado: P=2.2 kW, n₁=1450 rpm, d=100 mm, D=200 mm, C=500 mm, Ks=1.30, dos bandas. La longitud aproximada se calcula con la ecuación abierta y la velocidad de salida ideal es 725 rpm. La capacidad no se evalúa sin rating corregido y fuente.
