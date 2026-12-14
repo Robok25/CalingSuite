@@ -1,4 +1,4 @@
-name: Validación integral CalingSuite · 12 módulos
+name: Validación integral CalingSuite · 13 módulos
 on:
   push:
     paths:
