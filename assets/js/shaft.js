@@ -74,6 +74,7 @@ export function mountShaft(root,notify){
  root._shaftController=controller;
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Diseño y verificación de ejes</h1><p class="view-copy">Modelo estático de eje sobre múltiples apoyos, con cargas en dos planos, torsión y carga axial.</p></div><span class="banner-tag">VERSIÓN INICIAL</span></div>
+ <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" data-shaft-mode="guided">Guiado</button><button type="button" class="unit-option" data-shaft-mode="advanced">Avanzado</button></div><small id="shModeDescription">Material, dimensiones, apoyos y cargas habituales. Las propiedades técnicas se proponen según el material seleccionado.</small></div>
  <div class="unit-toolbar"><span>Sistema de unidades dimensionales</span><div class="unit-switch"><button type="button" class="unit-option active" data-unit="mm">mm</button><button type="button" class="unit-option" data-unit="in">pulgadas (in)</button></div><small>Fuerzas en N · Torque en N·m</small></div><div class="shaft-grid">
  <section class="panel shaft-inputs"><h2>01 · Geometría y material</h2><label class="material-picker">Material de referencia
  <select id="shMaterial">
@@ -92,8 +93,8 @@ export function mountShaft(root,notify){
  <div class="field-grid">
  <label>Longitud del eje <span class="unit-label">mm</span><input id="shL" type="number" min="0.01" step="any" value="" placeholder="Ej. 1000"></label>
  <label>Diámetro uniforme <span class="unit-label">mm</span><input id="shD" type="number" min="0.01" step="any" value="" placeholder="Ej. 30"></label>
- <label>Módulo de elasticidad E <span>GPa</span><input id="shE" type="number" min="1" value="" placeholder="Selecciona material"></label>
- <label>Fluencia Sy <span>MPa</span><input id="shSy" type="number" min="1" value="" placeholder="Selecciona material"></label>
+ <label class="shaft-advanced-only">Módulo de elasticidad E <span>GPa · EDITABLE</span><input id="shE" type="number" min="1" value="" placeholder="Selecciona material"></label>
+ <label class="shaft-advanced-only">Fluencia Sy <span>MPa · EDITABLE</span><input id="shSy" type="number" min="1" value="" placeholder="Selecciona material"></label>
  <label>Factor de seguridad objetivo <span>—</span><input id="shN" type="number" min="1" step=".1" value="" placeholder="Ej. 2"></label>
  </div><p class="hint">La versión inicial considera sección circular maciza y diámetro constante. El módulo elástico se usa para la deformación.</p></section>
  <section class="panel"><h2>02 · Apoyos / rodamientos</h2><p class="hint">Posición medida desde el extremo izquierdo (<span class="unit-label">mm</span>). Puedes usar apoyos simples o empotramientos; un voladizo requiere al menos un empotramiento.</p><div id="supportRows"></div><button type="button" class="subtle-btn" id="addSupport">＋ Agregar apoyo</button></section>
@@ -131,7 +132,20 @@ export function mountShaft(root,notify){
  const renderRows=()=>{renderSupportRows();renderLoadRows();};
  renderRows();
  renderModel();
+ let shaftMode='guided';
+ function setShaftMode(next){
+  shaftMode=next==='advanced'?'advanced':'guided';
+  root.querySelectorAll('[data-shaft-mode]').forEach(b=>b.classList.toggle('active',b.dataset.shaftMode===shaftMode));
+  root.querySelectorAll('.shaft-advanced-only').forEach(field=>field.hidden=shaftMode!=='advanced');
+  const hint=$('#shModeDescription',root);
+  if(hint)hint.textContent=shaftMode==='guided'
+   ?'Modo Guiado: selecciona el material y captura medidas, apoyos y cargas; E y Sy usan valores propuestos de referencia.'
+   :'Modo Avanzado: revisa y modifica E y Sy según ficha técnica, tratamiento y condición real del eje.';
+ }
+ setShaftMode('guided');
  root.addEventListener('click',e=>{
+  if(e.target.dataset.shaftMode){setShaftMode(e.target.dataset.shaftMode);return;}
+
   if(e.target.dataset.unit){const old=state.unit;state.unit=e.target.dataset.unit;if(old!==state.unit){const factor=old==='mm'?1/25.4:25.4;$('#shL',root).value=fmt(num($('#shL',root).value)*factor,3);$('#shD',root).value=fmt(num($('#shD',root).value)*factor,3);root.querySelectorAll('[data-unit]').forEach(b=>b.classList.toggle('active',b.dataset.unit===state.unit));root.querySelectorAll('.unit-label').forEach(el=>el.textContent=unitLabel());renderRows();renderModel();$('#shaftResults',root).innerHTML='';}}
   if(e.target.closest('#addSupport')){e.preventDefault();syncRowsFromDOM();state.supports.push({x:0,type:'simple'});renderSupportRows();invalidateResults()}
   if(e.target.closest('#addLoad')){e.preventDefault();syncRowsFromDOM();state.loads.push({x:0,fy:0,fz:0,torque:0,axial:0});renderLoadRows();invalidateResults()}
@@ -142,6 +156,7 @@ export function mountShaft(root,notify){
  },{signal:controller.signal});
  root.addEventListener('change',e=>{
   if(e.target.id==='shMaterial'){
+   if(e.target.value==='custom')setShaftMode('advanced');
    const material=MATERIALS[e.target.value];
    if(material){$('#shE',root).value=material.E;$('#shSy',root).value=material.Sy;}else{$('#shE',root).value='';$('#shSy',root).value='';}
    $('#shaftResults',root).innerHTML='';
