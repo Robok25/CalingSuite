@@ -406,9 +406,12 @@ La etapa 2 (precarga y comportamiento de la unión) mantiene su selector Guiado/
 
 ## 8.10 Experiencia progresiva de la etapa 2: precarga y comportamiento de la unión
 
-- **Guiado:** evita solicitar áreas efectivas del camino de carga a tensión. Utiliza el método sustituto de zona comprimida ya implementado, con hipótesis geométricas visibles y resultado rotulado como aproximado. No debe interpretarse como análisis exacto de la introducción de carga.
-- **Avanzado:** conserva el camino de carga a tensión explícito 1D; exige áreas efectivas por miembro y permite definir planos de introducción de carga. Si faltan esos datos, no debe reemplazarlos por el método aproximado.
-- **Actualización:** el análisis se calcula al abrir la etapa y se actualiza al editar entradas. El botón «Calcular unión» permanece para ejecutar una verificación explícita.
+- **Guiado:** evita solicitar áreas efectivas del camino de carga a tensión. Utiliza el método sustituto de zona comprimida, con hipótesis geométricas visibles y resultado rotulado como aproximado.
+- **Avanzado:** permite inspeccionar y editar dos capas, espesores, módulos y ángulo de expansión. Por defecto conserva el método aproximado de Guiado; así cambiar de nivel no obliga a inventar áreas efectivas ni interrumpe el cálculo.
+- **Camino de carga explícito 1D:** es una opción especializada dentro de Avanzado. Solo al seleccionarla se muestran y exigen las áreas efectivas reales por tornillo y las posiciones de los planos de carga. Si esos datos no se conocen, no se debe seleccionar este método.
+- Con datos efectivos equivalentes, geometría, cargas e hipótesis iguales, Guiado y Avanzado deben entregar el mismo resultado mientras ambos usen la aproximación. El camino explícito puede diferir porque representa otro modelo físico y debe identificarse en los resultados.
+- **Actualización:** el análisis se calcula al abrir la etapa, se actualiza al editar entradas y al cambiar de nivel. El botón «Calcular unión» permanece para ejecutar una verificación explícita.
+- **Prueba funcional:** cambiar de nivel sin perder entradas; recalcular con el botón; cambiar un dato después del primer cálculo; confirmar que la aproximación está identificada; y comprobar que el método explícito bloquea el cálculo mientras falten áreas reales.
 - **Separación de alcances:** etapa 1 comprueba resistencia estática del tornillo; etapa 2 analiza la unión precargada. Los resultados favorables de una etapa no sustituyen las comprobaciones de la otra.
 
-**Estado de esta adaptación:** interfaz Guiada/Avanzada actualizada e integrada en GitHub. Pendientes: ejecutar regresión automática en GitHub Actions y completar prueba funcional conjunta en la PWA publicada, incluyendo Guiado aproximado, Avanzado con áreas reales, datos incompletos y conservación de entradas al cambiar de nivel.
+**Estado:** integración actualizada; pendiente regresión automática y prueba funcional conjunta en la PWA publicada.
