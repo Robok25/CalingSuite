@@ -90,13 +90,17 @@ export function calculateVBeltDrive(input){
  const designPowerKW=powerKW*serviceFactor;
  const minimumSheaveMm=optionalPositive(input.minimumSheaveMm,"Diámetro mínimo recomendado de polea");
  const minimumSheavePass=minimumSheaveMm===null?null:smallDatumMm>=minimumSheaveMm;
- const catalogRating=input.catalogRating?.evaluable?input.catalogRating:null;
+ const catalogProducts={A51:{datumLengthMm:1328.42,lengthCorrectionFactor:.92},A52:{datumLengthMm:1353.82,lengthCorrectionFactor:.92}};
+ const catalogProduct=catalogProducts[input.catalogPart];
+ const catalogCenterDistance=catalogProduct?centerDistanceFromBeltLength(catalogProduct.datumLengthMm,smallDatumMm,largeDatumMm):null;
+ const catalogLengthCompatible=catalogProduct?Math.abs(centerDistanceMm-catalogCenterDistance)<=8.89:null;
+ const catalogRating=input.catalogPart&&input.catalogProfile?calculateGatesHiPowerIIRating({profile:input.catalogProfile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM,datumLengthMm:catalogProduct?.datumLengthMm,lengthCorrectionFactor:catalogProduct?.lengthCorrectionFactor}):null;
  const manualRating=optionalPositive(input.ratedPowerPerBeltKW,"Potencia admisible corregida por banda");
- const ratedPerBelt=catalogRating?.ratedKWPerBelt??manualRating;
+ const ratedPerBelt=catalogRating?.evaluable?catalogRating.ratedKWPerBelt:manualRating;
  const ratingSource=String(input.ratingSource??catalogRating?.source??"").trim();
  const capacityEvaluable=ratedPerBelt!==null&&ratingSource.length>0;
  const totalRatedPowerKW=capacityEvaluable?ratedPerBelt*beltCount:null;
- const catalogLengthCompatible=input.catalogLengthCompatible===false?false:input.catalogLengthCompatible===true?true:null;
+
  const capacityPass=capacityEvaluable?totalRatedPowerKW>=designPowerKW&&catalogLengthCompatible!==false:null;
  const warnings=[];
  if(minimumSheaveMm!==null&&!minimumSheavePass)warnings.push("NO CUMPLE · La polea menor está por debajo del mínimo recomendado de "+minimumSheaveMm.toFixed(2)+" mm.");
@@ -111,7 +115,7 @@ export function calculateVBeltDrive(input){
   geometry:{ratio,smallDatumMm,largeDatumMm,centerDistanceMm,centerDistanceInput:centerInput,beltLengthMm,wrapSmallDeg},
   kinematics:{inputRPM,outputRPM,beltSpeed,torqueInput,torqueOutput},
   loads:{powerKW,serviceFactor,designPowerKW,beltCount,tangentialForce},
-  capacity:{ratedPowerPerBeltKW:ratedPerBelt,totalRatedPowerKW,capacityEvaluable,passes:capacityPass,ratingSource,catalogRating},
+  capacity:{ratedPowerPerBeltKW:ratedPerBelt,totalRatedPowerKW,capacityEvaluable,passes:capacityPass,ratingSource,catalogRating,catalogLengthCompatible,catalogCenterDistanceMm:catalogCenterDistance},
   checks:{geometry:true,minimumSheave:minimumSheavePass,capacity:capacityPass,catalogLength:catalogLengthCompatible},
   sheave:{minimumRecommendedMm:minimumSheaveMm,passes:minimumSheavePass},
   warnings,
