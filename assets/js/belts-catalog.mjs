@@ -35,8 +35,8 @@ export function getVBeltMinimumSheave(manufacturer,seriesId,profile){
 export function getVerifiedVBeltProducts(manufacturer,seriesId,profile){
  if(manufacturer!=="gates"||seriesId!=="hi-power-ii"||profile!=="A")return [];
  return [
-  {part:"A51",productNumber:"90022051",insideLengthMm:1295,datumLengthMm:1328.42,effectiveLengthMm:1344,outsideLengthMm:1346,datumSource:"Gates Heavy Duty V-Belt Drive Design Manual 14995-A, tabla de tamaños Hi-Power II, sección A: A51 = 52.3 in datum",url:"https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02051.html"},
-  {part:"A52",productNumber:"90022052",insideLengthMm:1321,datumLengthMm:1353.82,effectiveLengthMm:1369,outsideLengthMm:1372,datumSource:"Gates Heavy Duty V-Belt Drive Design Manual 14995-A, tabla de tamaños Hi-Power II, sección A: A52 = 53.3 in datum",url:"https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02052.html"}
+  {part:"A51",productNumber:"90022051",insideLengthMm:1295,datumLengthMm:1328.42,effectiveLengthMm:1344,lengthCorrectionFactor:.92,outsideLengthMm:1346,datumSource:"Gates Heavy Duty V-Belt Drive Design Manual 14995-A, tabla de tamaños Hi-Power II, sección A: A51 = 52.3 in datum; factor de longitud .92, tabla 50",url:"https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02051.html"},
+  {part:"A52",productNumber:"90022052",insideLengthMm:1321,datumLengthMm:1353.82,effectiveLengthMm:1369,lengthCorrectionFactor:.92,outsideLengthMm:1372,datumSource:"Gates Heavy Duty V-Belt Drive Design Manual 14995-A, tabla de tamaños Hi-Power II, sección A: A52 = 53.3 in datum; factor de longitud .92, tabla 50",url:"https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02052.html"}
  ];
 }
 export const vBeltCatalogMetadata={
