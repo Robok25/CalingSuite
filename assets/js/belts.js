@@ -1,0 +1,98 @@
+import {calculateVBeltDrive} from './belts.mjs';
+import {getVBeltProfiles} from './belts-catalog.mjs';
+const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+export function mountBelts(root,notify=()=>{}){
+ root._beltsController?.abort();const controller=new AbortController();root._beltsController=controller;const signal=controller.signal;
+ let mode='guided';
+ root.innerHTML=`
+ <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / TRANSMISIÓN DE POTENCIA</div><h1 class="view-title">Bandas y poleas</h1><p class="view-copy">Predimensionamiento de transmisiones abiertas con bandas trapezoidales.</p></div><span class="banner-tag">MÓDULO 06</span></div>
+ <div class="mechanical-banner"><div><b>Alcance de esta etapa</b><p>Bandas trapezoidales clásicas y estrechas, dos poleas, ejes paralelos y geometría idealizada. Las bandas síncronas/dentadas y Poly-V se incorporarán con métodos y tablas independientes.</p></div><span class="banner-tag">PREDIMENSIONAMIENTO</span></div>
+ <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" id="beltGuided">Guiado</button><button type="button" class="unit-option" id="beltAdvanced">Avanzado</button></div><small>Diámetros y centros en mm · potencia en kW · velocidad en rpm</small></div>
+ <div class="chain-layout belt-layout">
+ <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Datos de la transmisión</h2><small>ENTRADAS</small></div>
+ <p class="chain-intro">Indica la potencia, velocidad, diámetros de referencia de las poleas y espacio disponible. Usa diámetros datum o de referencia compatibles con la banda seleccionada; no uses automáticamente el diámetro exterior.</p>
+ <div class="chain-catalog-box">
+ <div class="section-head"><h2>Selección de banda</h2><small>FAMILIA Y PERFIL</small></div>
+ <div class="field-grid bearing-fields chain-catalog-fields">
+  <label>Fabricante <span>CATÁLOGO / MANUAL</span><select id="btManufacturer"><option value="gates" selected>Gates</option><option value="optibelt">Optibelt</option><option value="manual">Manual / otro fabricante</option></select></label>
+  <label>Familia <span>SECCIÓN</span><select id="btFamily"><option value="classical" selected>Clásica</option><option value="narrow">Estrecha · alto rendimiento</option></select></label>
+  <label>Perfil de banda <span>REFERENCIA DE PERFIL</span><select id="btProfile"></select></label>
+ </div>
+ <p class="hint">El selector evita escribir el perfil. La referencia comercial completa depende también de la longitud, construcción y fabricante. No se mezclan perfiles clásicos con poleas de sección estrecha.</p>
+ </div>
+ <div class="field-grid bearing-fields">
+  <label>Potencia transmitida <span>kW</span><input id="btPower" type="number" min=".001" step="any" value="2.2"></label>
+  <label>Velocidad del eje motriz <span>rpm</span><input id="btRPM" type="number" min=".1" step="any" value="1450"></label>
+  <label>Diámetro de referencia menor <span>mm</span><input id="btSmall" type="number" min=".1" step="any" value="100"></label>
+  <label>Diámetro de referencia mayor <span>mm</span><input id="btLarge" type="number" min=".1" step="any" value="200"></label>
+  <label>Distancia entre centros <span>mm</span><input id="btCenter" type="number" min=".1" step="any" value="500"></label>
+  <label>Tipo de servicio <span>FACTOR PROPUESTO</span><select id="btDuty"><option value="1.1">Suave · Ks 1.10</option><option value="1.3" selected>Normal · Ks 1.30</option><option value="1.6">Severo · Ks 1.60</option></select></label>
+ </div>
+ <div class="chain-advanced-fields" id="beltAdvancedFields" hidden>
+  <div class="section-head"><h2>02 · Parámetros avanzados</h2><small>MODO AVANZADO</small></div>
+  <div class="field-grid bearing-fields">
+   <label>Factor de servicio Ks <span>—</span><input id="btService" type="number" min=".1" step=".01" value="1.3"></label>
+   <label>Número de bandas <span>unidades</span><input id="btCount" type="number" min="1" max="50" step="1" value="2"></label>
+   <label>Longitud de referencia de banda <span>mm · opcional</span><input id="btLength" type="number" min=".1" step="any" placeholder="Si ya conoces la longitud"></label>
+   <label>Potencia admisible corregida por banda <span>kW</span><input id="btRating" type="number" min=".001" step="any" placeholder="Dato de fabricante"></label>
+  </div>
+  <label class="chain-source-label">Referencia / fuente de capacidad <span>REQUERIDA PARA EVALUAR CUMPLE</span><input id="btSource" type="text" placeholder="Fabricante, catálogo, perfil, longitud y tabla de potencia corregida"></label>
+  <p class="hint">Introduce únicamente la potencia admisible ya corregida para diámetro menor, rpm, longitud, ángulo de contacto, perfil y condiciones de servicio. No se aplica una corrección universal. Sin tabla aplicable y fuente trazable, la capacidad permanece NO EVALUABLE.</p>
+ </div>
+ <div class="form-actions"><button type="button" class="primary-btn" id="beltCalculate">Calcular y verificar</button></div>
+ <div id="beltError" class="chain-error" hidden></div>
+ </section>
+ <section class="panel chain-visual-panel"><div class="section-head"><h2>03 · Esquema de transmisión</h2><small>GEOMETRÍA IDEALIZADA</small></div>
+ <div class="chain-svg-wrap"><svg viewBox="0 0 620 270" role="img" aria-label="Dos poleas conectadas por banda trapezoidal"><path d="M145 55 H475 A80 80 0 0 1 475 215 H145 A80 80 0 0 1 145 55" fill="none" stroke="#f59a61" stroke-width="9"/><circle cx="145" cy="135" r="80" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/><circle cx="475" cy="135" r="80" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/><circle cx="145" cy="135" r="58" fill="none" stroke="#506879" stroke-width="2" stroke-dasharray="4 4"/><circle cx="475" cy="135" r="58" fill="none" stroke="#506879" stroke-width="2" stroke-dasharray="4 4"/><circle cx="145" cy="135" r="7" fill="#f59a61"/><circle cx="475" cy="135" r="7" fill="#f59a61"/><path d="M145 35 V18 M475 35 V18 M145 12 H475" stroke="#91a7b8" stroke-width="1.4" fill="none"/><path d="M145 8 l7 4 -7 4 M475 8 l-7 4 7 4" stroke="#91a7b8" fill="none"/><text x="310" y="5" text-anchor="middle" fill="#b6c5d1" font-size="12">C · DISTANCIA ENTRE CENTROS</text><text x="145" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">d · POLEA MOTRIZ</text><text x="475" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">D · POLEA CONDUCIDA</text><text x="310" y="263" text-anchor="middle" fill="#91a1b0" font-size="10">Esquema no a escala · transmisión abierta</text></svg></div>
+ <div class="chain-visual-legend"><span><i class="chain-dot"></i>Banda trapezoidal</span><span><i class="chain-dot chain-dot-metal"></i>Poleas acanaladas</span></div>
+ <div class="chain-result" id="beltResult" aria-live="polite"><div class="chain-result-empty">Introduce los datos y pulsa <b>Calcular y verificar</b>.</div></div>
+ </section></div>
+ <section class="panel chain-method-panel"><div class="section-head"><h2>04 · Método, hipótesis y referencias</h2><small>TRAZABILIDAD</small></div>
+ <p><b>Geometría abierta:</b> L = 2C + π(D+d)/2 + (D−d)²/(4C). El ángulo de contacto en la polea menor se calcula con θ = 180° − 2 asin((D−d)/(2C)).</p>
+ <p><b>Cinemática:</b> i = D/d = n₁/n₂; v = πdn₁/60; T = 9550P/n; Ft = 1000P/v.</p>
+ <p><b>Capacidad:</b> Pd = P·Ks. Solo se compara con potencia admisible corregida por banda cuando la fuente corresponde a la combinación exacta. La potencia nominal sin correcciones no basta para declarar CUMPLE.</p>
+ <ul class="chain-ref-list">
+  <li><a href="https://www.iso.org/standard/88704.html" target="_blank" rel="noopener">ISO 4184:2025</a> — bandas trapezoidales clásicas y estrechas; longitudes en sistema datum.</li>
+  <li><a href="https://www.iso.org/standard/88705.html" target="_blank" rel="noopener">ISO 4183:2026</a> — dimensiones principales de poleas acanaladas para perfiles clásicos y estrechos.</li>
+  <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf" target="_blank" rel="noopener">Gates · Heavy Duty V-Belt Drive Design Manual</a> — procedimiento de selección, factores, longitudes y capacidades de bandas industriales.</li>
+  <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf" target="_blank" rel="noopener">Gates · Light Power & Precision Drive Design Manual</a> — referencia para la futura etapa de bandas síncronas y dentadas.</li>
+  <li><a href="https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html" target="_blank" rel="noopener">Optibelt · Technical Manual V-Belts</a> — método de cálculo, tensión y cargas de eje.</li>
+ </ul>
+ <p class="hint">Esta etapa no evalúa tensión inicial, carga radial completa en ejes/rodamientos, deslizamiento, creep, fatiga, temperatura, contaminación, vibración, tolerancias, alineación ni seguridad de máquina. No equivale a una selección final del fabricante.</p></section>`;
+ const $=s=>root.querySelector(s);
+ function fillProfiles(){const list=getVBeltProfiles($('#btFamily').value);$('#btProfile').innerHTML=list.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join('');}
+ fillProfiles();
+ $('#btFamily').addEventListener('change',fillProfiles,{signal});
+ function setMode(next){mode=next;$('#beltGuided').classList.toggle('active',mode==='guided');$('#beltAdvanced').classList.toggle('active',mode==='advanced');$('#beltAdvancedFields').hidden=mode!=='advanced';}
+ $('#beltGuided').addEventListener('click',()=>setMode('guided'),{signal});
+ $('#beltAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
+ $('#beltCalculate').addEventListener('click',()=>{
+  try{
+   const serviceFactor=mode==='guided'?Number($('#btDuty').value):Number($('#btService').value);
+   const beltCount=mode==='guided'?1:Number($('#btCount').value||1);
+   const result=calculateVBeltDrive({powerKW:$('#btPower').value,inputRPM:$('#btRPM').value,smallDatumMm:$('#btSmall').value,largeDatumMm:$('#btLarge').value,centerDistanceMm:$('#btCenter').value,beltLengthMm:mode==='advanced'?$('#btLength').value:'',serviceFactor,beltCount,ratedPowerPerBeltKW:mode==='advanced'?$('#btRating').value:'',ratingSource:mode==='advanced'?$('#btSource').value:''});
+   const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent;
+   const capacity=result.capacity.capacityEvaluable?result.capacity.passes?'CUMPLE':'NO CUMPLE':'NO EVALUABLE';
+   const state=result.capacity.capacityEvaluable?(result.capacity.passes?'good':'bad'):'warn';
+   $('#beltResult').innerHTML=`
+   <div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b class="chain-state ${state}">CAPACIDAD ${capacity}</b></div>
+   <div class="chain-kpis"><div><small>Relación de transmisión</small><strong>${fmt(result.geometry.ratio,3)} : 1</strong></div><div><small>Velocidad de salida</small><strong>${fmt(result.kinematics.outputRPM,1)} rpm</strong></div></div>
+   <div class="chain-result-grid">
+    <div><span>Fabricante / perfil</span><b>${manufacturer} · ${profile}</b></div>
+    <div><span>Longitud aproximada</span><b>${fmt(result.geometry.beltLengthMm)} mm</b></div>
+    <div><span>Distancia entre centros</span><b>${fmt(result.geometry.centerDistanceMm)} mm</b></div>
+    <div><span>Ángulo de contacto menor</span><b>${fmt(result.geometry.wrapSmallDeg,1)}°</b></div>
+    <div><span>Velocidad de banda</span><b>${fmt(result.kinematics.beltSpeed,2)} m/s</b></div>
+    <div><span>Fuerza tangencial ideal</span><b>${fmt(result.loads.tangentialForce,1)} N</b></div>
+    <div><span>Par de entrada</span><b>${fmt(result.kinematics.torqueInput)} N·m</b></div>
+    <div><span>Par de salida ideal</span><b>${fmt(result.kinematics.torqueOutput)} N·m</b></div>
+    <div><span>Potencia de diseño</span><b>${fmt(result.loads.designPowerKW,3)} kW</b></div>
+    <div><span>Número de bandas</span><b>${result.loads.beltCount}</b></div>
+    <div><span>Capacidad total documentada</span><b>${result.capacity.totalRatedPowerKW===null?'NO EVALUABLE':fmt(result.capacity.totalRatedPowerKW,3)+' kW'}</b></div>
+   </div>
+   <div class="chain-warnings">${result.warnings.map(w=>'<p>'+w+'</p>').join('')}</div>
+   <p class="chain-formula-note">La geometría y la cinemática son de predimensionamiento. La potencia admisible solo se evalúa con el rating corregido y su fuente trazable.</p>`;
+   $('#beltError').hidden=true;notify('Cálculo de bandas actualizado.');
+  }catch(error){$('#beltError').textContent=error.message;$('#beltError').hidden=false;}
+ },{signal});
+}
