@@ -1,0 +1,160 @@
+import {analyzeBeam} from "./beams.mjs";
+import {installFieldHelp} from "./field-help.js";
+const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export function mountBeams(root,notify=()=>{}){
+ root._beamsController?.abort();const controller=new AbortController(),signal=controller.signal;root._beamsController=controller;
+ let mode="guided",unit="mm",lastResult=null;
+ let supports=[{x:0,type:"simple"},{x:3000,type:"simple"}],points=[{x:1500,forceKN:10}],distributed=[];
+ root.innerHTML=`
+ <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ESTRUCTURAS</div><h1 class="view-title">Vigas y perfiles estructurales</h1><p class="view-copy">Análisis de vigas mediante elementos finitos de Euler–Bernoulli, con cargas puntuales, distribuidas y apoyos simples o empotrados.</p></div><span class="banner-tag">MÓDULO 08</span></div>
+ <div class="mechanical-banner"><div><b>Alcance de esta etapa</b><p>Modelo elástico lineal de vigas prismáticas, con sección constante y material homogéneo. Incluye reacciones, diagramas, esfuerzo normal de flexión y deflexión; no representa todavía el diseño normativo completo de perfiles.</p></div><span class="banner-tag">PREDIMENSIONAMIENTO</span></div>
+ <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" id="bmGuided">Guiado</button><button type="button" class="unit-option" id="bmAdvanced">Avanzado</button></div><span>Unidades</span><div class="unit-switch"><button type="button" class="unit-option active" id="bmMM">mm</button><button type="button" class="unit-option" id="bmIN">in</button></div><small>Fuerzas en kN · carga distribuida en kN/m · esfuerzos en MPa</small></div>
+ <div class="beam-layout">
+ <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Geometría, sección y material</h2><small>ENTRADAS</small></div>
+ <div class="field-grid bearing-fields">
+  <label>Longitud total de la viga <span class="beam-unit">mm</span><input id="bmLength" data-length type="number" min=".1" step="any" value="3000"></label>
+  <label>Tipo de sección <span>GEOMETRÍA</span><select id="bmSection"><option value="rectangle" selected>Rectangular maciza</option><option value="ibeam">Sección I idealizada</option><option value="tube">Tubo rectangular</option><option value="circle">Circular maciza</option><option value="custom">Perfil comercial · propiedades de catálogo</option></select></label>
+  <label>Material <span>CATÁLOGO DE REFERENCIA</span><select id="bmMaterial"><option value="a36" selected>Acero estructural ASTM A36</option><option value="a572">Acero ASTM A572 Grado 50</option><option value="custom">Personalizado / ficha técnica</option></select></label>
+ </div>
+ <div id="bmSectionFields" class="field-grid bearing-fields"></div>
+ <div class="field-grid bearing-fields">
+  <label>Módulo de elasticidad E <span>GPa</span><input id="bmE" type="number" min="1" step="any" value="200"></label>
+  <label>Fluencia del material Fy <span>MPa</span><input id="bmFy" type="number" min="1" step="any" value="250"></label>
+ </div>
+ <div class="beam-advanced" id="bmAdvancedFields" hidden>
+  <div class="section-head"><h2>Parámetros de verificación</h2><small>AVANZADO</small></div>
+  <div class="field-grid bearing-fields">
+   <label>Factor de seguridad objetivo <span>PROPUESTO · EDITABLE</span><input id="bmFS" type="number" min=".1" step=".1" value="1.5"></label>
+   <label>Límite de deflexión <span>RELACIÓN L/n</span><select id="bmLimit"><option value="240">L/240 · uso general</option><option value="360" selected>L/360 · referencia usual</option><option value="480">L/480 · control más estricto</option><option value="600">L/600 · control muy estricto</option></select></label>
+  </div>
+  <p class="hint">El límite de deflexión es un criterio de servicio propuesto para predimensionamiento. Debe ajustarse al uso, acabados, equipos y especificación del proyecto.</p>
+ </div>
+ <p class="hint">Las dimensiones y propiedades de la sección se pueden editar. Para un perfil comercial, introduce Ix y Sx desde su catálogo/ficha y confirma que corresponden al eje de flexión utilizado.</p>
+ </section>
+ <section class="panel"><div class="section-head"><h2>02 · Apoyos y condiciones</h2><small>MODELO ESTÁTICO</small></div><p class="hint">Las posiciones se miden desde el extremo izquierdo. Usa dos apoyos simples para una viga biapoyada o un empotramiento para un voladizo.</p><div id="bmSupports"></div><button type="button" class="subtle-btn" id="bmAddSupport">＋ Agregar apoyo</button></section>
+ <section class="panel"><div class="section-head"><h2>03 · Cargas aplicadas</h2><small>ENTRADAS</small></div><div class="beam-load-group"><b>Cargas puntuales</b><div id="bmPoints"></div><button type="button" class="subtle-btn" id="bmAddPoint">＋ Agregar carga puntual</button></div><div class="beam-load-group"><b>Cargas distribuidas uniformes</b><div id="bmDistributed"></div><button type="button" class="subtle-btn" id="bmAddDistributed">＋ Agregar carga distribuida</button></div><p class="hint">Convención: las cargas verticales positivas actúan hacia abajo. La carga distribuida se introduce en kN/m.</p></section>
+ <section class="panel beam-action"><div><b>Modelo de análisis</b><p>Viga Euler–Bernoulli con rigidez constante EI. Se resuelven los desplazamientos nodales y las reacciones de apoyo mediante el método de rigidez matricial.</p></div><button class="primary-btn" id="bmCalculate">CALCULAR Y VERIFICAR ↗</button><div id="bmError" class="chain-error" hidden></div></section>
+ <section class="panel chain-visual-panel beam-visual"><div class="section-head"><h2>04 · Esquema de la viga</h2><small>GEOMETRÍA IDEALIZADA</small></div><div id="bmDiagram" class="beam-diagram" role="img" aria-label="Esquema de viga, apoyos, cargas y cotas"></div><div class="chain-visual-legend"><span><i class="chain-dot"></i>Viga / cargas</span><span><i class="chain-dot chain-dot-metal"></i>Apoyos</span></div></section>
+ </div>
+ <section class="panel beam-results result-panel" id="bmResults"><div class="section-head"><h2>05 · Resultados del análisis</h2><small>VERIFICACIÓN</small></div><div id="bmResult"><div class="chain-result-empty">Introduce las condiciones de apoyo y las cargas; después pulsa <b>Calcular y verificar</b>.</div></div></section>
+ <section class="panel chain-method-panel beam-method"><div class="section-head"><h2>06 · Método, hipótesis y referencias</h2><small>TRAZABILIDAD</small></div>
+ <p><b>Análisis:</b> método de rigidez matricial para elementos de viga Euler–Bernoulli, con interpolación cúbica y carga distribuida uniforme mediante fuerzas nodales consistentes.</p>
+ <p><b>Flexión:</b> esfuerzo elástico máximo de referencia σ = Mmáx / Sx. Se compara contra Fy / FS introducido. Esta comparación es un cribado elástico de fluencia, no la resistencia de diseño de AISC.</p>
+ <p><b>Deflexión:</b> se obtiene del campo de desplazamientos del modelo y se compara contra el límite L/n seleccionado. El criterio es editable y no es universal.</p>
+ <ul class="chain-ref-list">
+  <li><a href="https://www.aisc.org/aisc/publications/steel-construction-manual/shapes-database-v160/" target="_blank" rel="noopener">AISC Shapes Database v16.0</a> — dimensiones y propiedades geométricas de perfiles estructurales; los perfiles comerciales deben introducirse desde una ficha o catálogo trazable.</li>
+  <li><a href="https://www.aisc.org/globalassets/aisc/publications/standards/a360-22-spec-and-commentary.pdf" target="_blank" rel="noopener">ANSI/AISC 360-22</a> — especificación para edificios de acero. El módulo no implementa todavía las verificaciones completas de su Capítulo F.</li>
+  <li><a href="https://www.engineeringtoolbox.com/beam-stress-deflection-d_1312.html" target="_blank" rel="noopener">Engineering ToolBox · Beam Stress & Deflection</a> — relaciones de referencia para comprobar casos clásicos de vigas.</li>
+ </ul>
+ <p class="hint">Hipótesis: material homogéneo, elástico lineal e isotrópico; sección prismática constante; pequeñas deformaciones; flexión en un plano; sin deformación por cortante. No se evalúan pandeo lateral-torsional, pandeo local, cortante, conexiones, aplastamiento, vibración, fatiga, cargas dinámicas, torsión ni interacción biaxial. No sustituye el análisis estructural completo ni la revisión de un ingeniero responsable.</p></section>`;
+ const $=s=>root.querySelector(s),toMM=v=>Number(v)*(unit==="in"?25.4:1),fromMM=v=>Number(v)/(unit==="in"?25.4:1),unitText=()=>unit;
+ const sectionDefaults={
+  rectangle:{widthMm:100,depthMm:150},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:100,depthMm:150,thicknessMm:5},circle:{diameterMm:100},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"}
+ };
+ const sectionState={...sectionDefaults.rectangle};
+ function renderSectionFields(){
+  const type=$("#bmSection").value,fields={
+   rectangle:[["Ancho b","widthMm"],["Peralte h","depthMm"]],
+   ibeam:[["Peralte total h","depthMm"],["Ancho de ala bf","flangeWidthMm"],["Espesor del alma tw","webThicknessMm"],["Espesor del ala tf","flangeThicknessMm"]],
+   tube:[["Ancho exterior B","widthMm"],["Peralte exterior H","depthMm"],["Espesor t","thicknessMm"]],
+   circle:[["Diámetro d","diameterMm"]],
+   custom:[["Peralte total h","depthMm"],["Inercia Ix","inertiaMm4","mm⁴"],["Módulo Sx","sectionModulusMm3","mm³"],["Área A (opcional)","areaMm2","mm²"],["Referencia del perfil","customLabel","text"]]
+  }[type];
+  sectionState[type]??={...sectionDefaults[type]};
+  $("#bmSectionFields").innerHTML=fields.map(([label,key,unitLabel])=>`<label>${label} <span>${unitLabel||((key==="inertiaMm4"||key==="sectionModulusMm3"||key==="areaMm2")?"PROPIEDAD DE CATÁLOGO":unit)}</span><input ${unitLabel==="text"?'type="text"':"type=\"number\""} id="bmSec_${key}" ${["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"].includes(key)?"data-length":""} step="any" value="${esc(sectionState[type][key]??"")}" ${unitLabel==="text"?'':'min="0"'}></label>`).join("");
+  if(type==="custom")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Ix y Sx deben corresponder al eje fuerte o débil que realmente trabaja. Las propiedades no se deducen del nombre del perfil.</p>');
+ }
+ function renderSupports(){
+  $("#bmSupports").innerHTML=supports.map((s,i)=>`<div class="beam-row"><label>Apoyo ${i+1} · X (${unit})<input type="number" min="0" step="any" data-bmsupport="${i}" value="${fmt(fromMM(s.x),2)}"></label><label>Condición<select data-bmstype="${i}"><option value="simple" ${s.type==="simple"?"selected":""}>Simple · giro libre</option><option value="fixed" ${s.type==="fixed"?"selected":""}>Empotrado · giro restringido</option></select></label><button type="button" class="remove-btn" data-bmremove-support="${i}">×</button></div>`).join("");
+ }
+ function renderPoints(){
+  $("#bmPoints").innerHTML=points.map((p,i)=>`<div class="beam-row beam-load-row"><label>Posición X (${unit})<input type="number" min="0" step="any" data-bmpoint-x="${i}" value="${fmt(fromMM(p.x),2)}"></label><label>Fuerza hacia abajo (kN)<input type="number" step="any" data-bmpoint-f="${i}" value="${p.forceKN}"></label><button type="button" class="remove-btn" data-bmremove-point="${i}">×</button></div>`).join("");
+ }
+ function renderDistributed(){
+  $("#bmDistributed").innerHTML=distributed.map((q,i)=>`<div class="beam-row beam-dist-row"><label>Desde X (${unit})<input type="number" min="0" step="any" data-bmdist-start="${i}" value="${fmt(fromMM(q.start),2)}"></label><label>Hasta X (${unit})<input type="number" min="0" step="any" data-bmdist-end="${i}" value="${fmt(fromMM(q.end),2)}"></label><label>Intensidad (kN/m)<input type="number" step="any" data-bmdist-q="${i}" value="${q.intensityKNm}"></label><button type="button" class="remove-btn" data-bmremove-dist="${i}">×</button></div>`).join("");
+ }
+ function syncRows(){
+  root.querySelectorAll("[data-bmsupport]").forEach(el=>supports[+el.dataset.bmsupport].x=toMM(el.value));
+  root.querySelectorAll("[data-bmstype]").forEach(el=>supports[+el.dataset.bmstype].type=el.value);
+  root.querySelectorAll("[data-bmpoint-x]").forEach(el=>points[+el.dataset.bmpointX].x=toMM(el.value));
+  root.querySelectorAll("[data-bmpoint-f]").forEach(el=>points[+el.dataset.bmpointF].forceKN=Number(el.value));
+  root.querySelectorAll("[data-bmdist-start]").forEach(el=>distributed[+el.dataset.bmdistStart].start=toMM(el.value));
+  root.querySelectorAll("[data-bmdist-end]").forEach(el=>distributed[+el.dataset.bmdistEnd].end=toMM(el.value));
+  root.querySelectorAll("[data-bmdist-q]").forEach(el=>distributed[+el.dataset.bmdistQ].intensityKNm=Number(el.value));
+ }
+ function readSection(){
+  const type=$("#bmSection").value,keys=Object.keys(sectionDefaults[type]);
+  keys.forEach(key=>{const el=$("#bmSec_"+key);if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?toMM(el.value):Number(el.value)});
+  return {type,...sectionState[type],customLabel:sectionState[type].customLabel};
+ }
+ function readInput(){
+  syncRows();const sec=readSection();
+  return {lengthMm:toMM($("#bmLength").value),elasticModulusMPa:Number($("#bmE").value)*1000,yieldStrengthMPa:Number($("#bmFy").value),targetSafetyFactor:Number($("#bmFS").value||1.5),deflectionLimit:Number($("#bmLimit").value||360),section:sec,supports,pointLoads:points,distributedLoads:distributed};
+ }
+ function renderDiagram(){
+  const L=Math.max(1,toMM($("#bmLength").value||3000)),left=90,right=910,px=x=>left+Math.max(0,Math.min(L,x))/L*(right-left),cy=140;
+  let svg='<svg viewBox="0 0 1000 270" role="img" aria-label="Viga con apoyos y cargas"><defs><marker id="bmArrow" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#ff985d"/></marker></defs><text x="90" y="28" class="beam-svg-label">VISTA LATERAL · EJE DE LA VIGA</text><line x1="'+left+'" y1="'+cy+'" x2="'+right+'" y2="'+cy+'" class="beam-body"/>';
+  supports.forEach((s,i)=>{const x=px(s.x);if(s.type==="fixed")svg+='<rect x="'+(x-5)+'" y="94" width="10" height="86" class="beam-fixed"/><path d="M '+(x-16)+' 100 l 11 -10 M '+(x-16)+' 116 l 11 -10 M '+(x-16)+' 132 l 11 -10 M '+(x-16)+' 148 l 11 -10 M '+(x-16)+' 164 l 11 -10" class="beam-hatch"/>';else svg+='<path d="M '+(x-18)+' 145 L '+(x+18)+' 145 L '+x+' 174 Z" class="beam-support"/><line x1="'+(x-25)+'" y1="176" x2="'+(x+25)+'" y2="176" class="beam-base"/>';svg+='<text x="'+(x+8)+'" y="195" class="beam-svg-small">A'+(i+1)+'</text>';});
+  points.forEach((p,i)=>{const x=px(p.x),y=75;svg+='<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(cy-7)+'" class="beam-load-arrow" marker-end="url(#bmArrow)"/><text x="'+(x+8)+'" y="'+(y-8)+'" class="beam-svg-small">'+fmt(p.forceKN,2)+' kN</text>';});
+  distributed.forEach(q=>{const x1=px(q.start),x2=px(q.end);svg+='<path d="M '+x1+' 72 V 88 M '+x2+' 72 V 88 M '+x1+' 72 H '+x2+'" class="beam-dist-line"/>';const n=Math.max(2,Math.floor((x2-x1)/34));for(let i=0;i<=n;i++){const x=x1+(x2-x1)*i/n;svg+='<line x1="'+x+'" y1="88" x2="'+x+'" y2="'+(cy-7)+'" class="beam-load-arrow" marker-end="url(#bmArrow)"/>';}svg+='<text x="'+((x1+x2)/2)+'" y="57" text-anchor="middle" class="beam-svg-small">'+fmt(q.intensityKNm,2)+' kN/m</text>';});
+  svg+='<line x1="'+left+'" y1="224" x2="'+right+'" y2="224" class="beam-dim"/><path d="M '+left+' 218 v 12 M '+right+' 218 v 12" class="beam-dim"/><text x="500" y="215" text-anchor="middle" class="beam-svg-label">L = '+fmt(fromMM(L),2)+' '+unit+'</text><text x="500" y="254" text-anchor="middle" class="beam-svg-small">Esquema longitudinal proporcional · deflexión no a escala</text></svg>';
+  $("#bmDiagram").innerHTML=svg;
+ }
+ function invalidate(){lastResult=null;$("#bmResult").innerHTML='<div class="chain-result-empty">Los datos cambiaron. Pulsa <b>Calcular y verificar</b> para actualizar los resultados.</div>';}
+ function renderPlot(title,series,key){
+  const W=900,H=190,pad=42,vals=series.map(x=>x[key]),max=Math.max(1,...vals.map(Math.abs)),x0=series[0].x,x1=series[series.length-1].x;
+  const pointsPath=series.map((p,i)=>{const x=pad+(p.x-x0)/(x1-x0||1)*(W-2*pad),y=H/2-(p[key]/max)*(H*.38);return (i?"L":"M")+x.toFixed(2)+" "+y.toFixed(2)}).join(" ");
+  return '<div class="beam-plot"><b>'+title+'</b><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+title+'"><line x1="'+pad+'" y1="'+H/2+'" x2="'+(W-pad)+'" y2="'+H/2+'" class="beam-plot-axis"/><path d="'+pointsPath+'" class="beam-plot-line"/><text x="'+pad+'" y="'+(H-9)+'" class="beam-plot-label">0</text><text x="'+(W-pad)+'" y="'+(H-9)+'" text-anchor="end" class="beam-plot-label">'+fmt(fromMM(x1),0)+' '+unit+'</text><text x="'+pad+'" y="17" class="beam-plot-label">Máx. escala: '+fmt(max,2)+'</text></svg></div>';
+ }
+ function renderResult(r){
+  const p=r.performance,details=(title,rows)=>'<h3>'+title+'</h3><div class="beam-detail-grid">'+rows.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join("")+'</div>';
+  const reactions=r.reactions.map((v,i)=>'Apoyo '+(i+1)+' · '+fmt(fromMM(v.x),2)+' '+unit+': '+fmt(v.verticalN/1000,3)+' kN'+(v.type==="fixed"?' · M '+fmt(v.momentNmm/1e6,3)+' kN·m':'')).join("<br>");
+  $("#bmResult").innerHTML='<div class="result-title"><span class="eyebrow">ESTADO DE LA VERIFICACIÓN</span><h2 class="'+(r.checks.overallPass?'pass':'warn')+'">'+r.status+'</h2></div><div class="result-metrics"><div><span>Momento máximo</span><b>'+fmt(p.maxMomentKNm,3)+' kN·m</b></div><div><span>Deflexión máxima</span><b>'+fmt(p.maxDeflectionMm/(unit==="in"?25.4:1),3)+' '+unit+'</b></div><div><span>Esfuerzo de flexión</span><b>'+fmt(p.bendingStressMPa,2)+' MPa</b></div><div><span>FS respecto a fluencia</span><b>'+fmt(p.stressSafetyFactor,2)+'</b></div></div>'+renderPlot("Diagrama de fuerza cortante V(x)",r.diagram,"shearN")+renderPlot("Diagrama de momento flector M(x)",r.diagram,"momentNmm")+'<h3>Reacciones de los apoyos</h3><div class="beam-reactions">'+reactions+'</div>'+details("Geometría y propiedades de la sección",[["Sección",r.section.label],["Inercia Ix",fmt(r.section.inertiaMm4,0)+" mm⁴"],["Módulo resistente Sx",fmt(r.section.sectionModulusMm3,0)+" mm³"],["Peralte",fmt(r.section.depthMm/(unit==="in"?25.4:1),2)+" "+unit],["Área",r.section.areaMm2?fmt(r.section.areaMm2,1)+" mm²":"No definida"],["Material","E "+fmt(r.geometry.elasticModulusMPa/1000,1)+" GPa · Fy "+fmt(r.geometry.yieldStrengthMPa,0)+" MPa"]])+details("Verificación de resistencia y servicio",[["Esfuerzo admisible Fy/FS",fmt(p.allowableStressMPa,2)+" MPa"],["Factor de seguridad objetivo",fmt(r.geometry.targetSafetyFactor,2)],["Deflexión admisible",fmt(r.geometry.allowableDeflectionMm/(unit==="in"?25.4:1),3)+" "+unit],["Posición M máximo",fmt(fromMM(p.maxMomentPositionMm),2)+" "+unit],["Posición deflexión máxima",fmt(fromMM(p.maxDeflectionPositionMm),2)+" "+unit],["Cortante máximo",fmt(p.maxShearN/1000,3)+" kN"]])+details("Equilibrio global",[["Carga total aplicada",fmt(r.loads.totalAppliedN/1000,3)+" kN"],["Reacción vertical total",fmt(r.loads.totalReactionN/1000,3)+" kN"],["Error de equilibrio",fmt(r.loads.equilibriumErrorN,6)+" N"]])+'<div class="chain-warnings">'+r.warnings.map(w=>'<p>• '+w+'</p>').join("")+'</div>';
+ }
+ function calculate(){
+  try{const r=analyzeBeam(readInput());lastResult=r;$("#bmError").hidden=true;renderResult(r);notify("Análisis de viga actualizado.");}
+  catch(e){$("#bmError").textContent=e.message;$("#bmError").hidden=false;$("#bmResult").innerHTML='<div class="chain-result-empty">No se pudo resolver el modelo. Corrige los datos indicados.</div>';lastResult=null;}
+ }
+ installFieldHelp(root,{
+  bmLength:{title:"Longitud de la viga",body:"Longitud total entre los extremos del modelo. Las posiciones de apoyos y cargas se miden desde el extremo izquierdo."},
+  bmSection:{title:"Tipo de sección",body:"Elige una geometría idealizada o introduce las propiedades de una sección comercial. En perfiles comerciales Ix y Sx deben corresponder al eje que resiste la flexión."},
+  bmMaterial:{title:"Material",body:"La selección propone valores típicos de módulo elástico y fluencia. Confirma grado, condición de suministro y certificado del material real."},
+  bmFS:{title:"Factor de seguridad",body:"Margen aplicado a la fluencia para una comparación elástica preliminar. No cubre inestabilidad ni otros estados límite."},
+  bmLimit:{title:"Límite de deflexión",body:"Relación entre la luz y la deflexión permitida. El valor adecuado depende del uso, acabados, equipos y especificación del proyecto."}
+ });
+ renderSectionFields();renderSupports();renderPoints();renderDistributed();renderDiagram();
+ $("#bmMaterial").addEventListener("change",()=>{const m=$("#bmMaterial").value;if(m==="a36"){$("#bmE").value=200;$("#bmFy").value=250;}else if(m==="a572"){$("#bmE").value=200;$("#bmFy").value=345;}else{$("#bmE").value="";$("#bmFy").value="";}invalidate();});
+ $("#bmSection").addEventListener("change",()=>{renderSectionFields();invalidate();renderDiagram();});
+ $("#bmGuided").addEventListener("click",()=>{mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;});
+ $("#bmAdvanced").addEventListener("click",()=>{mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;});
+ $("#bmMM").addEventListener("click",()=>changeUnit("mm"));$("#bmIN").addEventListener("click",()=>changeUnit("in"));
+ function changeUnit(next){
+  if(next===unit)return;const factor=unit==="mm"?1/25.4:25.4;unit=next;
+  root.querySelectorAll("[data-length]").forEach(el=>{if(el.value!=="")el.value=fmt(Number(el.value)*factor,3);});
+  root.querySelectorAll(".beam-unit").forEach(el=>el.textContent=unit);
+  $("#bmMM").classList.toggle("active",unit==="mm");$("#bmIN").classList.toggle("active",unit==="in");
+  renderSupports();renderPoints();renderDistributed();renderDiagram();invalidate();
+ }
+ root.addEventListener("click",e=>{
+  const t=e.target;
+  if(t.closest("#bmAddSupport")){syncRows();supports.push({x:toMM($("#bmLength").value)/2,type:"simple"});renderSupports();renderDiagram();invalidate();}
+  if(t.closest("#bmAddPoint")){syncRows();points.push({x:toMM($("#bmLength").value)/2,forceKN:0});renderPoints();renderDiagram();invalidate();}
+  if(t.closest("#bmAddDistributed")){syncRows();const L=toMM($("#bmLength").value);distributed.push({start:0,end:L,intensityKNm:0});renderDistributed();renderDiagram();invalidate();}
+  if(t.dataset.bmremoveSupport!==undefined){syncRows();supports.splice(+t.dataset.bmremoveSupport,1);renderSupports();renderDiagram();invalidate();}
+  if(t.dataset.bmremovePoint!==undefined){syncRows();points.splice(+t.dataset.bmremovePoint,1);renderPoints();renderDiagram();invalidate();}
+  if(t.dataset.bmremoveDist!==undefined){syncRows();distributed.splice(+t.dataset.bmremoveDist,1);renderDistributed();renderDiagram();invalidate();}
+  if(t.closest("#bmCalculate"))calculate();
+ },{signal});
+ root.addEventListener("input",e=>{
+  if(e.target.matches("[data-length]")){renderDiagram();invalidate();}
+  if(e.target.matches("[data-bmsupport],[data-bmpoint-x],[data-bmpoint-f],[data-bmdist-start],[data-bmdist-end],[data-bmdist-q]")){syncRows();renderDiagram();invalidate();}
+  if(e.target.id==="bmLength"){renderDiagram();invalidate();}
+  if(e.target.id.startsWith("bmSec_")){const key=e.target.id.slice(6),type=$("#bmSection").value;sectionState[type][key]=key==="customLabel"?e.target.value:key.endsWith("Mm")?toMM(e.target.value):Number(e.target.value);invalidate();}
+  if(["bmE","bmFy","bmFS","bmLimit"].includes(e.target.id))invalidate();
+ },{signal});
+ root.addEventListener("change",e=>{
+  if(e.target.matches("[data-bmstype]")){syncRows();invalidate();renderDiagram();}
+  if(e.target.id==="bmMaterial")invalidate();
+ },{signal});
+}
