@@ -89,5 +89,5 @@ Las pruebas comparan longitud con cálculo independiente, invierten la longitud 
 ## 8. Estado
 
 - Implementado: geometría, cinemática, Guiado/Avanzado, catálogo de perfiles, referencias A51/A52 y rating Gates documentado para esas dos referencias.
-- Validado técnicamente: pruebas automatizadas pendientes de la última ejecución CI.
+- Validado técnicamente: CI `49321655745` SUCCESS; sintaxis y 14 pruebas del motor correctas.
 - Aceptado conjuntamente: pendiente validación funcional del usuario.
