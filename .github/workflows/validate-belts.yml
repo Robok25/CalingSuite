@@ -1,0 +1,34 @@
+name: Validación del módulo de bandas y poleas
+on:
+  push:
+    paths:
+      - "assets/js/belts.mjs"
+      - "assets/js/belts.js"
+      - "assets/js/belts-catalog.mjs"
+      - "tests/belts.test.mjs"
+      - "docs/modulo-06-bandas-poleas.md"
+      - ".github/workflows/validate-belts.yml"
+  pull_request:
+    paths:
+      - "assets/js/belts.mjs"
+      - "assets/js/belts.js"
+      - "assets/js/belts-catalog.mjs"
+      - "tests/belts.test.mjs"
+      - "docs/modulo-06-bandas-poleas.md"
+      - ".github/workflows/validate-belts.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Revisar sintaxis
+        run: |
+          node --check assets/js/belts.js
+          node --check assets/js/belts.mjs
+          node --check assets/js/belts-catalog.mjs
+      - name: Ejecutar pruebas del motor
+        run: node --test tests/belts.test.mjs
