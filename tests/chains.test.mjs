@@ -1,4 +1,5 @@
 import test from "node:test";
+import {lookupTsubakiChainPower,getTsubakiChainModel} from "../assets/js/chains-catalog.mjs";
 import assert from "node:assert/strict";
 import {
   chainPitchDiameter,
@@ -104,4 +105,12 @@ test("Tsubaki multi-strand factors follow the published table and unsupported co
  assert.equal(lookupTsubakiChainPower({model:"RS08B",smallTeeth:19,inputRPM:1450,lubrication:"AII",strands:1}),null);
  assert.equal(lookupTsubakiChainPower({model:"RS08B",smallTeeth:19,inputRPM:500,lubrication:"B",strands:1}),null);
  assert.equal(lookupTsubakiChainPower({model:"RS10B",smallTeeth:19,inputRPM:1450,lubrication:"B",strands:1}),null);
+});
+
+test("catalog lookup feeds the engine and verifies capacity with its traceable source",()=>{
+ const rating=lookupTsubakiChainPower({model:"RS08B",smallTeeth:19,inputRPM:1450,lubrication:"B",strands:1});
+ const r=calculateRollerChainDrive({...base,ratedPowerKW:rating.ratedPowerKW,ratingSource:rating.source});
+ assert.equal(r.capacity.capacityEvaluable,true);
+ assert.equal(r.capacity.ratedPowerKW,9.43);
+ assert.equal(r.capacity.passes,true);
 });
