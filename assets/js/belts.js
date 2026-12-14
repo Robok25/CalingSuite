@@ -34,7 +34,6 @@ export function mountBelts(root,notify=()=>{}){
   <div class="section-head"><h2>02 · Parámetros avanzados</h2><small>MODO AVANZADO</small></div>
   <div class="field-grid bearing-fields">
    <label>Factor de servicio Ks <span>—</span><input id="btService" type="number" min=".1" step=".01" value="1.3"></label>
-   <label>Número de bandas <span>unidades</span><input id="btCount" type="number" min="1" max="50" step="1" value="2"></label>
    <label>Longitud de referencia de banda <span>mm · opcional</span><input id="btLength" type="number" min=".1" step="any" placeholder="Si ya conoces la longitud"></label>
    <label>Potencia admisible corregida por banda <span>kW</span><input id="btRating" type="number" min=".001" step="any" placeholder="Dato de fabricante"></label>
   </div>
@@ -58,7 +57,7 @@ export function mountBelts(root,notify=()=>{}){
   <li><a href="https://www.iso.org/standard/88705.html" target="_blank" rel="noopener">ISO 4183:2026</a> — dimensiones principales de poleas acanaladas para perfiles clásicos y estrechos.</li>
   <li><a href="https://www.gates.com/content/dam/documents-library/operating-manuals/preventive-maintenance-manual-en.pdf" target="_blank" rel="noopener">Gates · identificación de bandas industriales</a> — secciones clásicas Z–E, estrechas SPZ–SPC y 3V/5V/8V, además de líneas de producto.</li>
   <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf" target="_blank" rel="noopener">Gates · Heavy Duty V-Belt Drive Design Manual</a> — procedimiento de selección, factores, longitudes y capacidades de bandas industriales.</li>
-  <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/power-transmission-catalog.pdf" target="_blank" rel="noopener">Gates · Industrial Power Transmission Catalog</a> — referencias de producto Truflex 2L, 3L, 4L y 5L.
+  <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/power-transmission-catalog.pdf" target="_blank" rel="noopener">Gates · Industrial Power Transmission Catalog</a> — referencias de producto Truflex 2L, 3L, 4L y 5L.</li>
   <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf" target="_blank" rel="noopener">Gates · Light Power & Precision Drive Design Manual</a> — referencia para la futura etapa de bandas síncronas y dentadas.</li>
   <li><a href="https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html" target="_blank" rel="noopener">Optibelt · Technical Manual V-Belts</a> — método de cálculo, tensión y cargas de eje.</li>
   <li><a href="https://media-pim.rubix.com/medias/technical_datasheet/96/53/1300000135396/Optibelt_V_Belt_2.pdf?attachment=true&v=230512223902+0200" target="_blank" rel="noopener">Optibelt · perfiles y dimensiones de sección</a> — designaciones clásicas Y/6, Z/10, A/13, B/17, C/22, D/32, E/40 y estrechas SPZ–SPC.</li>
@@ -84,7 +83,7 @@ export function mountBelts(root,notify=()=>{}){
  $('#beltCalculate').addEventListener('click',()=>{
   try{
    const serviceFactor=mode==='guided'?Number($('#btDuty').value):Number($('#btService').value);
-   const beltCount=mode==='guided'?Number($('#btCountGuided').value||1):Number($('#btCount').value||1);
+   const beltCount=Number($('#btCountGuided').value||1);
    const result=calculateVBeltDrive({powerKW:$('#btPower').value,inputRPM:$('#btRPM').value,smallDatumMm:$('#btSmall').value,largeDatumMm:$('#btLarge').value,centerDistanceMm:$('#btCenter').value,beltLengthMm:mode==='advanced'?$('#btLength').value:'',serviceFactor,beltCount,ratedPowerPerBeltKW:mode==='advanced'?$('#btRating').value:'',ratingSource:mode==='advanced'?$('#btSource').value:''});
    const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent,series=$('#btSeries').selectedOptions[0].textContent,part=$('#btPart').value.trim();
    const capacity=result.capacity.capacityEvaluable?result.capacity.passes?'CUMPLE':'NO CUMPLE':'NO EVALUABLE';
