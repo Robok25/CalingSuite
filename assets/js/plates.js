@@ -96,13 +96,13 @@ export function mountPlates(root,notify=()=>{}){
  if(linkedChoice){
    const m=linkedMaterial(linkedChoice);
    if(m&&[...$("#plMaterial").options].some(o=>o.value===linkedChoice)){
-     $("#plMaterial").value=linkedChoice;$("#plE").value=materialInputNumber(m.E);$("#plFy").value=materialInputNumber(m.Fy);$("#plNu").value=materialInputNumber(m.nu);
+     $("#plMaterial").value=linkedChoice;$("#plE").value=materialInputNumber(m.E,3);$("#plFy").value=materialInputNumber(m.Fy,3);$("#plNu").value=materialInputNumber(m.nu);
      const note=document.createElement("p");note.id="plLibraryNote";note.className="hint";note.textContent=linkedTrace(m);$("#plMaterial").closest("label").after(note);
    }
  }
  $("#plMaterial").addEventListener("change",()=>{
    const linked=linkedMaterial($("#plMaterial").value),m=linked||plateMaterials.find(e=>e.id===$("#plMaterial").value);
-   if(linked){setSharedMaterial(linked);$("#plE").value=materialInputNumber(linked.E);$("#plFy").value=materialInputNumber(linked.Fy);$("#plNu").value=materialInputNumber(linked.nu);}
+   if(linked){setSharedMaterial(linked);$("#plE").value=materialInputNumber(linked.E,3);$("#plFy").value=materialInputNumber(linked.Fy,3);$("#plNu").value=materialInputNumber(linked.nu);}
    else if(m&&m.id!=="custom"){$("#plE").value=m.EMPa;$("#plFy").value=m.FyMPa;$("#plNu").value=m.nu;}
    $("#plLibraryNote")?.remove();
    if(linked){const note=document.createElement("p");note.id="plLibraryNote";note.className="hint";note.textContent=linkedTrace(linked);$("#plMaterial").closest("label").after(note);}
