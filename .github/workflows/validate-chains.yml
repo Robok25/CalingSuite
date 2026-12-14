@@ -1,0 +1,31 @@
+name: Validación del módulo de cadenas de transmisión
+on:
+  push:
+    paths:
+      - "assets/js/chains.mjs"
+      - "assets/js/chains.js"
+      - "tests/chains.test.mjs"
+      - "docs/modulo-05-cadenas.md"
+      - ".github/workflows/validate-chains.yml"
+  pull_request:
+    paths:
+      - "assets/js/chains.mjs"
+      - "assets/js/chains.js"
+      - "tests/chains.test.mjs"
+      - "docs/modulo-05-cadenas.md"
+      - ".github/workflows/validate-chains.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Revisar sintaxis
+        run: |
+          node --check assets/js/chains.js
+          node --check assets/js/chains.mjs
+      - name: Ejecutar pruebas del motor
+        run: node --test tests/chains.test.mjs
