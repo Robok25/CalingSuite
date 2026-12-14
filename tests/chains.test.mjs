@@ -86,3 +86,5 @@ test("measured elongation is reported but not assigned a generic pass/fail crite
 // CI trigger: keep roller-chain engine regression suite active.
 
 // Regression rerun after exposing the catalog-capacity field in results.
+
+// Final regression trigger after preserving values across Guiado/Avanzado.
