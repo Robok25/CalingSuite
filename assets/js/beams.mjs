@@ -82,7 +82,9 @@ export function analyzeBeam(input){
  for(let i=0;i<=300;i++)sampleXs.add(L*i/300);
  const diagram=[...sampleXs].sort((a,b)=>a-b).map(x=>{
   let shear=reactions.reduce((sum,r)=>sum+(r.x<=x+EPS?r.verticalN:0),0);
-  let moment=reactions.reduce((sum,r)=>sum+(r.x<=x+EPS?r.verticalN*(x-r.x):0),0);
+  // El momento del empotramiento es una reacción concentrada: debe incluirse en M(x).
+   // Su salto tiene signo contrario al momento de reacción externo.
+   let moment=reactions.reduce((sum,r)=>sum+(r.x<=x+EPS?r.verticalN*(x-r.x)-r.momentNmm:0),0);
   pointLoads.forEach(p=>{if(p.x<=x+EPS){shear-=p.forceN;moment-=p.forceN*(x-p.x);}});
   distributedLoads.forEach(q=>{shear-=distributedForceAt(q,x);moment-=distributedMomentAt(q,x);});
   return {x,shearN:shear,momentNmm:moment};
