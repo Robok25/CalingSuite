@@ -89,7 +89,7 @@ export function mountSprings(root,notify=()=>{}){
  function setUnits(next){
   if(next===unit)return;
   const factor=next==="in"?1/25.4:25.4;
-  ["spWire","spOuter","spFree","spWorking"].forEach(id=>{const field=$("#"+id);field.value=fmt(Number(field.value)*factor,4);});
+  ["spWire","spOuter","spFree","spWorking"].forEach(id=>{const field=$("#"+id);field.value=String(Number((Number(field.value)*factor).toPrecision(8)));});
   unit=next;$("#spUnitMM").classList.toggle("active",unit==="mm");$("#spUnitIN").classList.toggle("active",unit==="in");
   root.querySelectorAll(".spring-length-unit").forEach(node=>node.textContent=unit);
   if(lastResult)renderResult(lastResult);else drawSpring(readInput());
