@@ -103,7 +103,9 @@ export function analyzeBeam(input){
  const stressPass=bendingStressMPa<=allowableStressMPa+1e-9,deflectionPass=maxDeflectionMm<=allowableDeflectionMm+1e-9,overallPass=stressPass&&deflectionPass;
  const totalApplied=pointLoads.reduce((s,p)=>s+p.forceN,0)+distributedLoads.reduce((s,q)=>s+q.intensity*(q.end-q.start),0);
  const totalReaction=reactions.reduce((s,r)=>s+r.verticalN,0);
- const warnings=["Verificación elástica de flexión y deflexión solamente. No equivale a diseño completo conforme a AISC, CISC, Eurocódigo u otra norma.","No se verifican resistencia a cortante, pandeo lateral-torsional, pandeo local, aplastamiento del alma, conexiones, vibración, fatiga ni cargas sísmicas.","La sección I idealizada no incluye radios de laminación; para perfiles comerciales introduce Ix y Sx de la ficha del fabricante o catálogo."];
+ const warnings=["Verificación elástica de flexión y deflexión solamente. No equivale a diseño completo conforme a AISC, CISC, Eurocódigo u otra norma.","No se verifican resistencia a cortante, pandeo lateral-torsional, pandeo local, aplastamiento del alma, conexiones, vibración, fatiga ni cargas sísmicas."];
+ if(section.type==="ibeam")warnings.push("La sección I idealizada no incluye radios de laminación ni detalles reales de laminado; para diseño de un perfil comercial utiliza sus propiedades tabuladas.");
+ if(section.type==="tube")warnings.push("El tubo rectangular se modela con esquinas vivas; no incluye radios de conformado ni reducciones de espesor propias del perfil comercial.");
  if(section.type==="custom"&&section.source!=="AISC Shapes Database v16.0")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
  return {
   section,geometry:{lengthMm:L,elasticModulusMPa:E,yieldStrengthMPa:Sy,targetSafetyFactor:FS,deflectionLimit:limit,allowableDeflectionMm},
