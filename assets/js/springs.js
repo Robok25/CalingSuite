@@ -33,6 +33,14 @@ export function mountSprings(root,notify=()=>{}){
    <label>Condición de apoyo <span>PARA CRIBADO DE PANDEO</span><select id="spSupport"><option value="fixed-fixed" selected>Dos superficies planas</option><option value="fixed-pivot">Fijo · articulado</option><option value="pivot-pivot">Articulado · articulado</option><option value="fixed-free">Fijo · extremo libre</option></select></label>
   </div>
   <p class="hint">A y m estiman la resistencia última del alambre según la tabla de referencia. G, E y la relación de fluencia son valores típicos, no certificados del lote. Sustitúyelos por la ficha del proveedor cuando esté disponible.</p>
+  <div class="section-head"><h2>Verificación cíclica</h2><small>FATIGA · OPCIONAL · DATOS DOCUMENTADOS</small></div>
+  <div class="field-grid bearing-fields"><label>Tipo de trabajo <span>CARGA DEL RESORTE</span><select id="spFatigueMode"><option value="off">Estático / sin datos de fatiga</option><option value="on">Cíclico · criterio Goodman</option></select></label></div>
+  <div id="spFatigueFields" hidden><div class="field-grid bearing-fields">
+   <label>Fuerza mínima Fmin <span>N</span><input id="spFmin" type="number" min="0" step="any" value="20"></label>
+   <label>Fuerza máxima Fmax <span>N</span><input id="spFmax" type="number" min="0" step="any" value="80"></label>
+   <label>Resistencia alternante Sse <span>MPa · FICHA DE FATIGA</span><input id="spSse" type="number" min="0" step="any" placeholder="Dato verificado del proveedor"></label>
+   <label>Resistencia última en cortante Ssu <span>MPa · FICHA</span><input id="spSsu" type="number" min="0" step="any" placeholder="Dato verificado del material"></label>
+  </div><p class="hint">Fmin/Fmax son fuerzas sobre el resorte (N). Se emplea τa = (τmax−τmin)/2 y τm=(τmax+τmin)/2; 1/FS = τa/Sse + τm/Ssu. Sin Sse/Ssu sustentados se declara FATIGA NO EVALUABLE, nunca CUMPLE por defecto. Tampoco calcula vida finita específica en ciclos.</p></div>
  </div>
  <div class="form-actions"><button type="button" class="primary-btn" id="spCalculate">Calcular y verificar</button></div>
  <div id="spError" class="chain-error" hidden></div>
@@ -75,7 +83,7 @@ export function mountSprings(root,notify=()=>{}){
   spA:{title:"Constante A",body:"Constante empírica de la correlación Sut = A/d^m para estimar la resistencia última a tracción del alambre."},
   spM:{title:"Exponente m",body:"Exponente empírico de la correlación de resistencia del material. A y m dependen del tipo de alambre y del sistema de unidades."},
   spYieldRatio:{title:"Relación de fluencia cortante",body:"Fracción aproximada de Sut usada para estimar la resistencia de fluencia a cortante. Depende de la familia de material y no sustituye datos certificados."},
-  spSupport:{title:"Condición de apoyo",body:"Describe cómo se apoyan los extremos del resorte. Cambia el cribado de estabilidad frente al pandeo; no sustituye el análisis completo del estándar."}
+  spFatigueMode:{title:"Comprobación cíclica",body:"Activa el cribado por Goodman solo cuando dispongas de esfuerzos admisibles de fatiga en cortante del material."},spFmin:{title:"Fuerza mínima del ciclo",body:"Fuerza de compresión mínima, en N, en un ciclo repetitivo."},spFmax:{title:"Fuerza máxima del ciclo",body:"Fuerza máxima del ciclo en N, menor que la fuerza que alcanzaría la altura sólida."},spSse:{title:"Resistencia alternante Sse",body:"Resistencia a fatiga en cortante para el número de ciclos, superficie, estado del material y ambiente aplicables; no inventar valores por material."},spSsu:{title:"Resistencia última Ssu",body:"Resistencia última en cortante del alambre verificada con fabricante o ficha técnica. No es la resistencia a tracción Sut."},spSupport:{title:"Condición de apoyo",body:"Describe cómo se apoyan los extremos del resorte. Cambia el cribado de estabilidad frente al pandeo; no sustituye el análisis completo del estándar."}
  });
  const material=()=>springMaterialCatalog.find(m=>m.id===$("#spMaterial").value)||springMaterialCatalog[0];
  function fillMaterial(){
@@ -102,7 +110,7 @@ export function mountSprings(root,notify=()=>{}){
   return {wireDiameterMm:toMm($("#spWire").value),outerDiameterMm:toMm($("#spOuter").value),activeCoils:$("#spActive").value,freeLengthMm:toMm($("#spFree").value),workingLengthMm:toMm($("#spWorking").value),endType:$("#spEnds").value,targetSafetyFactor:$("#spTargetFS").value,
    shearModulusMPa:mode==="advanced"?$("#spG").value:m.G,elasticModulusMPa:mode==="advanced"?$("#spE").value:m.E,
    tensileA:mode==="advanced"?$("#spA").value:m.A,tensileExponent:mode==="advanced"?$("#spM").value:m.m,shearYieldRatio:mode==="advanced"?$("#spYieldRatio").value:m.shearYieldRatio,materialMinWireMm:m.minWireMm,materialMaxWireMm:m.maxWireMm,
-   supportCondition:mode==="advanced"?$("#spSupport").value:"fixed-fixed"};
+   supportCondition:mode==="advanced"?$("#spSupport").value:"fixed-fixed",fatigueEnabled:mode==="advanced"&&$("#spFatigueMode").value==="on",fatigueMinForceN:$("#spFmin").value,fatigueMaxForceN:$("#spFmax").value,fatigueEnduranceShearMPa:$("#spSse").value,fatigueUltimateShearMPa:$("#spSsu").value};
  }
  function drawSpring(input,result=null){
   const d=Number(input.wireDiameterMm),Do=Number(input.outerDiameterMm),L=Number(input.freeLengthMm),Na=Number(input.activeCoils);
