@@ -119,3 +119,34 @@ test("invalid point and distributed loads are never accepted silently",()=>{
  assert.throws(()=>analyzeBeam({...base,pointLoads:[],distributedLoads:[{start:0,end:3000,intensityKNm:NaN}]}),/magnitud de cada carga distribuida/);
  assert.throws(()=>analyzeBeam({...base,pointLoads:[],distributedLoads:[{start:2000,end:1000,intensityKNm:3}]}),/inicio, final/);
 });
+
+test("transverse shear for rectangular and solid round sections matches strength of materials",()=>{
+ const rect=analyzeBeam(base),round=analyzeBeam({...base,section:{type:"circle",diameterMm:100}});
+ const V=5000,Ar=100*150,Ac=Math.PI*100**2/4;
+ assert.ok(Math.abs(rect.performance.shearStressMPa-1.5*V/Ar)<1e-8);
+ assert.ok(Math.abs(round.performance.shearStressMPa-4*V/(3*Ac))<1e-8);
+ assert.equal(rect.checks.shearPass,true);
+});
+test("I and rectangular tube web shear is finite and increases as thickness is reduced",()=>{
+ const heavy=analyzeBeam({...base,section:{type:"ibeam",depthMm:200,flangeWidthMm:100,webThicknessMm:10,flangeThicknessMm:12}});
+ const light=analyzeBeam({...base,section:{type:"ibeam",depthMm:200,flangeWidthMm:100,webThicknessMm:5,flangeThicknessMm:12}});
+ const tube=analyzeBeam({...base,section:{type:"tube",widthMm:100,depthMm:150,thicknessMm:5}});
+ assert.ok(heavy.performance.shearStressMPa>0);
+ assert.ok(light.performance.shearStressMPa>heavy.performance.shearStressMPa);
+ assert.ok(tube.performance.shearStressMPa>0);
+});
+test("transverse shear failing case cannot be approved based only on bending and deflection",()=>{
+ const p={...base,lengthMm:100,supports:[{x:0,type:"simple"},{x:100,type:"simple"}],
+  section:{type:"rectangle",widthMm:8,depthMm:8},pointLoads:[{x:50,forceKN:3}],
+  targetSafetyFactor:1.5,deflectionLimit:20};
+ const r=analyzeBeam(p);
+ assert.equal(r.checks.shearPass,false);
+ assert.equal(r.checks.overallPass,false);
+ assert.match(r.status,/NO CUMPLE/);
+});
+test("custom commercial beam remains shear non-evaluable without web geometry",()=>{
+ const r=analyzeBeam({...base,section:{type:"custom",customLabel:"COMERCIAL",inertiaMm4:30000000,sectionModulusMm3:300000,depthMm:200,areaMm2:4000}});
+ assert.equal(r.performance.shearStressMPa,null);
+ assert.equal(r.checks.shearPass,null);
+ assert.ok(r.warnings.some(x=>x.includes("Cortante NO EVALUABLE")));
+});
