@@ -72,13 +72,17 @@ export function mountShaft(root,notify){
  root._shaftController?.abort();
  const controller=new AbortController();
  root._shaftController=controller;
+ // Ejemplo de entrada para el modo Guiado; evita conservar unidades/filas de una visita anterior.
+ state.unit='mm';
+ state.supports=[{x:0,type:'simple'},{x:1000,type:'simple'}];
+ state.loads=[{x:500,fy:-500,fz:0,torque:0,axial:0}];
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">MECÁNICA / ELEMENTOS MECÁNICOS</div><h1 class="view-title">Diseño y verificación de ejes</h1><p class="view-copy">Modelo estático de eje sobre múltiples apoyos, con cargas en dos planos, torsión y carga axial.</p></div><span class="banner-tag">VERSIÓN INICIAL</span></div>
  <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" data-shaft-mode="guided">Guiado</button><button type="button" class="unit-option" data-shaft-mode="advanced">Avanzado</button></div><small id="shModeDescription">Material, dimensiones, apoyos y cargas habituales. Las propiedades técnicas se proponen según el material seleccionado.</small></div>
  <div class="unit-toolbar"><span>Sistema de unidades dimensionales</span><div class="unit-switch"><button type="button" class="unit-option active" data-unit="mm">mm</button><button type="button" class="unit-option" data-unit="in">pulgadas (in)</button></div><small>Fuerzas en N · Torque en N·m</small></div><div class="shaft-grid">
  <section class="panel shaft-inputs"><h2>01 · Geometría y material</h2><label class="material-picker">Material de referencia
  <select id="shMaterial">
-  <option value="" selected>Selecciona un material…</option><option value="a36">Acero estructural ASTM A36</option>
+  <option value="">Selecciona un material…</option><option value="a36" selected>Acero estructural ASTM A36</option>
   <option value="sae1018">Acero SAE 1018 (laminado en frío)</option>
   <option value="sae1045">Acero SAE 1045 (normalizado, aprox.)</option>
   <option value="sae4140">Acero aleado AISI 4140 (Q&T, aprox.)</option>
@@ -91,11 +95,11 @@ export function mountShaft(root,notify){
 </label>
 <p class="hint material-note">Al seleccionar un material se precargan E y Sy. Puedes modificar ambos valores manualmente; los cambios no alteran la ficha de la biblioteca.</p>
  <div class="field-grid">
- <label>Longitud del eje <span class="unit-label">mm</span><input id="shL" type="number" min="0.01" step="any" value="" placeholder="Ej. 1000"></label>
- <label>Diámetro uniforme <span class="unit-label">mm</span><input id="shD" type="number" min="0.01" step="any" value="" placeholder="Ej. 30"></label>
- <label class="shaft-advanced-only">Módulo de elasticidad E <span>GPa · EDITABLE</span><input id="shE" type="number" min="1" value="" placeholder="Selecciona material"></label>
- <label class="shaft-advanced-only">Fluencia Sy <span>MPa · EDITABLE</span><input id="shSy" type="number" min="1" value="" placeholder="Selecciona material"></label>
- <label>Factor de seguridad objetivo <span>—</span><input id="shN" type="number" min="1" step=".1" value="" placeholder="Ej. 2"></label>
+ <label>Longitud del eje <span class="unit-label">mm</span><input id="shL" type="number" min="0.01" step="any" value="1000" placeholder="Ej. 1000"></label>
+ <label>Diámetro uniforme <span class="unit-label">mm</span><input id="shD" type="number" min="0.01" step="any" value="30" placeholder="Ej. 30"></label>
+ <label class="shaft-advanced-only">Módulo de elasticidad E <span>GPa · EDITABLE</span><input id="shE" type="number" min="1" value="200" placeholder="Selecciona material"></label>
+ <label class="shaft-advanced-only">Fluencia Sy <span>MPa · EDITABLE</span><input id="shSy" type="number" min="1" value="250" placeholder="Selecciona material"></label>
+ <label>Factor de seguridad objetivo <span>—</span><input id="shN" type="number" min="1" step=".1" value="2" placeholder="Ej. 2"></label>
  </div><p class="hint">La versión inicial considera sección circular maciza y diámetro constante. El módulo elástico se usa para la deformación.</p></section>
  <section class="panel"><h2>02 · Apoyos / rodamientos</h2><p class="hint">Posición medida desde el extremo izquierdo (<span class="unit-label">mm</span>). Puedes usar apoyos simples o empotramientos; un voladizo requiere al menos un empotramiento.</p><div id="supportRows"></div><button type="button" class="subtle-btn" id="addSupport">＋ Agregar apoyo</button></section>
  <section class="panel"><h2>03 · Cargas aplicadas</h2><p class="hint">Fuerzas Fy y Fz en N; torque en N·m; fuerza axial en N. Convención de signos: positiva hacia +Y, +Z y +X.</p><div class="table-wrap"><table class="shaft-table"><thead><tr><th>X (<span class="unit-label">mm</span>)</th><th>Fy (N)</th><th>Fz (N)</th><th>T (N·m)</th><th>Fx (N)</th><th></th></tr></thead><tbody id="loadRows"></tbody></table></div><button type="button" class="subtle-btn" id="addLoad">＋ Agregar carga</button></section>
@@ -213,10 +217,10 @@ export function mountShaft(root,notify){
    const peakCumulative=key=>{const grouped=new Map();state.loads.forEach(l=>grouped.set(l.x,(grouped.get(l.x)||0)+l[key]));let total=0,peak=0;[...grouped.entries()].sort((a,b)=>a[0]-b[0]).forEach(([,v])=>{total+=v;peak=Math.max(peak,Math.abs(total));});return peak;};const M=Math.max(0,...y.xs.map((x,i)=>Math.hypot(y.moments[i]||0,z.moments[i]||0))), T=peakCumulative('torque')*1000, Ax=peakCumulative('axial');
    const mm=d, moment=M, torque=T, area=Math.PI*mm*mm/4, I=Math.PI*mm**4/64, J=Math.PI*mm**4/32;
    const sigmaB=32*moment/(Math.PI*mm**3),tau=16*torque/(Math.PI*mm**3),sigmaA=Ax/area,vm=Math.sqrt((sigmaB+sigmaA)**2+3*tau*tau),fos=Sy/vm;
-   const allowable=Sy/N, status=vm<=allowable?'CUMPLE':'NO CUMPLE';
+   const allowable=Sy/N, status=vm<=allowable?'CUMPLE · ESTÁTICA NOMINAL PARCIAL':'NO CUMPLE · ESTÁTICA NOMINAL PARCIAL';
    const def=Math.max(0,...y.deflectionXs.map((x,i)=>Math.hypot(y.deflectionSamples[i]||0,z.deflectionSamples[i]||0)));
    const reactionRows=[...y.reactions.map((r,i)=>({name:'Apoyo '+(i+1),type:r.type,x:r.x,fy:r.r,fz:z.reactions[i]?.r||0,my:r.m,mz:z.reactions[i]?.m||0}))];
-   $('#shaftResults',root).innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación</h2><p class="hint">Material: ${$('#shMaterial',root).selectedOptions[0]?.textContent||'Personalizado'} · E = ${fmt(num($('#shE',root).value),1)} GPa · Sy = ${fmt(num($('#shSy',root).value),1)} MPa</p></div><span class="result-status ${status==='CUMPLE'?'ok':'bad'}">${status}</span></div>
+   $('#shaftResults',root).innerHTML=`<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación</h2><p class="hint">Material: ${$('#shMaterial',root).selectedOptions[0]?.textContent||'Personalizado'} · E = ${fmt(num($('#shE',root).value),1)} GPa · Sy = ${fmt(num($('#shSy',root).value),1)} MPa</p></div><span class="result-status ${status.startsWith('CUMPLE')?'ok':'bad'}">${status}</span></div>
    <div class="result-metrics"><div><small>Esfuerzo equivalente von Mises</small><b>${fmt(vm)} MPa</b></div><div><small>Factor de seguridad estático</small><b>${fmt(fos)}</b></div><div><small>Deflexión radial máxima</small><b>${fmt(state.unit==='in'?def/25.4:def,4)} ${unitLabel()}</b></div><div><small>Momento flector resultante máx.</small><b>${fmt(M/1000)} N·m</b></div></div>
    <h3>Desglose de esfuerzos nominales</h3><div class="result-lines"><span>Flexión: <b>${fmt(sigmaB)} MPa</b></span><span>Torsión: <b>${fmt(tau)} MPa</b></span><span>Axial: <b>${fmt(sigmaA)} MPa</b></span><span>Esfuerzo admisible Sy / n: <b>${fmt(allowable)} MPa</b></span></div>
    <h3>Reacciones en apoyos</h3><div class="table-wrap"><table class="shaft-table"><thead><tr><th>Apoyo</th><th>X (${unitLabel()})</th><th>Ry (N)</th><th>Rz (N)</th><th>Momento Y (N·m)</th><th>Momento Z (N·m)</th></tr></thead><tbody>${reactionRows.map(r=>`<tr><td>${r.name} · ${r.type==='fixed'?'Empotrado':'Simple'}</td><td>${fmt(fromMM(r.x),3)}</td><td>${fmt(r.fy)}</td><td>${fmt(r.fz)}</td><td>${fmt(r.my/1000)}</td><td>${fmt(r.mz/1000)}</td></tr>`).join('')}</tbody></table></div>
