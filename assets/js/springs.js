@@ -115,6 +115,7 @@ export function mountSprings(root,notify=()=>{}){
    '<div><span>Límite de cribado de pandeo</span><b>'+fmt(s.criticalSlenderness,2)+'</b></div>'+
    '<div><span>Estabilidad</span><b>'+(s.bucklingRisk?"RIESGO DE PANDEO":"SIN RIESGO EN CRIBADO")+'</b></div>'+
    '<div><span>Geometría de referencia EN 13906-1</span><b>'+(r.checks.standardGeometryApplicable?"DENTRO DE RANGO":"REVISAR ALCANCE")+'</b></div>'+
+   '<div><span>Diámetro dentro del rango del alambre</span><b>'+(r.checks.materialRangeValid?"SÍ":"NO · NO EVALUABLE")+'</b></div>'+
    '<div><span>Reserva de recorrido vs. compresión</span><b>'+fmt(r.checks.reserveRatio*100,1)+'%</b></div>'+
    '</div>'+
    '<div class="chain-warnings">'+r.warnings.map(w=>'<p>'+w+'</p>').join("")+'</div>'+

@@ -2,6 +2,8 @@ name: Validación del módulo de resortes
 on:
   push:
     paths:
+      - "assets/js/app.js"
+      - "assets/js/data.js"
       - "assets/js/springs.mjs"
       - "assets/js/springs.js"
       - "tests/springs.test.mjs"
@@ -25,6 +27,8 @@ jobs:
           node-version: "22"
       - name: Revisar sintaxis
         run: |
+          node --check assets/js/app.js
+          node --check assets/js/data.js
           node --check assets/js/springs.js
           node --check assets/js/springs.mjs
       - name: Ejecutar pruebas del motor

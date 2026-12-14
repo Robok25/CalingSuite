@@ -20,7 +20,7 @@ No se incluyen resortes de extensión, torsión, sección rectangular, cónicos,
 - Cribado de pandeo: λ=L0/D y λcr=(π/α)·sqrt[2(E−G)/(2G+E)], con α según condición de apoyo. Es una estimación de estabilidad, no la curva normativa completa.
 
 ## Materiales
-La correlación Sut=A/dᵐ usa d en mm y constantes tabuladas del NCEES FE Reference Handbook 9.0. Los valores de G=79 300 MPa y E=206 000 MPa son valores típicos editables de acero, no certificados por grado/lote. La resistencia calculada es estimativa; verificar especificación, condición de suministro, tratamiento térmico, acabado, diámetro real y certificado del fabricante.
+La correlación Sut=A/dᵐ usa d en mm y constantes tabuladas del NCEES FE Reference Handbook 9.0. Los valores de G=79 300 MPa y E=206 000 MPa son valores típicos editables de acero, no certificados por grado/lote. La resistencia calculada es estimativa; el módulo impide declarar cumplimiento global cuando el diámetro queda fuera del rango de la correlación del material seleccionado. Verificar especificación, condición de suministro, tratamiento térmico, acabado, diámetro real y certificado del fabricante.
 
 | Material | Norma de alambre | A | m | Ssy/Sut | Rango de referencia |
 |---|---|---:|---:|---:|---:|
@@ -56,4 +56,4 @@ Los rangos se presentan como referencia de la tabla consultada y no sustituyen l
 5. AmesWeb, *Compression Spring Formulas*. https://amesweb.info/MechanicalSprings/compression-spring-formulas.aspx. Relación de cribado de estabilidad/pandeo según condiciones de apoyo.
 
 ## Validación automatizada
-Pruebas: geometría y altura sólida, rigidez/fuerza, esfuerzo Wahl, proporcionalidad fuerza-deflexión, tratamiento de extremos, respuesta del cribado de pandeo, rechazo de contacto sólido y límites geométricos.
+Pruebas: geometría y altura sólida, rigidez/fuerza, esfuerzo Wahl, proporcionalidad fuerza-deflexión, tratamiento de extremos, respuesta del cribado de pandeo, rechazo de contacto sólido, límites geométricos y límites de diámetro de alambre por material.
