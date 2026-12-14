@@ -1,0 +1,25 @@
+name: Validación del módulo de vigas
+on:
+  push:
+    paths:
+      - "assets/js/beams.mjs"
+      - "tests/beams.test.mjs"
+      - ".github/workflows/validate-beams.yml"
+  pull_request:
+    paths:
+      - "assets/js/beams.mjs"
+      - "tests/beams.test.mjs"
+      - ".github/workflows/validate-beams.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Revisar sintaxis
+        run: node --check assets/js/beams.mjs
+      - name: Ejecutar pruebas del motor
+        run: node --test tests/beams.test.mjs
