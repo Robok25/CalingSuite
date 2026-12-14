@@ -1,0 +1,33 @@
+name: Validación del módulo 11 · Columnas
+on:
+  push:
+    paths:
+      - "assets/js/columns.mjs"
+      - "assets/js/columns.js"
+      - "assets/js/app.js"
+      - "assets/js/data.js"
+      - "tests/columns.test.mjs"
+      - "sw.js"
+      - ".github/workflows/validate-columns.yml"
+  pull_request:
+    paths:
+      - "assets/js/columns.mjs"
+      - "assets/js/columns.js"
+      - "tests/columns.test.mjs"
+      - ".github/workflows/validate-columns.yml"
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Comprobar sintaxis de motores e interfaces
+        run: |
+          for file in assets/js/*.js assets/js/*.mjs; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Ejecutar pruebas de columnas y regresiones
+        run: node --test tests/columns.test.mjs tests/beams.test.mjs tests/welds.test.mjs tests/mechanisms.test.mjs tests/fourbar.test.mjs
