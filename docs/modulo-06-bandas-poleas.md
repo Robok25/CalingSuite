@@ -44,7 +44,7 @@ Si se especifica una longitud de banda, la ecuación aproximada se invierte para
 
 ### Diámetro mínimo de polea
 
-Para Gates Hi-Power II se incorporan los mínimos recomendados de diámetro datum menor por sección: A 76.2 mm, B 137.16 mm, C 228.6 mm, D 330.2 mm y E 533.4 mm. Fuente: *Gates Heavy Duty V-Belt Drive Design Manual*, tabla 8, mínimo recomendado para ranura estándar. Para Optibelt VB S=C PLUS se incorporan los valores publicados por perfil: Y/6 28 mm, Z/10 50 mm, A/13 71 mm, B/17 112 mm, C/22 180 mm, D/32 355 mm y E/40 500 mm. No se extrapolan estos valores a otras líneas/fabricantes. Los diámetros Gates de bandas estrechas se publican como exteriores en la fuente consultada, por lo que no se comparan con las entradas datum de este módulo hasta incorporar la conversión adecuada.
+Para Gates Hi-Power II se incorporan los mínimos recomendados de diámetro datum menor por sección: A 76.2 mm, B 137.16 mm, C 228.6 mm, D 330.2 mm y E 533.4 mm. Fuente: *Gates Heavy Duty V-Belt Drive Design Manual*, tabla C4, mínimo recomendado para ranura estándar. Para Optibelt VB S=C PLUS se incorporan los valores publicados por perfil: Y/6 28 mm, Z/10 50 mm, A/13 71 mm, B/17 112 mm, C/22 180 mm, D/32 355 mm y E/40 500 mm. No se extrapolan estos valores a otras líneas/fabricantes. Los diámetros Gates de bandas estrechas se publican como exteriores en la fuente consultada, por lo que no se comparan con las entradas datum de este módulo hasta incorporar la conversión adecuada.
 
 ### Referencias comerciales verificadas
 
