@@ -214,8 +214,8 @@ export function mountBearings(root, notify = () => {}) {
     if(dutyEnabled){
       try{
         duty=calculateBearingDutyCycle({exponent:p,capacityN:C,segments:[
-          {dynamicEquivalentLoadN:Number($(root,'#brDutyP1').value)*1000,rpm:$(root,'#brDutyRPM1').value,timeFraction:$(root,'#brDutyTime1').value},
-          {dynamicEquivalentLoadN:Number($(root,'#brDutyP2').value)*1000,rpm:$(root,'#brDutyRPM2').value,timeFraction:$(root,'#brDutyTime2').value}
+          {dynamicEquivalentLoadN:$(root,'#brDutyP1').value===''?'':Number($(root,'#brDutyP1').value)*1000,rpm:$(root,'#brDutyRPM1').value,timeFraction:$(root,'#brDutyTime1').value},
+          {dynamicEquivalentLoadN:$(root,'#brDutyP2').value===''?'':Number($(root,'#brDutyP2').value)*1000,rpm:$(root,'#brDutyRPM2').value,timeFraction:$(root,'#brDutyTime2').value}
         ]});
         if(!(duty.equivalentLoadN>0))throw Error('El espectro debe tener carga dinámica positiva durante alguna etapa con rotación.');
         P=duty.equivalentLoadN;
