@@ -52,6 +52,8 @@ export function mountFasteners(root,notify=()=>{}){
   $('#ftModeDescription').textContent=mode==='guided'
    ?'Modo guiado: cargas totales, cantidad de tornillos y selección del sujetador. Se supone que la rosca cruza el plano cortante; confirma esta condición antes de usar el resultado.'
    :'Modo avanzado: permite indicar si el plano cortante atraviesa la rosca o el vástago y consultar el desglose matemático completo.';
+  update();
+  if($('#fastenerResults').innerHTML.trim())calculate();
  }
  function update(){
   const item=s(),g=grade(),av=$('#ftShearPlane').value==='shank'?Math.PI*Number(item[0].slice(1))**2/4:item[1];
