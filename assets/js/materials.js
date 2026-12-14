@@ -68,7 +68,13 @@ export function mountMaterials(root,notify=()=>{}){
  $("#mtCopy").addEventListener("click",async()=>{const payload=JSON.stringify({schema:"calingsuite.materials.comparison.v1",materialA:exportMaterialRecord(c.A.material),materialB:exportMaterialRecord(c.B.material),inputs:{volumeCm3:c.A.volumeCm3,deltaTC:c.A.deltaTC,lengthMm:c.A.lengthMm}},null,2);try{await navigator.clipboard.writeText(payload);notify("Ficha copiada en JSON; preparada para compartir propiedades entre módulos.");}catch{notify("El navegador no autorizó copiar al portapapeles.");}},{signal});}
  function calculate(){try{if($("#mtCustomPanel").hidden===false)readCustom();const A=selected("mtPrimary"),B=selected("mtSecondary");const c=compareMaterials(A,B,$("#mtVolume").value,$("#mtDeltaT").value,$("#mtLength").value);last={comparison:c,documented:[A,B].every(m=>m.id!=="custom"||Boolean(m.sourceName.trim()))};render(last);$("#mtError").hidden=true;if(A.id!=="custom"||String(A.sourceName||"").trim()){setSharedMaterial(A);$("#mtResult").insertAdjacentHTML("beforeend",'<p class="hint"><b>Material A vinculado:</b> disponible para Ejes, Vigas y Placas; en Columnas solo se admiten aceros estructurales del catálogo. La selección se mantiene al navegar dentro de esta sesión.</p>');notify("Material principal disponible en las calculadoras compatibles.");}else{$("#mtResult").insertAdjacentHTML("beforeend",'<p class="hint">Material personalizado SIN FUENTE: solo consulta local; añade su ficha técnica para transferirlo a otras calculadoras.</p>');notify("Ficha calculada sin compartir: falta fuente técnica.");}}catch(e){last=null;$("#mtError").textContent=e.message;$("#mtError").hidden=false;$("#mtResult").innerHTML='<div class="chain-result-empty">Consulta NO EVALUABLE: corrige las propiedades indicadas.</div>';}}
  function modeSwitch(next){mode=next;$("#mtGuided").classList.toggle("active",next==="guided");$("#mtAdvanced").classList.toggle("active",next==="advanced");updateVisibility();invalidate();}
- $("#mtPrimary").value="a36";$("#mtSecondary").value="6061t6";renderCustom();
+ $("#mtPrimary").value="a36";$("#mtSecondary").value="6061t6";
+ const remembered=getSharedMaterial();
+ if(remembered){
+  if(remembered.id==="custom"){custom={...remembered};$("#mtPrimary").value="custom";modeSwitch("advanced");}
+  else if([...$("#mtPrimary").options].some(o=>o.value===remembered.id))$("#mtPrimary").value=remembered.id;
+ }
+ renderCustom();
  ["mtFamily","mtSearch"].forEach(id=>$("#"+id).addEventListener("input",listMaterials,{signal}));
  ["mtPrimary","mtSecondary"].forEach(id=>$("#"+id).addEventListener("change",()=>{if(($("#mtPrimary").value==="custom"||$("#mtSecondary").value==="custom")&&mode!=="advanced")modeSwitch("advanced");updateVisibility();invalidate();},{signal}));
  ["mtVolume","mtDeltaT","mtLength","mtCustomName","mtCondition","mtE","mtFy","mtFu","mtNu","mtRho","mtAlpha","mtSource"].forEach(id=>$("#"+id).addEventListener("input",invalidate,{signal}));
