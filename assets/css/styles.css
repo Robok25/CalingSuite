@@ -278,3 +278,12 @@ input,select,textarea,button{font-family:var(--font-ui)}
 .bearing-detail-toggle{margin-top:14px}
 .bearing-advanced .bearing-detail-toggle{display:none}
 @media(max-width:620px){.bearing-mode-switch{align-items:flex-start;flex-direction:column}.mode-switch-buttons{width:100%}.mode-option{flex:1}}
+
+
+/* Selector de método: unión atornillada · modo avanzado */
+.joint-method-choice{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;max-width:560px;margin:12px 0 0;padding:13px 14px;background:linear-gradient(135deg,#1b2b38,#172530);border:1px solid #354b5b;border-left:3px solid var(--orange);border-radius:9px;box-sizing:border-box}
+.joint-method-choice>span{color:#dce5ec;font-size:10px;font-weight:700;letter-spacing:.45px;text-transform:uppercase;line-height:1.4}
+.joint-method-choice select{display:block;width:100%;max-width:100%;min-width:0;min-height:42px;padding:10px 36px 10px 12px;background-color:#0f1a24;color:var(--text);border:1px solid #405566;border-radius:7px;font:500 12px/1.4 var(--font-body);white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;outline:0}
+.joint-method-choice select:focus{border-color:var(--orange);box-shadow:0 0 0 2px #f0783220}
+#jAdvancedMethodHelp{max-width:560px;margin:7px 0 14px;padding:9px 12px;background:#14212b;border:1px solid #2d414f;border-radius:7px;font-size:10px;line-height:1.55;color:var(--muted);box-sizing:border-box}
+@media(max-width:680px){.joint-method-choice,#jAdvancedMethodHelp{max-width:100%}.joint-method-choice{padding:11px}}
