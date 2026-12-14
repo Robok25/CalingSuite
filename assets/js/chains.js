@@ -1,0 +1,69 @@
+import {calculateRollerChainDrive} from './chains.mjs';
+const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
+export function mountChains(root,notify=()=>{}){
+ root._chainsController?.abort();const controller=new AbortController();root._chainsController=controller;const signal=controller.signal;
+ let mode='guided',lastResult=null;
+ root.innerHTML=`
+ <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / TRANSMISIÓN DE POTENCIA</div><h1 class="view-title">Cadenas de transmisión</h1><p class="view-copy">Predimensionamiento geométrico y cinemático de transmisiones con cadenas de rodillos.</p></div><span class="banner-tag">MÓDULO 05</span></div>
+ <div class="mechanical-banner"><div><b>Alcance técnico de esta versión</b><p>Cadena de rodillos de paso corto, transmisión entre dos catarinas, ejes paralelos y operación continua. La capacidad de potencia se verifica con datos de catálogo de fabricante.</p></div><span class="banner-tag">PREDIMENSIONAMIENTO</span></div>
+ <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" id="chainGuided">Guiado</button><button type="button" class="unit-option" id="chainAdvanced">Avanzado</button></div><small>Geometría en mm · potencia en kW · velocidad en rpm</small></div>
+ <div class="chain-layout">
+ <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Datos de la transmisión</h2><small>ENTRADAS PRINCIPALES</small></div>
+ <p class="chain-intro">Indica qué potencia y velocidad debe transmitir el sistema, el tamaño de las catarinas y el espacio disponible. La aplicación calculará la relación, la velocidad de cadena y la longitud geométrica aproximada.</p>
+ <div class="field-grid bearing-fields">
+ <label>Potencia transmitida <span>kW</span><input id="chPower" type="number" min=".001" step="any" value="2.2"></label>
+ <label>Velocidad del eje motriz <span>rpm</span><input id="chRPM" type="number" min=".1" step="any" value="1450"></label>
+ <label>Paso de cadena (p) <span>mm</span><select id="chPitch"><option value="6.35">6.35 · 1/4 in</option><option value="8">8 mm</option><option value="9.525">9.525 · 3/8 in</option><option selected value="12.7">12.70 · 1/2 in</option><option value="15.875">15.875 · 5/8 in</option><option value="19.05">19.05 · 3/4 in</option><option value="25.4">25.40 · 1 in</option><option value="31.75">31.75 · 1 1/4 in</option><option value="38.1">38.10 · 1 1/2 in</option><option value="50.8">50.80 · 2 in</option></select></label>
+ <label>Dientes del piñón (z₁) <span>dientes</span><input id="chZ1" type="number" min="5" max="120" step="1" value="19"></label>
+ <label>Dientes de la catarina (z₂) <span>dientes</span><input id="chZ2" type="number" min="5" max="150" step="1" value="57"></label>
+ <label>Distancia entre centros <span>mm</span><input id="chCenter" type="number" min="1" step="any" value="500"></label>
+ </div>
+ <div class="chain-advanced-fields" id="chainAdvancedFields" hidden>
+  <div class="section-head"><h2>02 · Condiciones y verificación</h2><small>MODO AVANZADO</small></div>
+  <div class="field-grid bearing-fields">
+   <label>Factor de servicio Ks <span>—</span><input id="chService" type="number" min=".1" step=".01" value="1.3"></label>
+   <label>Número de hileras <span>—</span><select id="chStrands"><option value="1">Simple · 1</option><option value="2">Doble · 2</option><option value="3">Triple · 3</option><option value="4">Cuádruple · 4</option></select></label>
+   <label>Potencia admisible de catálogo <span>kW</span><input id="chRated" type="number" min=".001" step="any" placeholder="Dato de fabricante"></label>
+   <label>Número de pasos de cadena <span>pasos pares</span><input id="chLinks" type="number" min="2" step="2" placeholder="Automático por centros"></label>
+   <label>Longitud medida para inspección <span>mm</span><input id="chMeasured" type="number" min=".1" step="any" placeholder="Opcional"></label>
+   <label>Pasos incluidos en medición <span>—</span><input id="chMeasuredLinks" type="number" min="2" step="1" value="100"></label>
+  </div>
+  <label class="chain-source-label">Referencia exacta de la capacidad de catálogo <span>FABRICANTE / SERIE / TABLA / CONDICIONES</span><input id="chSource" type="text" placeholder="Ej. Fabricante, serie, tabla, rpm, dientes, lubricación y número de hileras"></label>
+  <p class="hint">La potencia admisible debe corresponder a la combinación real de cadena, catarina pequeña, rpm, número de hileras y lubricación. No introduzcas la resistencia a tracción en este campo. Si no tienes el dato verificable, deja el campo vacío: la capacidad quedará NO EVALUABLE.</p>
+  <p class="hint">El factor de servicio debe proceder de la tabla del fabricante según máquina accionada, tipo de impacto y motor. El valor 1.30 es solo un ejemplo editable, no una recomendación universal.</p>
+ </div>
+ <div class="form-actions"><button type="button" class="primary-btn" id="chainCalculate">Calcular y verificar</button></div>
+ </section>
+ <section class="panel chain-visual-panel"><div class="section-head"><h2>03 · Esquema de transmisión</h2><small>GEOMETRÍA IDEALIZADA</small></div>
+ <div class="chain-svg-wrap"><svg id="chainDrawing" viewBox="0 0 620 270" role="img" aria-label="Esquema de dos catarinas conectadas por cadena"><defs><pattern id="chainDash" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2.1" fill="#f59a61"/></pattern></defs><path d="M145 55 H475 A80 80 0 0 1 475 215 H145 A80 80 0 0 1 145 55" fill="none" stroke="#f59a61" stroke-width="5" stroke-dasharray="7 6"/><circle cx="145" cy="135" r="80" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/><circle cx="475" cy="135" r="80" fill="#1a2b39" stroke="#7890a2" stroke-width="3"/><circle cx="145" cy="135" r="58" fill="none" stroke="#506879" stroke-width="2" stroke-dasharray="4 4"/><circle cx="475" cy="135" r="58" fill="none" stroke="#506879" stroke-width="2" stroke-dasharray="4 4"/><circle cx="145" cy="135" r="7" fill="#f59a61"/><circle cx="475" cy="135" r="7" fill="#f59a61"/><path d="M145 35 V18 M475 35 V18 M145 12 H475" stroke="#91a7b8" stroke-width="1.4" fill="none"/><path d="M145 8 l7 4 -7 4 M475 8 l-7 4 7 4" stroke="#91a7b8" fill="none"/><text x="310" y="5" text-anchor="middle" fill="#b6c5d1" font-size="12">C · DISTANCIA ENTRE CENTROS</text><text x="145" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">z₁ · PIÑÓN</text><text x="475" y="245" text-anchor="middle" fill="#f2f5f8" font-size="13">z₂ · CATARINA</text><text x="310" y="263" text-anchor="middle" fill="#91a1b0" font-size="10">Esquema no a escala · sin tensor ni guía</text></svg></div>
+ <div class="chain-visual-legend"><span><i class="chain-dot"></i>Cadena de rodillos</span><span><i class="chain-dot chain-dot-metal"></i>Catarinas</span></div>
+ <div class="chain-result" id="chainResult" aria-live="polite"><div class="chain-result-empty">Introduce los datos y pulsa <b>Calcular y verificar</b> para obtener el predimensionamiento.</div></div>
+ </section>
+ </div>
+ <section class="panel chain-method-panel"><div class="section-head"><h2>04 · Método, hipótesis y referencias</h2><small>TRAZABILIDAD</small></div>
+ <p><b>Geometría:</b> diámetro primitivo d = p / sen(π/z). Longitud aproximada en pasos Lp = 2C/p + (z₁+z₂)/2 + ((z₂−z₁)²/(4π²))/(C/p). Se redondea a un número par de pasos y se recalcula la distancia real entre centros.</p>
+ <p><b>Cinemática:</b> i = z₂/z₁ = n₁/n₂; v = p·z₁·n₁/60; T = 9550·P/n; Ft = P/v. Unidades coherentes según cada ecuación.</p>
+ <p><b>Capacidad:</b> P_diseño = P·Ks. La comparación con potencia de catálogo solo se realiza cuando se introduce la capacidad publicada para las condiciones concretas de la selección. La resistencia mínima a tracción no sustituye la potencia admisible ni la resistencia a fatiga/desgaste.</p>
+ <ul class="chain-ref-list">
+  <li><a href="https://www.iso.org/standard/61232.html" target="_blank" rel="noopener">ISO 606:2015</a> — dimensiones, tolerancias, medición, precarga y características mecánicas de cadenas de rodillos de precisión.</li>
+  <li><a href="https://www.asme.org/codes-standards/find-codes-standards/precision-power-transmission-roller-chains-attachments-and-sprockets" target="_blank" rel="noopener">ASME B29.1-2011 (R2022)</a> — cadenas y catarinas de transmisión de precisión.</li>
+  <li><a href="https://en.tt-net.tsubakimoto.co.jp/tecs/engd/cdc/engd_cdc_sen_ipn.asp" target="_blank" rel="noopener">Tsubaki — método general de selección</a> — factores de servicio, potencia de diseño, dientes y comprobación de capacidad por tablas.</li>
+  <li><a href="https://tt-net.tsubakimoto.co.jp/lib/catalog/C_CDC_EN/book/data/all_page.pdf" target="_blank" rel="noopener">Tsubaki — Drive Chain & Sprockets, ver. 2</a> — tablas de potencia, límites de aplicación y condiciones de lubricación.</li>
+ </ul>
+ <p class="hint">Esta versión no declara conformidad integral con ISO/ASME ni sustituye la selección final del fabricante. No evalúa fatiga detallada de placas/pasadores, presión de articulación, desgaste de bujes, lubricación automática, cargas dinámicas de arranque/frenado, desalineación, vibración, corrosión, guardas ni seguridad de máquina.</p></section>`;
+ const $=s=>root.querySelector(s);
+ const read=()=>({powerKW:$('#chPower').value,inputRPM:$('#chRPM').value,pitchMm:$('#chPitch').value,smallTeeth:$('#chZ1').value,largeTeeth:$('#chZ2').value,centerDistanceMm:$('#chCenter').value,serviceFactor:mode==='guided'?1.3:$('#chService').value,strands:mode==='guided'?1:$('#chStrands').value,ratedPowerKW:mode==='advanced'?$('#chRated').value:'',chainLinks:mode==='advanced'?$('#chLinks').value:'',measuredLengthMm:mode==='advanced'?$('#chMeasured').value:'',measuredLinks:mode==='advanced'?$('#chMeasuredLinks').value:100,ratingSource:mode==='advanced'?$('#chSource').value:''});
+ function render(){
+  try{
+   const r=calculateRollerChainDrive(read());lastResult=r;
+   const cap=r.capacity.capacityEvaluable?(r.capacity.passes?'<span class="chain-state good">CAPACIDAD CUMPLE</span>':'<span class="chain-state bad">CAPACIDAD NO CUMPLE</span>'):'<span class="chain-state warn">CAPACIDAD NO EVALUABLE</span>';
+   $('#chainResult').innerHTML=`<div class="chain-summary"><div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b>${cap}</b></div><div class="chain-kpis"><div><small>Relación</small><strong>${fmt(r.geometry.ratio,3)} : 1</strong></div><div><small>Velocidad salida</small><strong>${fmt(r.kinematics.outputRPM,1)} rpm</strong></div><div><small>Velocidad cadena</small><strong>${fmt(r.kinematics.chainSpeed,2)} m/s</strong></div><div><small>Fuerza tangencial</small><strong>${fmt(r.loads.tangentialForce,0)} N</strong></div></div><div class="chain-result-grid"><div><span>Diámetro primitivo piñón</span><b>${fmt(r.geometry.pitchDiameter1)} mm</b></div><div><span>Diámetro primitivo catarina</span><b>${fmt(r.geometry.pitchDiameter2)} mm</b></div><div><span>Longitud de cadena</span><b>${r.geometry.selectedLinks} pasos · ${fmt(r.geometry.selectedLinks*r.geometry.pitchMm)} mm</b></div><div><span>Distancia real entre centros</span><b>${fmt(r.geometry.actualCenterDistance)} mm</b></div><div><span>Par de entrada</span><b>${fmt(r.kinematics.torqueInput)} N·m</b></div><div><span>Par de salida ideal</span><b>${fmt(r.kinematics.torqueOutput)} N·m</b></div><div><span>Potencia de diseño</span><b>${fmt(r.loads.designPowerKW,3)} kW</b></div><div><span>Ajuste de centros</span><b>${r.geometry.centerAdjustment===null?'—':fmt(r.geometry.centerAdjustment)+' mm'}</b></div></div>${r.wear.elongationPercent===null?'':`<div class="chain-wear">Elongación medida: <b>${fmt(r.wear.elongationPercent,3)} %</b> · sin criterio de aceptación genérico.</div>`}<div class="chain-warnings">${r.warnings.map(w=>'<p>⚠ '+w+'</p>').join('')}</div><div class="chain-formula-note">Los resultados geométricos son de predimensionamiento. ${r.capacity.capacityEvaluable?'La potencia de catálogo introducida se comparó con la potencia de diseño.':'La capacidad de transmisión permanece no evaluable hasta documentar el dato de fabricante.'}</div></div>`;
+  }catch(error){lastResult=null;$('#chainResult').innerHTML='<div class="chain-error">'+error.message+'</div>';}
+ }
+ function setMode(next){mode=next;const adv=next==='advanced';$('#chainAdvancedFields').hidden=!adv;$('#chainGuided').classList.toggle('active',!adv);$('#chainAdvanced').classList.toggle('active',adv);if(!adv){$('#chRated').value='';$('#chLinks').value='';$('#chMeasured').value='';$('#chSource').value='';}render();}
+ $('#chainGuided').addEventListener('click',()=>setMode('guided'),{signal});$('#chainAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
+ $('#chainCalculate').addEventListener('click',()=>{render();if(lastResult)notify('Cálculo de transmisión por cadena actualizado.');},{signal});
+ root.addEventListener('change',e=>{if(e.target.matches('input,select'))render();},{signal});
+ root.addEventListener('input',e=>{if(e.target.matches('input'))render();},{signal});
+ render();
+}
