@@ -60,7 +60,7 @@ export function calculateGatesHiPowerIIRating({profile,smallDatumMm,largeDatumMm
  const ratedHPPerBelt=uncorrectedHP*kphi*lengthFactor;
  const ratedKWPerBelt=ratedHPPerBelt*.7457;
  if(!(ratedKWPerBelt>0))return {evaluable:false,reason:"La ecuación Gates no produjo una capacidad positiva para estas condiciones."};
- return {evaluable:true,profile,pitchDiameterIn,basicHP,ratioAdditionHP,uncorrectedHP,kSR:ksr,kPhi:kphi,kLength:lengthFactor,ratedHPPerBelt,ratedKWPerBelt,source:"Gates 14995-A, fórmula D34; tablas D17, D26, D40 y D45; factor de longitud A51/A52, tabla 50."};
+ return {evaluable:true,profile,pitchDiameterIn,basicHP,ratioAdditionHP,uncorrectedHP,kSR:ksr,kPhi:kphi,kLength:lengthFactor,ratedHPPerBelt,ratedKWPerBelt,source:"Gates 14995-A, fórmula D34; tablas D17, D26, D40 y D45; factor KL de la referencia seleccionada, tabla 50."};
 }
 
 export function calculateVBeltDrive(input){
