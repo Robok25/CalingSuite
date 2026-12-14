@@ -202,7 +202,8 @@ export function mountBeams(root,notify=()=>{}){
   const p=aiscWProfiles.find(x=>x.id===id)||aiscWProfiles[0];
   sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:"AISC Shapes Database v16.0"};
   $("#bmSelfWeight").value=p.massKgPerM;autoSelfWeightKgPerM=p.massKgPerM;
-  $("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;lastMaterialSelection="a992";
+  // Conservar el material explícitamente seleccionado desde la biblioteca central.
+  if(!$("#bmMaterial").value.startsWith("lib:")){$("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;lastMaterialSelection="a992";}
  }
  $("#bmSectionFields").addEventListener("change",e=>{
   if(e.target.id==="bmProfile"){applyWProfile(e.target.value);renderSectionFields();invalidate();renderDiagram();}
