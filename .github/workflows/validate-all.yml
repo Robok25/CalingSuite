@@ -1,0 +1,34 @@
+name: Validación integral CalingSuite · 12 módulos
+on:
+  push:
+    paths:
+      - "assets/js/**"
+      - "assets/css/**"
+      - "tests/**"
+      - "index.html"
+      - "sw.js"
+      - ".github/workflows/validate-all.yml"
+  pull_request:
+    paths:
+      - "assets/js/**"
+      - "assets/css/**"
+      - "tests/**"
+      - "index.html"
+      - ".github/workflows/validate-all.yml"
+  workflow_dispatch:
+jobs:
+  engineering-regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax of every engineering module
+        run: |
+          for f in assets/js/*.js assets/js/*.mjs tests/*.test.mjs; do
+            node --input-type=module --check < "$f"
+          done
+      - name: Independent numerical and boundary regression tests
+        run: node --test tests/*.test.mjs
