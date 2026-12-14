@@ -1,1 +1,21 @@
 .spring-layout{grid-template-columns:minmax(0,1fr) minmax(360px,.92fr)}.spring-advanced-fields{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}.spring-advanced-fields[hidden]{display:none}.spring-svg-wrap svg{max-height:330px}.spring-method-panel{margin-top:15px}.spring-method-panel p{font-size:10px;line-height:1.65;color:#c0ccd5}.spring-method-panel .hint{font-size:10px;line-height:1.6;color:var(--muted)}.spring-layout .chain-result-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.spring-layout .chain-result-grid b{white-space:normal;overflow-wrap:anywhere}.spring-layout .chain-result-grid span{min-width:0}@media(max-width:1050px){.spring-layout{grid-template-columns:1fr}}@media(max-width:560px){.spring-layout .chain-result-grid{grid-template-columns:1fr}.spring-svg-wrap{padding:5px}.spring-layout .chain-kpis strong{font-size:12px}}
+
+/* Módulo 07: jerarquía de resultados alineada con el formato base de Ejes */
+.spring-results{grid-column:1/-1;min-width:0;margin-top:0}
+.spring-results>.section-head{margin-bottom:16px}
+.spring-results .result-title{margin-bottom:10px}
+.spring-results .result-title h2{font:600 13px 'Space Grotesk';margin:5px 0 10px}
+.spring-results .result-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:8px 0 20px}
+.spring-results .result-metrics>div{min-width:0}
+.spring-results .result-metrics b{overflow-wrap:anywhere}
+.spring-results h3{font:600 12px 'Space Grotesk';margin:19px 0 9px;color:#e7eef4}
+.spring-results .spring-detail-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px}
+.spring-results .spring-detail-grid>div{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-width:0;padding:9px 2px;border-bottom:1px solid #2b3b48}
+.spring-results .spring-detail-grid span{font-size:10px;color:var(--muted);line-height:1.45}
+.spring-results .spring-detail-grid b{font-size:10px;color:var(--text);text-align:right;overflow-wrap:anywhere}
+.spring-results .result-status.warn{color:#f1c27d;background:#45351f}
+.spring-results .chain-warnings{margin-top:16px}
+.spring-results .chain-formula-note{margin-top:12px}
+.spring-results .chain-result-empty{padding:20px 4px}
+@media(max-width:1000px){.spring-results .result-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.spring-results .spring-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.spring-results .spring-detail-grid{grid-template-columns:1fr}.spring-results .spring-detail-grid>div{gap:12px}.spring-results .spring-detail-grid b{text-align:right}}
