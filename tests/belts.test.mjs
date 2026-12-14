@@ -99,7 +99,7 @@ test("Gates Hi-Power II A51 rating follows D34, D17, D26, D45 and length factor"
  assert.ok(Math.abs(r.ratedKWPerBelt-2.3994558808)<1e-8);
 });
 test("catalog rating is available only for verified A51/A52 and flags nominal length mismatch",()=>{
- const common={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,serviceFactor:1.3,beltCount:1,minimumSheaveMm:76.2,catalogProfile:"A"};
+ const common={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,serviceFactor:1.3,beltCount:2,minimumSheaveMm:76.2,catalogProfile:"A"};
  const mismatch=calculateVBeltDrive({...common,centerDistanceMm:500,catalogPart:"A51"});
  assert.equal(mismatch.capacity.capacityEvaluable,true);
  assert.equal(mismatch.capacity.catalogLengthCompatible,false);
@@ -109,7 +109,7 @@ test("catalog rating is available only for verified A51/A52 and flags nominal le
  const matching=calculateVBeltDrive({...common,centerDistanceMm:matchingCenter,catalogPart:"A51"});
  assert.equal(matching.capacity.catalogLengthCompatible,true);
  assert.equal(matching.capacity.passes,true);
- assert.ok(Math.abs(matching.capacity.totalRatedPowerKW-2.3994558808)<1e-8);
+ assert.ok(Math.abs(matching.capacity.totalRatedPowerKW-4.7989117616)<1e-8);
  const unsupported=calculateVBeltDrive({...common,centerDistanceMm:500,catalogPart:"A52",catalogProfile:"B"});
- assert.equal(unsupported.capacity.catalogRating.evaluable,false);
+ assert.equal(unsupported.capacity.capacityEvaluable,false);
 });
