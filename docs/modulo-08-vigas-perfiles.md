@@ -63,7 +63,7 @@ Se precargan valores típicos de referencia para acero ASTM A36 (E=200 GPa, Fy=2
 - Sección prismática constante y flexión en un solo plano.
 - Cargas estáticas y verticales; no se incluye torsión ni flexión biaxial.
 - La sección I y el tubo rectangular se tratan como geometrías ideales, sin radios, tolerancias, pandeo local ni clasificación de elementos.
-- No se evalúan cortante, pandeo lateral-torsional, pandeo local, resistencia de diseño de AISC, conexiones, aplastamiento del alma, vibración, fatiga, cargas dinámicas, sismo, fuego ni interacción de estados límite.
+- Se calcula el diagrama de fuerza cortante, pero no se verifica su resistencia. Tampoco se evalúan pandeo lateral-torsional, pandeo local, resistencia de diseño de AISC, conexiones, aplastamiento del alma, vibración, fatiga, cargas dinámicas, sismo, fuego ni interacción de estados límite.
 - La selección automática de perfiles comerciales y la comprobación normativa completa se reservan para una fase posterior con catálogo trazable y modelo de resistencia completo.
 
 ## Fuentes
