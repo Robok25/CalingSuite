@@ -1,4 +1,5 @@
 import {calculateCompressionSpring,springMaterialCatalog} from "./springs.mjs";
+import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountSprings(root,notify=()=>{}){
  root._springsController?.abort();const controller=new AbortController();root._springsController=controller;const signal=controller.signal;
@@ -55,6 +56,22 @@ export function mountSprings(root,notify=()=>{}){
  </ul>
  <p class="hint">La salida es una verificación estática parcial. No evalúa fatiga, vida en ciclos, resonancia, relajación, temperatura, corrosión, recubrimientos, tolerancias, tensiones residuales, asentamiento ni efectos de fabricación. La constante de material debe confirmarse con el proveedor. No constituye certificación normativa ni plano de fabricación.</p></section>`;
  const $=s=>root.querySelector(s);
+ installFieldHelp(root,{
+  spMaterial:{title:"Material del alambre",body:"El material selecciona una correlación aproximada de resistencia y valores elásticos típicos. Confirma siempre el grado exacto y el certificado del proveedor."},
+  spWire:{title:"Diámetro del alambre",body:"Espesor del alambre que forma la hélice. Influye fuertemente en la rigidez y en el esfuerzo del resorte."},
+  spOuter:{title:"Diámetro exterior",body:"Medida de borde exterior a borde exterior. El motor resta el diámetro del alambre para obtener el diámetro medio de la hélice."},
+  spActive:{title:"Espiras activas",body:"Vueltas que se deforman elásticamente. Las vueltas de los extremos pueden no ser activas y se contabilizan por separado."},
+  spFree:{title:"Longitud libre",body:"Longitud total del resorte sin carga axial."},
+  spWorking:{title:"Longitud instalada",body:"Longitud del resorte en la condición de trabajo. La diferencia contra la longitud libre es la compresión aplicada."},
+  spEnds:{title:"Configuración de extremos",body:"La forma de los extremos cambia las espiras totales y la altura sólida. Rectificado significa que las caras terminales se mecanizan para apoyar planas."},
+  spTargetFS:{title:"Factor de seguridad objetivo",body:"Margen propuesto para comparar la resistencia cortante estimada contra el esfuerzo calculado a altura sólida. El valor 1.2 es un punto de partida, no un requisito universal."},
+  spG:{title:"Módulo de rigidez G",body:"Mide la rigidez elástica del material ante cortante. Se utiliza en la ecuación de rigidez del resorte."},
+  spE:{title:"Módulo elástico E",body:"Mide la rigidez elástica longitudinal. Se utiliza junto con G en el cribado aproximado de pandeo."},
+  spA:{title:"Constante A",body:"Constante empírica de la correlación Sut = A/d^m para estimar la resistencia última a tracción del alambre."},
+  spM:{title:"Exponente m",body:"Exponente empírico de la correlación de resistencia del material. A y m dependen del tipo de alambre y del sistema de unidades."},
+  spYieldRatio:{title:"Relación de fluencia cortante",body:"Fracción aproximada de Sut usada para estimar la resistencia de fluencia a cortante. Depende de la familia de material y no sustituye datos certificados."},
+  spSupport:{title:"Condición de apoyo",body:"Describe cómo se apoyan los extremos del resorte. Cambia el cribado de estabilidad frente al pandeo; no sustituye el análisis completo del estándar."}
+ });
  const material=()=>springMaterialCatalog.find(m=>m.id===$("#spMaterial").value)||springMaterialCatalog[0];
  function fillMaterial(){
   const m=material();$("#spG").value=m.G;$("#spE").value=m.E;$("#spA").value=m.A;$("#spM").value=m.m;$("#spYieldRatio").value=m.shearYieldRatio;
