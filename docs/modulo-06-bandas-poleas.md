@@ -38,7 +38,7 @@ Si se especifica una longitud datum de banda, la ecuación aproximada se inviert
 ## 4. Criterios de evaluación
 
 - Geometría: evaluable si las dimensiones son físicamente válidas.
-- Capacidad: solo evaluable si se proporciona la potencia admisible corregida por banda y una fuente trazable. Sin ambas, **NO EVALUABLE**.
+- Capacidad: evaluable automáticamente para Gates Hi-Power II A51/A52 sección A dentro del rango de la tabla B25 y con longitud nominal compatible; otras referencias requieren potencia admisible corregida y fuente trazable. Sin ello, **NO EVALUABLE**.
 - CUMPLE solo significa que la capacidad total documentada supera la potencia de diseño bajo las condiciones declaradas; no certifica vida, tensión, adherencia ni montaje.
 - No se infiere capacidad de un perfil por una tabla de otro fabricante o familia.
 
@@ -52,11 +52,11 @@ Se incorporan Gates Hi-Power II A51 (producto 90022051) y A52 (90022052), con lo
 
 ### Capacidad Gates Hi-Power II A51/A52
 
-Para las únicas referencias con longitud y factor de longitud verificados (A51 y A52), se calcula potencia admisible por banda con la fórmula D34 del manual Gates 14995-A: `Hp = d·r·[K1 − K2/d − K3·(d·r)² − K4·log10(d·r)] + KSR·r`. Se usan K1–K4 de tabla D40, KSR de tabla D45 según relación, Kφ de tabla D26 según arco de contacto y factor de longitud KL=0.92 de tabla 50 para A51/A52. Para sección A en polea de ranura estándar, el diámetro de paso para D34 se toma como diámetro datum + 0.25 in conforme a tabla D17. Los HP se convierten a kW con 0.7457.
+Para las únicas referencias con longitud y factor de longitud verificados (A51 y A52), la potencia base por banda se obtiene de la tabla B25 del manual Gates 14995-A (sección A, diámetro datum menor de 3–6 in y velocidad de eje rápido de 200–3450 rpm). La app interpola linealmente entre columnas de diámetro y filas de rpm cuando el punto cae entre valores tabulados; no extrapola fuera del rango. El incremento por relación se toma del intervalo de relación de la propia tabla B25. Después aplica Kφ de tabla D26 según `(D−d)/C` y KL=0.92 de tabla 50 para A51/A52. Los HP se convierten a kW con 0.7457. La capacidad mostrada es por banda individual; se multiplica por el número de bandas introducido.
 
-La interpolación de Kφ no se usa: se toma el siguiente valor tabulado de `(D−d)/C`, de forma conservadora. La relación de velocidad debe caer en uno de los intervalos D45; fuera de ellos la capacidad no se evalúa. La referencia comercial también debe coincidir nominalmente con la geometría: para A51/A52 se compara el centro calculado con el centro real dentro de ±0.35 in (±8.89 mm), límite de tabla D21 para longitudes Hi-Power II de 35–85 in. Estar dentro de ese límite no sustituye el recorrido necesario para montaje, tensado y retensado.
+La interpolación de Kφ no se usa: se toma el siguiente valor tabulado de `(D−d)/C`, de forma conservadora. La relación de velocidad debe caer en uno de los intervalos B25; fuera de ellos la capacidad no se evalúa. La referencia comercial también debe coincidir nominalmente con la geometría: para A51/A52 se compara el centro calculado con el centro real dentro de ±0.35 in (±8.89 mm), límite de tabla D21 para longitudes Hi-Power II de 35–85 in. Estar dentro de ese límite no sustituye el recorrido necesario para montaje, tensado y retensado.
 
-No se extrapolan estos factores a otras longitudes, secciones, familias ni fabricantes. La ecuación no constituye una certificación de producto ni una selección final de Gates.
+No se extrapolan estos factores a otras longitudes, secciones, familias ni fabricantes. La tabla B25 y sus interpolaciones no constituyen una certificación de producto ni una selección final de Gates.
 
 ## 5. Hipótesis y limitaciones
 
@@ -73,7 +73,7 @@ No se extrapolan estos factores a otras longitudes, secciones, familias ni fabri
 2. ISO, **ISO 4183:2026**, *Belt drives — Classical and narrow V-belts — Grooved pulleys (system based on datum width)*, 4.ª edición, enero 2026. https://www.iso.org/standard/88705.html
 3. Gates, *Industrial Power Transmission Catalog*, sección **Hi-Power II & Hi-Power II PowerBand**, identifica las secciones clásicas A, B, C, D y E y sus designaciones comerciales. https://www.gates.com/content/dam/gates/home/knowledge-center/resource-library/catalogs/power-transmission-catalog.pdf
 4. Gates, ficha oficial **Hi-Power II Belts**, muestra el producto y referencias de compra por sección (ejemplo A51) y confirma las secciones A–E. https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02043.html
-5. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, septiembre 2010. Fórmula D34, tablas D17, D26, D40, D45 y D21. https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf
+5. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, septiembre 2010. Tablas B25, D26 y D21. https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf
 6. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, mayo 2001. Incluye tabla de tamaños Hi-Power II; A51 = 52.3 in datum y A52 = 53.3 in datum. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://files.catalogds.com/domains/gates.pt/pdf/drivedesign_heavyduty.pdf
 7. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
 8. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
@@ -89,5 +89,5 @@ Las pruebas comparan longitud con cálculo independiente, invierten la longitud 
 ## 8. Estado
 
 - Implementado: geometría, cinemática, Guiado/Avanzado, catálogo de perfiles, referencias A51/A52 y rating Gates documentado para esas dos referencias.
-- Validado técnicamente: CI `49321655745` SUCCESS; sintaxis y 14 pruebas del motor correctas.
+- Validado técnicamente: CI `49321655745` SUCCESS en la revisión anterior; la nueva interpolación tabular B25 requiere nueva ejecución CI.
 - Aceptado conjuntamente: pendiente validación funcional del usuario.
