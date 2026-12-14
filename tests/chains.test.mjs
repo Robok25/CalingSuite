@@ -82,3 +82,5 @@ test("measured elongation is reported but not assigned a generic pass/fail crite
  assert.ok(Math.abs(r.wear.elongationPercent-0.6299212598425)<1e-10);
  assert.equal(r.checks.wear,null);
 });
+
+// CI trigger: keep roller-chain engine regression suite active.
