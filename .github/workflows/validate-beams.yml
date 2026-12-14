@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - "assets/js/beams.mjs"
+      - "assets/js/beams-catalog.mjs"
       - "assets/js/beams.js"
       - "assets/js/app.js"
       - "assets/js/data.js"
