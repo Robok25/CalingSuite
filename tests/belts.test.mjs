@@ -78,13 +78,14 @@ test("undersized small sheave is flagged as not compliant",()=>{
 });
 test("verified Gates A51 and A52 retain distinct length systems",()=>{
  const p=getVerifiedVBeltProducts("gates","hi-power-ii","A");
- assert.deepEqual(p.map(x=>x.part),["A51","A52"]);
- assert.equal(p[0].effectiveLengthMm,1344);
- assert.equal(p[0].datumLengthMm,1328.42);
- assert.equal(p[1].datumLengthMm,1353.82);
- const cA51=centerDistanceFromBeltLength(p[0].datumLengthMm,100,200);
+ const a51=p.find(x=>x.part==="A51"),a52=p.find(x=>x.part==="A52");
+ assert.ok(p.length>=50);
+ assert.equal(a51.effectiveLengthMm,1344);
+ assert.equal(a51.datumLengthMm,1328.42);
+ assert.equal(a52.datumLengthMm,1353.82);
+ const cA51=centerDistanceFromBeltLength(a51.datumLengthMm,100,200);
  assert.ok(Math.abs(cA51-425.7)<0.1);
- assert.equal(p[0].insideLengthMm,1295);
+ assert.equal(a51.insideLengthMm,1295);
  assert.equal(getVerifiedVBeltProducts("gates","hi-power-ii","B").length,0);
 });
 
