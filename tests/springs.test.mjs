@@ -38,3 +38,33 @@ test("material diameter limits prevent unsupported strength extrapolation",()=>{
 test("catalog includes only wire grades with documented tensile fits",()=>{
  assert.deepEqual(springMaterialCatalog.map(x=>x.id),["A228","A229","A227","A232","A401"]);assert.equal(springMaterialCatalog[0].range,"0.10–6.5 mm");
 });
+
+test("Goodman cyclic spring stress from force range matches Wahl stress exactly",()=>{
+ const input={...base,fatigueEnabled:true,fatigueMinForceN:20,fatigueMaxForceN:80,fatigueEnduranceShearMPa:400,fatigueUltimateShearMPa:900};
+ const r=calculateCompressionSpring(input),f=r.fatigue,k=r.performance.wahlFactor*8*r.geometry.meanDiameterMm/(Math.PI*r.geometry.wireDiameterMm**3);
+ assert.equal(f.evaluated,true);
+ assert.ok(Math.abs(f.minStressMPa-20*k)<1e-9);
+ assert.ok(Math.abs(f.maxStressMPa-80*k)<1e-9);
+ assert.ok(Math.abs(f.amplitudeStressMPa-30*k)<1e-9);
+ assert.ok(Math.abs(f.meanStressMPa-50*k)<1e-9);
+ assert.ok(Math.abs(f.goodmanFactor-1/(f.amplitudeStressMPa/400+f.meanStressMPa/900))<1e-10);
+});
+test("requested fatigue without real Sse/Ssu stays NO EVALUABLE",()=>{
+ const r=calculateCompressionSpring({...base,fatigueEnabled:true,fatigueMinForceN:20,fatigueMaxForceN:80,fatigueEnduranceShearMPa:"",fatigueUltimateShearMPa:""});
+ assert.equal(r.fatigue.evaluated,false);
+ assert.equal(r.checks.overallPass,null);
+ assert.equal(r.checks.fatiguePass,null);
+ assert.match(r.status,/NO EVALUABLE/);
+});
+test("fatigue failure cannot be masked by previous static compliance",()=>{
+ const r=calculateCompressionSpring({...base,fatigueEnabled:true,fatigueMinForceN:20,fatigueMaxForceN:80,fatigueEnduranceShearMPa:20,fatigueUltimateShearMPa:100});
+ assert.equal(r.fatigue.evaluated,true);
+ assert.equal(r.fatigue.passes,false);
+ assert.equal(r.checks.overallPass,false);
+ assert.match(r.status,/NO CUMPLE/);
+});
+test("cyclic force hitting solid height and invalid force ordering are rejected",()=>{
+ const r=calculateCompressionSpring(base);
+ assert.throws(()=>calculateCompressionSpring({...base,fatigueEnabled:true,fatigueMinForceN:40,fatigueMaxForceN:20}),/máxima cíclica/);
+ assert.throws(()=>calculateCompressionSpring({...base,fatigueEnabled:true,fatigueMinForceN:20,fatigueMaxForceN:r.performance.forceAtSolidN}),/altura sólida/);
+});
