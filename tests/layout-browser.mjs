@@ -1,0 +1,41 @@
+// QA visual geométrica: cada módulo disponible en escritorio, tablet y móvil.
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+const base="http://127.0.0.1:8765/";
+const pages=["shaft","bearings","fasteners","gears","chains","belts","springs","beam","welds","mechanisms","columns"];
+const viewports=[{width:1440,height:900},{width:900,height:900},{width:390,height:844},{width:320,height:720}];
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+let failures=[];
+try{
+ for(const viewport of viewports){
+  const page=await browser.newPage({viewport,deviceScaleFactor:1});
+  const runtimeErrors=[];
+  page.on("pageerror",e=>runtimeErrors.push(e.message));
+  await page.goto(base,{waitUntil:"domcontentloaded"});
+  for(const id of pages){
+   await page.evaluate(()=>document.querySelector('[data-nav="mechanical"]').click());
+   await page.locator('[data-tool-card="'+id+'"]').click();
+   const names=id==="mechanisms"?["Biela-manivela","Cuatro barras"]:[id];
+   for(const n of names){
+    if(n==="Cuatro barras")await page.locator("#mechFourBar").click();
+    const check=async(level)=>page.evaluate(()=>{
+     const root=document.querySelector("#content"),viewport=document.documentElement.clientWidth;
+     const offenders=[];
+     for(const el of root.querySelectorAll('input,select,textarea')){
+      if(el.getClientRects().length===0||el.disabled)continue;
+      const b=el.getBoundingClientRect(),container=el.closest(".panel")||root,box=container.getBoundingClientRect();
+      if(b.width<35||b.left<box.left-3||b.right>box.right+3||b.right>viewport+3)offenders.push({id:el.id,width:Math.round(b.width),left:Math.round(b.left),right:Math.round(b.right),parentRight:Math.round(box.right)});
+     }
+     return{documentWidth:document.documentElement.scrollWidth,viewport,offenders};
+    });
+    const result=await check("guided");
+    if(result.documentWidth>result.viewport+3||result.offenders.length)failures.push({viewport:viewport.width,module:n==="Cuatro barras"?"fourbar":id,mode:"guided",...result});
+    const advanced=page.locator('#content button').filter({hasText:/^Avanzado$/}).first();
+    if(await advanced.count()){await advanced.click();const adv=await check("advanced");if(adv.documentWidth>adv.viewport+3||adv.offenders.length)failures.push({viewport:viewport.width,module:n==="Cuatro barras"?"fourbar":id,mode:"advanced",...adv});}
+   }
+  }
+  if(runtimeErrors.length)failures.push({viewport:viewport.width,errors:runtimeErrors});
+  await page.close();
+ }
+}finally{await browser.close();}
+if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 11 módulos + dos mecanismos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
