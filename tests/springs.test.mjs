@@ -31,6 +31,6 @@ test("invalid solid contact, dimensions and spring index are handled",()=>{
  assert.throws(()=>calculateCompressionSpring({...base,outerDiameterMm:5}),/mayor que dos veces/);
  const outside=calculateCompressionSpring({...base,outerDiameterMm:14});assert.equal(outside.checks.springIndexValid,false);assert.equal(outside.checks.overallPass,null);
 });
-test("catalog includes only wire grades with documented tensile fits",()=>{
+test("material diameter limits prevent unsupported strength extrapolation",()=>{\n const r=calculateCompressionSpring({...base,wireDiameterMm:7,outerDiameterMm:70,freeLengthMm:120,workingLengthMm:100,materialMinWireMm:.1,materialMaxWireMm:6.5});\n assert.equal(r.checks.materialRangeValid,false);assert.equal(r.checks.overallPass,null);\n});\ntest("catalog includes only wire grades with documented tensile fits",()=>{
  assert.deepEqual(springMaterialCatalog.map(x=>x.id),["A228","A229","A227","A232","A401"]);assert.equal(springMaterialCatalog[0].range,"0.10–6.5 mm");
 });

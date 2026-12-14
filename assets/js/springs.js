@@ -69,7 +69,7 @@ export function mountSprings(root,notify=()=>{}){
   const m=material();
   return {wireDiameterMm:$("#spWire").value,outerDiameterMm:$("#spOuter").value,activeCoils:$("#spActive").value,freeLengthMm:$("#spFree").value,workingLengthMm:$("#spWorking").value,endType:$("#spEnds").value,targetSafetyFactor:$("#spTargetFS").value,
    shearModulusMPa:mode==="advanced"?$("#spG").value:m.G,elasticModulusMPa:mode==="advanced"?$("#spE").value:m.E,
-   tensileA:mode==="advanced"?$("#spA").value:m.A,tensileExponent:mode==="advanced"?$("#spM").value:m.m,shearYieldRatio:mode==="advanced"?$("#spYieldRatio").value:m.shearYieldRatio,
+   tensileA:mode==="advanced"?$("#spA").value:m.A,tensileExponent:mode==="advanced"?$("#spM").value:m.m,shearYieldRatio:mode==="advanced"?$("#spYieldRatio").value:m.shearYieldRatio,materialMinWireMm:m.minWireMm,materialMaxWireMm:m.maxWireMm,
    supportCondition:mode==="advanced"?$("#spSupport").value:"fixed-fixed"};
  }
  function drawSpring(input,result=null){

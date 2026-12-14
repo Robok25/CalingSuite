@@ -43,10 +43,12 @@ export function calculateCompressionSpring(input){
  const slenderness=L0/D,criticalSlenderness=(Math.PI/support.alpha)*Math.sqrt(2*(E-G)/(2*G+E)),bucklingRisk=slenderness>=criticalSlenderness;
  const clearance=Lw-Ls,reserveRatio=clearance/compression,energyJ=.5*springRate*compression**2/1000;
  const springIndexValid=C>=4&&C<=12,standardGeometryApplicable=d<=20&&Na>=2&&springIndexValid;
- const staticPass=safetyFactorAtSolid>=targetFS,overallPass=standardGeometryApplicable?(staticPass&&!bucklingRisk&&clearance>0):null;
+ const materialRangeValid=(input.materialMinWireMm==null||input.materialMaxWireMm==null)||(d>=Number(input.materialMinWireMm)&&d<=Number(input.materialMaxWireMm));
+ const staticPass=safetyFactorAtSolid>=targetFS,overallPass=standardGeometryApplicable&&materialRangeValid?(staticPass&&!bucklingRisk&&clearance>0):null;
  const warnings=[];
  if(!springIndexValid)warnings.push("Índice de resorte fuera del intervalo 4–12 de referencia para resortes cilíndricos de alambre redondo; revisar fabricación y método.");
  if(d>20)warnings.push("Diámetro de alambre fuera del alcance indicado para resortes conformados en frío en EN 13906-1.");
+ if(!materialRangeValid)warnings.push("Diámetro de alambre fuera del intervalo de la correlación de resistencia del material seleccionado; no se evalúa el cumplimiento global.");
  if(!staticPass)warnings.push("NO CUMPLE · El factor de seguridad estático a altura sólida es inferior al objetivo indicado.");
  if(bucklingRisk)warnings.push("RIESGO DE PANDEO · La esbeltez supera el límite de cribado para la condición de apoyo seleccionada.");
  if(reserveRatio<.15)warnings.push("Reserva de recorrido inferior al 15% de la compresión de trabajo; revisar tolerancias y sobrecarrera.");
@@ -56,14 +58,14 @@ export function calculateCompressionSpring(input){
   material:{shearModulusMPa:G,elasticModulusMPa:E,tensileStrengthMPa:Sut,shearYieldMPa:shearYield,shearYieldRatio},
   performance:{springRateNPerMm:springRate,forceN:force,forceAtSolidN:forceAtSolid,wahlFactor:wahl,shearStressMPa:stress,shearStressAtSolidMPa:stressAtSolid,safetyFactor,safetyFactorAtSolid,targetSafetyFactor:targetFS,storedEnergyJ:energyJ},
   stability:{supportCondition:support.label,slenderness,criticalSlenderness,bucklingRisk},
-  checks:{springIndexValid,standardGeometryApplicable,staticPass,bucklingPass:!bucklingRisk,overallPass,reserveRatio,reserveRecommended:reserveRatio>=.15},
-  warnings,status:overallPass===null?"NO EVALUABLE · GEOMETRÍA FUERA DE RANGO":overallPass?"CUMPLE · VERIFICACIÓN PARCIAL":"NO CUMPLE · VERIFICACIÓN PARCIAL"
+  checks:{springIndexValid,standardGeometryApplicable,materialRangeValid,staticPass,bucklingPass:!bucklingRisk,overallPass,reserveRatio,reserveRecommended:reserveRatio>=.15},
+  warnings,status:overallPass===null?"NO EVALUABLE · GEOMETRÍA O MATERIAL FUERA DE RANGO":overallPass?"CUMPLE · VERIFICACIÓN PARCIAL":"NO CUMPLE · VERIFICACIÓN PARCIAL"
  };
 }
 export const springMaterialCatalog=[
- {id:"A228",name:"Alambre musical · ASTM A228",A:2060,m:.163,shearYieldRatio:.45,G:79300,E:206000,range:"0.10–6.5 mm",group:"Acero al carbono estirado en frío"},
- {id:"A229",name:"Alambre templado en aceite · ASTM A229",A:1610,m:.193,shearYieldRatio:.45,G:79300,E:206000,range:"0.5–12.7 mm",group:"Acero al carbono estirado en frío"},
- {id:"A227",name:"Alambre duro estirado · ASTM A227",A:1510,m:.201,shearYieldRatio:.45,G:79300,E:206000,range:"0.7–12.7 mm",group:"Acero al carbono estirado en frío"},
- {id:"A232",name:"Cromo-vanadio · ASTM A232",A:1790,m:.155,shearYieldRatio:.50,G:79300,E:206000,range:"0.8–11.1 mm",group:"Acero aleado templado y revenido"},
- {id:"A401",name:"Cromo-silicio · ASTM A401",A:1960,m:.091,shearYieldRatio:.50,G:79300,E:206000,range:"1.6–9.5 mm",group:"Acero aleado templado y revenido"}
+ {id:"A228",name:"Alambre musical · ASTM A228",A:2060,m:.163,shearYieldRatio:.45,G:79300,E:206000,minWireMm:.1,maxWireMm:6.5,range:"0.10–6.5 mm",group:"Acero al carbono estirado en frío"},
+ {id:"A229",name:"Alambre templado en aceite · ASTM A229",A:1610,m:.193,shearYieldRatio:.45,G:79300,E:206000,minWireMm:.5,maxWireMm:12.7,range:"0.5–12.7 mm",group:"Acero al carbono estirado en frío"},
+ {id:"A227",name:"Alambre duro estirado · ASTM A227",A:1510,m:.201,shearYieldRatio:.45,G:79300,E:206000,minWireMm:.7,maxWireMm:12.7,range:"0.7–12.7 mm",group:"Acero al carbono estirado en frío"},
+ {id:"A232",name:"Cromo-vanadio · ASTM A232",A:1790,m:.155,shearYieldRatio:.50,G:79300,E:206000,minWireMm:.8,maxWireMm:11.1,range:"0.8–11.1 mm",group:"Acero aleado templado y revenido"},
+ {id:"A401",name:"Cromo-silicio · ASTM A401",A:1960,m:.091,shearYieldRatio:.50,G:79300,E:206000,minWireMm:1.6,maxWireMm:9.5,range:"1.6–9.5 mm",group:"Acero aleado templado y revenido"}
 ];
