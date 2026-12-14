@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {openBeltLength,centerDistanceFromBeltLength,calculateVBeltDrive} from "../assets/js/belts.mjs";
-import {getVBeltProfile,getVBeltProfiles} from "../assets/js/belts-catalog.mjs";
+import {getVBeltProfile,getVBeltProfiles,getVBeltSeries} from "../assets/js/belts-catalog.mjs";
 const base={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,centerDistanceMm:500,serviceFactor:1.3,beltCount:2};
 test("open belt length matches independent geometry",()=>{
  const L=openBeltLength(500,100,200);
@@ -47,7 +47,10 @@ test("rejects invalid diameters, center distance and noninteger belt count",()=>
  assert.throws(()=>calculateVBeltDrive({...base,largeDatumMm:50}),/igual o mayor/);
 });
 test("profile catalog distinguishes classical and narrow sections",()=>{
- assert.equal(getVBeltProfile("SPB").family,"narrow");
- assert.equal(getVBeltProfile("A").family,"classical");
- assert.equal(getVBeltProfiles("narrow").length,4);
+ assert.equal(getVBeltProfile("SPB","gates","super-hc").family,"narrow");
+ assert.equal(getVBeltProfile("A","gates","hi-power-ii").family,"classical");
+ assert.equal(getVBeltProfile("Y","gates"),null);
+ assert.equal(getVBeltProfile("Y/6","optibelt","vb-sc").family,"classical");
+ assert.deepEqual(getVBeltSeries("gates").series.map(x=>x.id),["hi-power-ii","super-hc","truflex"]);
+ assert.ok(getVBeltProfiles("optibelt","narrow","sk-sc").some(x=>x.id==="SPB"));
 });
