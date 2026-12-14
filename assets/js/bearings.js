@@ -2,6 +2,7 @@ import {installFieldHelp} from './field-help.js';
 import {bearingCatalog, bearingBrands} from './bearing-catalog.js';
 import {installTechnicalVisual} from './technical-visuals.js';
 import {isGuidedBearingLifeEvaluable} from './bearing-guided.mjs';
+import {calculateBearingDutyCycle} from './bearing-duty.mjs';
 const $ = (root, selector) => root.querySelector(selector);
 const num = (root, id) => Number($(root, '#' + id).value);
 const fmt = (value, digits = 2) => Number(value).toLocaleString('es-MX', {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -20,7 +21,18 @@ export function mountBearings(root, notify = () => {}) {
   '<label><span>Carga axial Fa (<b class="bearing-load-unit">N</b>)</span><input id="brFa" type="number" min="0" step="any" value="0"></label>',
   '<label><span>Velocidad de giro (rpm)</span><input id="brRpm" type="number" min="0" step="any" value="1450"></label>',
   '<label><span>Vida requerida (h)</span><input id="brHours" type="number" min="0" step="any" value="2000"></label>',
-  '<label class="bearing-advanced-only"><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas máximas que actúan simultáneamente sobre el rodamiento. Para cargas variables o ciclos de trabajo, se requiere un cálculo de carga equivalente ponderada.</p></section>',
+  '<label class="bearing-advanced-only"><span>Seguridad estática mínima s₀</span><input id="brS0req" type="number" min="0" step="any" value="1.5"></label></div><p class="hint">Introduce las cargas Fr y Fa máximas que actúan simultáneamente para el cálculo estático. En Avanzado puedes especificar dos condiciones de servicio para calcular la vida L₁₀ con carga variable.</p>',
+  '<div class="bearing-advanced-only" id="brDutySettings"><div class="section-head"><h2>Espectro de servicio</h2><small>AVANZADO · VIDA NOMINAL</small></div><div class="field-grid bearing-fields">',
+  '<label>Tipo de carga <span>OPERACIÓN</span><select id="brDutyMode"><option value="constant">Constante · Fr/Fa de arriba</option><option value="two">Dos condiciones · P equivalente y RPM</option></select></label></div>',
+  '<div id="brDutyExtra" hidden><div class="field-grid bearing-fields">',
+  '<label>P₁ · carga equivalente dinámica <span>kN · DEL FABRICANTE</span><input id="brDutyP1" type="number" min="0" step="any" value="2.5"></label>',
+  '<label>Velocidad n₁ <span>rpm</span><input id="brDutyRPM1" type="number" min="0" step="any" value="1450"></label>',
+  '<label>Tiempo relativo t₁ <span>% · DEL CICLO</span><input id="brDutyTime1" type="number" min="0.001" step="any" value="50"></label>',
+  '<label>P₂ · carga equivalente dinámica <span>kN · DEL FABRICANTE</span><input id="brDutyP2" type="number" min="0" step="any" value="1"></label>',
+  '<label>Velocidad n₂ <span>rpm</span><input id="brDutyRPM2" type="number" min="0" step="any" value="1450"></label>',
+  '<label>Tiempo relativo t₂ <span>% · DEL CICLO</span><input id="brDutyTime2" type="number" min="0.001" step="any" value="50"></label>',
+  '<label>Fuente de P₁ / P₂ <span>FICHA / TABLA / PROCEDIMIENTO</span><input id="brDutySource" type="text" placeholder="Fabricante, factores X/Y y referencia"></label>',
+  '</div><p class="hint">P₁ y P₂ son cargas dinámicas equivalentes ya calculadas para cada etapa, NO fuerzas radiales sin convertir. P equivalente = [Σ(Pᵢᵖ·nᵢ·tᵢ)/Σ(nᵢ·tᵢ)]^(1/p). Las cargas Fr/Fa superiores deben representar el peor caso estático, no el promedio; se conserva la advertencia de verificación parcial.</p></div></div></section>',
   '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Selección del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
   '<label><span>Fabricante</span><select id="brBrand">'+bearingBrands.map(b=>'<option value="'+b+'">'+b+'</option>').join('')+'</select></label>',
   '<label><span>Buscar por modelo o diámetro del eje</span><input id="brCatalogSearch" type="search" placeholder="Ej. 6205 o diámetro 25 mm"></label>',
@@ -47,7 +59,8 @@ export function mountBearings(root, notify = () => {}) {
   let experienceMode='guided';
   const guidedButton=$(root,'#bearingGuidedMode'), advancedButton=$(root,'#bearingAdvancedMode'), guidedIntro=$(root,'#bearingGuidedIntro');
   function setExperienceMode(next){experienceMode=next;const advanced=next==='advanced';root.querySelectorAll('.bearing-advanced-only').forEach(el=>{el.hidden=!advanced;});guidedIntro.hidden=advanced;guidedButton.classList.toggle('active',!advanced);advancedButton.classList.toggle('active',advanced);guidedButton.setAttribute('aria-pressed',String(!advanced));advancedButton.setAttribute('aria-pressed',String(advanced));root.classList.toggle('bearing-guided',!advanced);root.classList.toggle('bearing-advanced',advanced);}
-  guidedButton.addEventListener('click',()=>setExperienceMode('guided'));
+  $(root,'#brDutyMode').addEventListener('change',()=>{$(root,'#brDutyExtra').hidden=$(root,'#brDutyMode').value!=='two';});
+    guidedButton.addEventListener('click',()=>setExperienceMode('guided'));
   advancedButton.addEventListener('click',()=>setExperienceMode('advanced'));
   setExperienceMode('guided');
 
