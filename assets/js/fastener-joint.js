@@ -56,8 +56,8 @@ export function mountFastenerJoint(root,back){
  <label><span>Carga cortante total (<b class="j-unit">N</b>)</span><input id="jShear" type="number" min="0" step="any" value="0"></label>
  <label><span>Coeficiente de fricción μ</span><input id="jMu" type="number" min="0" max="1" step="0.01" value="0.15"></label>
  <label><span>Planos de fricción</span><input id="jPlanes" type="number" min="1" max="10" step="1" value="1"></label>
- <label><span>Factor de seguridad requerido</span><input id="jFsReq" type="number" min="1" step="any" value="2"></label><label><span>Plano cortante</span><select id="jShearPlane"><option value="thread">Rosca</option><option value="shank">Vástago liso</option></select></label>
- </div><p class="hint">Se supone carga axial y cortante centradas, reparto uniforme entre tornillos y una misma precarga inicial. Para la resistencia del tornillo se adopta conservadoramente que toda la carga cortante externa actúa directamente sobre los tornillos, aunque la comprobación de fricción resulte suficiente. No se modelan momentos, excentricidad ni pérdida de precarga por asentamiento.</p></section>
+ <label><span>Factor de seguridad requerido</span><input id="jFsReq" type="number" min="1" step="any" value="2"></label><label class="joint-advanced-only"><span>Plano cortante</span><select id="jShearPlane"><option value="thread">Rosca</option><option value="shank">Vástago liso</option></select></label>
+ </div><p class="hint">Se supone carga axial y cortante centradas, reparto uniforme entre tornillos y una misma precarga inicial. En Guiado se adopta conservadoramente que el plano cortante atraviesa la rosca; en Avanzado puedes cambiarlo si conoces la geometría real. Para la resistencia del tornillo se considera toda la carga cortante externa, aunque la comprobación de fricción resulte suficiente. No se modelan momentos, excentricidad ni pérdida de precarga por asentamiento.</p></section>
  <section class="panel shaft-action"><div><b>Análisis de la unión precargada</b><p>Calcula la carga en el tornillo, fuerza de apriete remanente y margen frente a separación y deslizamiento.</p></div><button type="button" class="primary-btn" id="jointCalculate">CALCULAR UNIÓN ↗</button></section></div>
  <div id="jointResults" aria-live="polite"></div>`;
  installTechnicalVisual(root,'joint');
@@ -151,7 +151,7 @@ export function mountFastenerJoint(root,back){
     holeDiameter:hole,topSupportDiameter:topSupport,bottomSupportDiameter:bottomSupport,
     coneAngleDeg:coneAngle,layers,tensilePathMembers,loadingPlaneStart:loadStart,loadingPlaneEnd:loadEnd,
     axialLoad:Fa,shearLoad:Fv,frictionCoefficient:mu,frictionPlanes:planes,
-    requiredSafetyFactor:fsReq,shearPlane:$('#jShearPlane').value
+    requiredSafetyFactor:fsReq,shearPlane:advanced?$('#jShearPlane').value:'thread'
    });
   }catch(error){
    out.innerHTML='<section class="panel result-panel fastener-errors"><b>Geometría o datos no evaluables.</b><p>'+String(error?.message||error)+'</p><p>Revisa el agujero, las superficies de apoyo, espesores, ángulo y planos de carga. No se extrapola una geometría que el modelo no puede resolver.</p></section>';
