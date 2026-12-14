@@ -92,6 +92,7 @@ export function mountSprings(root,notify=()=>{}){
  $("#spMaterial").innerHTML=springMaterialCatalog.map(m=>'<option value="'+m.id+'">'+m.name+'</option>').join("");
  $("#spMaterial").addEventListener("change",fillMaterial,{signal});fillMaterial();
  function setMode(next){
+  if(mode!==next){lastResult=null;const results=$("#spResult");if(results)results.innerHTML='<div class="chain-result-empty">Cambió el modo de análisis. Pulsa <b>Calcular y verificar</b> para actualizar los resultados.</div>';}
   mode=next;$("#spGuided").classList.toggle("active",mode==="guided");$("#spAdvanced").classList.toggle("active",mode==="advanced");$("#spAdvancedFields").hidden=mode!=="advanced";
  }
  $("#spFatigueMode").addEventListener("change",()=>{$("#spFatigueFields").hidden=$("#spFatigueMode").value!=="on";lastResult=null;$("#spResult").innerHTML='<div class="chain-result-empty">Se cambió el modo cíclico. Pulsa Calcular y verificar.</div>';},{signal});
