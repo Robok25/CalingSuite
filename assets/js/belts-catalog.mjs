@@ -2,7 +2,7 @@
 // Section availability is manufacturer/product-family specific. A section is not a complete orderable belt reference.
 const catalog = {
   gates: {name:"Gates",series:[
-    {id:"hi-power-ii",label:"Hi-Power II · clásica industrial",family:"classical",profiles:["Z","A","B","C","D","E"]},
+    {id:"hi-power-ii",label:"Hi-Power II · clásica industrial",family:"classical",profiles:["A","B","C","D","E"]},
     {id:"super-hc",label:"Super HC · estrecha industrial",family:"narrow",profiles:["SPZ","SPA","SPB","SPC","3V","5V","8V"]},
     {id:"truflex",label:"Truflex · ligera",family:"light",profiles:["2L","3L","4L","5L"]}
   ]},
