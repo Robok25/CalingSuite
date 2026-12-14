@@ -18,50 +18,74 @@ export function centerDistanceFromBeltLength(lengthMm,smallDatumMm,largeDatumMm)
  return C;
 }
 
-const GATES_HP2={
- A:{K1:1.3948,K2:2.6198,K3:2.9043e-4,K4:.27041,Ksr:[0,.0249,.0499,.0748,.0995,.1245,.1495,.1741,.1992,.2240]},
- B:{K1:2.2149,K2:5.8478,K3:4.7867e-4,K4:.41948,Ksr:[0,.0556,.1113,.1670,.2222,.2779,.3336,.3887,.4447,.5000]},
- C:{K1:3.6653,K2:13.7060,K3:8.1326e-4,K4:.66836,Ksr:[0,.1303,.2608,.3914,.5208,.6514,.7819,.9110,1.0422,1.1719]},
- D:{K1:6.7891,K2:39.3520,K3:1.5676e-3,K4:1.18980,Ksr:[0,.3742,.7489,1.1239,1.4953,1.8703,2.2450,2.6156,2.9924,3.3648]}
+const GATES_A_B25={
+ diametersIn:[3.0,3.2,3.4,3.6,3.8,4.0,4.2,4.4,4.6,4.8,5.0,5.2,5.4,5.6,5.8,6.0],
+ rows:[
+ [200,[.07,.08,.09,.10,.11,.12,.13,.14,.15,.17,.18,.19,.20,.21,.22,.23],[0,0,0,0,0,.01,.01,.01,.02,.03,.04]],
+ [400,[.10,.11,.12,.13,.14,.15,.16,.17,.18,.20,.21,.22,.23,.24,.25,.26],[0,0,0,.01,.01,.01,.02,.02,.03,.04,.06]],
+ [600,[.13,.14,.16,.17,.18,.20,.21,.22,.24,.25,.27,.28,.30,.31,.32,.34],[0,0,0,.01,.01,.02,.02,.03,.04,.06,.09]],
+ [800,[.16,.18,.20,.21,.23,.25,.27,.28,.30,.32,.34,.36,.38,.40,.42,.44],[0,0,0,.01,.01,.02,.02,.03,.04,.06,.10]],
+ [950,[1.40,1.62,1.83,2.04,2.25,2.46,2.67,2.88,3.08,3.29,3.49,3.69,3.89,4.09,4.29,4.49],[0,.02,.03,.05,.07,.09,.12,.17,.23,.32,.51]],
+ [1000,[.19,.21,.23,.25,.27,.29,.31,.33,.35,.37,.39,.41,.43,.45,.47,.49],[0,0,0,.01,.01,.02,.02,.03,.04,.07,.11]],
+ [1160,[1.61,1.87,2.13,2.38,2.63,2.88,3.13,3.37,3.62,3.86,4.11,4.34,4.57,4.81,5.04,5.27],[0,.03,.04,.06,.08,.10,.13,.18,.25,.35,.56]],
+ [1200,[.22,.25,.27,.29,.31,.34,.36,.38,.40,.43,.45,.47,.50,.52,.54,.56],[0,0,0,.01,.01,.02,.03,.03,.05,.07,.12]],
+ [1400,[.25,.28,.31,.33,.36,.39,.41,.44,.46,.49,.52,.54,.57,.59,.62,.64],[0,0,0,.01,.01,.02,.03,.04,.05,.08,.13]],
+ [1425,[1.82,2.16,2.47,2.77,3.07,3.37,3.66,3.95,4.24,4.53,4.81,5.09,5.37,5.64,5.91,6.18],[0,.04,.05,.07,.09,.11,.14,.20,.27,.38,.60]],
+ [1600,[.28,.31,.34,.37,.40,.43,.46,.49,.52,.55,.58,.61,.64,.67,.70,.73],[0,0,0,.01,.01,.02,.03,.04,.06,.08,.14]],
+ [1750,[2.13,2.53,2.87,3.21,3.57,3.92,4.26,4.60,4.94,5.28,5.61,5.94,6.26,6.58,6.90,7.21],[0,.05,.06,.08,.11,.13,.17,.23,.31,.43,.67]],
+ [1800,[.31,.35,.38,.41,.45,.48,.52,.55,.58,.62,.65,.68,.72,.75,.78,.81],[0,0,0,.01,.01,.02,.03,.04,.06,.09,.15]],
+ [2000,[.34,.38,.42,.46,.50,.54,.58,.62,.66,.70,.74,.78,.82,.86,.90,.94],[0,0,0,.01,.01,.02,.03,.04,.06,.09,.16]],
+ [2200,[.37,.41,.46,.50,.55,.59,.63,.68,.72,.76,.81,.85,.89,.93,.97,1.01],[0,0,0,.01,.01,.02,.03,.04,.06,.09,.17]],
+ [2400,[.40,.45,.49,.54,.59,.64,.69,.73,.78,.83,.88,.92,.97,1.02,1.06,1.11],[0,0,0,.01,.01,.02,.03,.04,.06,.10,.18]],
+ [2600,[.43,.48,.53,.58,.63,.68,.73,.78,.83,.88,.93,.98,1.03,1.08,1.13,1.18],[0,0,0,.01,.01,.02,.03,.04,.06,.10,.19]],
+ [2800,[.46,.51,.57,.62,.68,.73,.79,.84,.89,.95,1.00,1.05,1.11,1.16,1.21,1.26],[0,0,0,.01,.01,.02,.03,.04,.06,.10,.20]],
+ [2850,[2.58,3.01,3.43,3.85,4.27,4.69,5.10,5.51,5.92,6.32,6.72,7.11,7.50,7.89,8.27,8.65],[0,.06,.07,.10,.13,.16,.20,.27,.36,.50,.77]],
+ [3000,[.49,.55,.60,.66,.72,.78,.84,.89,.95,1.01,1.07,1.12,1.18,1.24,1.29,1.35],[0,0,0,.01,.01,.02,.03,.04,.06,.11,.21]],
+ [3200,[.52,.58,.64,.70,.76,.82,.88,.94,1.00,1.06,1.12,1.18,1.24,1.30,1.36,1.42],[0,0,0,.01,.01,.02,.03,.04,.06,.11,.22]],
+ [3450,[3.01,3.49,3.96,4.43,4.90,5.37,5.83,6.29,6.74,7.19,7.63,8.07,8.50,8.93,9.36,9.78],[0,.07,.09,.12,.16,.19,.24,.32,.43,.60,.91]]
+ ],
+ ratioRanges:[[1,1.01],[1.02,1.03],[1.04,1.05],[1.06,1.07],[1.08,1.09],[1.10,1.12],[1.13,1.16],[1.17,1.22],[1.23,1.32],[1.33,1.50],[1.51,Infinity]]
 };
-const GATES_RATIO_RANGES=[[1.00,1.01],[1.02,1.03],[1.04,1.06],[1.07,1.08],[1.09,1.12],[1.13,1.16],[1.17,1.22],[1.23,1.32],[1.33,1.50],[1.51,Infinity]];
 const GATES_ARC_FACTORS=[[0,1],[.1,.99],[.2,.97],[.3,.96],[.4,.94],[.5,.93],[.6,.91],[.7,.89],[.8,.87],[.9,.85],[1,.82],[1.1,.80]];
-function gatesSpeedRatioFactor(profile,ratio){
- const i=GATES_RATIO_RANGES.findIndex(([lo,hi])=>ratio>=lo&&ratio<=hi);
- return i<0?null:GATES_HP2[profile].Ksr[i];
-}
-function gatesArcFactor(ratio){
- // Use the next higher tabulated (D-d)/C row: conservative, no optimistic interpolation.
- const row=GATES_ARC_FACTORS.find(([x])=>x>=ratio-1e-12);
- return row?.[1]??null;
+function interpolate(x,x1,x2,y1,y2){return y1+(y2-y1)*(x-x1)/(x2-x1);}
+function interpolateB25(rpm,datumDiameterIn){
+ const rows=GATES_A_B25.rows;
+ if(rpm<rows[0][0]||rpm>rows.at(-1)[0]||datumDiameterIn<3||datumDiameterIn>6)return null;
+ let lo=rows[0],hi=rows.at(-1);
+ for(let i=0;i<rows.length-1;i++){if(rpm>=rows[i][0]&&rpm<=rows[i+1][0]){lo=rows[i];hi=rows[i+1];break;}}
+ const ds=GATES_A_B25.diametersIn;
+ let j=ds.findIndex((x,i)=>i<ds.length-1&&datumDiameterIn>=x&&datumDiameterIn<=ds[i+1]);
+ if(j<0)j=ds.length-2;
+ const atDiameter=row=>interpolate(datumDiameterIn,ds[j],ds[j+1],row[j],row[j+1]);
+ const basicLo=atDiameter(lo[1]),basicHi=atDiameter(hi[1]);
+ const basic=lo===hi?basicLo:interpolate(rpm,lo[0],hi[0],basicLo,basicHi);
+ const ratioLo=lo[2],ratioHi=hi[2];
+ const ratioValues=ratioLo.map((v,i)=>lo===hi?v:interpolate(rpm,lo[0],hi[0],v,ratioHi[i]));
+ return {basicHP:basic,ratioAdditionsHP:ratioValues,rpmLow:lo[0],rpmHigh:hi[0]};
 }
 export function calculateGatesHiPowerIIRating({profile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM,datumLengthMm,lengthCorrectionFactor}){
- const p=GATES_HP2[profile];
- if(!p||!Number.isFinite(Number(datumLengthMm))||!Number.isFinite(Number(lengthCorrectionFactor)))return {evaluable:false,reason:"La sección o longitud no tiene parámetros Gates verificados para este cálculo."};
- const dDatum=positive(smallDatumMm,"Diámetro datum menor");
- const DDatum=positive(largeDatumMm,"Diámetro datum mayor");
+ if(profile!=="A"||!Number.isFinite(Number(datumLengthMm))||!Number.isFinite(Number(lengthCorrectionFactor)))return {evaluable:false,reason:"La tabla de potencia integrada está verificada únicamente para Hi-Power II sección A y las referencias A51/A52."};
+ const dMm=positive(smallDatumMm,"Diámetro datum menor");
+ const DMm=positive(largeDatumMm,"Diámetro datum mayor");
  const C=positive(centerDistanceMm,"Distancia entre centros");
  const rpm=positive(inputRPM,"Velocidad de entrada");
- if(DDatum<dDatum)throw new Error("La polea mayor debe ser igual o mayor que la menor.");
- const ratio=DDatum/dDatum;
- const ksr=gatesSpeedRatioFactor(profile,ratio);
- const arcRatio=(DDatum-dDatum)/C;
- const kphi=gatesArcFactor(arcRatio);
- if(ksr===null)return {evaluable:false,reason:"La relación de velocidad queda fuera de los intervalos publicados en la tabla Gates D45."};
- if(kphi===null)return {evaluable:false,reason:"La geometría queda fuera del intervalo publicado en la tabla Gates D26."};
- // Gates D17: standard-depth A-section sheaves have PD = DD + 0.25 in.
- // The D34 horsepower equation uses pitch diameter, not datum diameter.
- const pitchDiameterIn=dDatum/25.4+(profile==="A"?.25:0);
- const r=rpm/1000;
- const k=p[profile]??p;
- const basicHP=pitchDiameterIn*r*(k.K1-k.K2/pitchDiameterIn-k.K3*(pitchDiameterIn*r)**2-k.K4*Math.log10(pitchDiameterIn*r));
- const ratioAdditionHP=ksr*r;
+ if(DMm<dMm)throw new Error("La polea mayor debe ser igual o mayor que la menor.");
+ const ratio=DMm/dMm;
+ const ratioIndex=GATES_A_B25.ratioRanges.findIndex(([a,b])=>ratio>=a&&ratio<=b);
+ if(ratioIndex<0)return {evaluable:false,reason:"La relación de velocidad no coincide con un intervalo de la tabla Gates B25."};
+ const datumDiameterIn=dMm/25.4;
+ const table=interpolateB25(rpm,datumDiameterIn);
+ if(!table)return {evaluable:false,reason:"La velocidad o el diámetro datum menor está fuera del rango de la tabla Gates B25."};
+ const arcRatio=(DMm-dMm)/C;
+ const arcRow=GATES_ARC_FACTORS.find(([x])=>x>=arcRatio-1e-12);
+ if(!arcRow)return {evaluable:false,reason:"La geometría queda fuera del intervalo publicado en la tabla Gates D26."};
+ const kPhi=arcRow[1],kLength=positive(lengthCorrectionFactor,"Factor de corrección por longitud");
+ const basicHP=table.basicHP,ratioAdditionHP=table.ratioAdditionsHP[ratioIndex];
  const uncorrectedHP=basicHP+ratioAdditionHP;
- const lengthFactor=positive(lengthCorrectionFactor,"Factor de corrección por longitud");
- const ratedHPPerBelt=uncorrectedHP*kphi*lengthFactor;
+ const ratedHPPerBelt=uncorrectedHP*kPhi*kLength;
  const ratedKWPerBelt=ratedHPPerBelt*.7457;
- if(!(ratedKWPerBelt>0))return {evaluable:false,reason:"La ecuación Gates no produjo una capacidad positiva para estas condiciones."};
- return {evaluable:true,profile,pitchDiameterIn,basicHP,ratioAdditionHP,uncorrectedHP,kSR:ksr,kPhi:kphi,kLength:lengthFactor,ratedHPPerBelt,ratedKWPerBelt,source:"Gates 14995-A, fórmula D34; tablas D17, D26 y D45; factor de longitud A51/A52, tabla 50."};
+ if(!(ratedKWPerBelt>0))return {evaluable:false,reason:"La tabla Gates no produjo una capacidad positiva para estas condiciones."};
+ return {evaluable:true,profile,datumDiameterIn,basicHP,ratioAdditionHP,uncorrectedHP,kPhi,kLength,ratedHPPerBelt,ratedKWPerBelt,rpmLow:table.rpmLow,rpmHigh:table.rpmHigh,ratioRange:GATES_A_B25.ratioRanges[ratioIndex],source:"Gates 14995-A, tabla B25 (interpolación lineal en rpm y diámetro datum), tabla D26 y tabla 50 para A51/A52."};
 }
 
 export function calculateVBeltDrive(input){
