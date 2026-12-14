@@ -1,6 +1,6 @@
 # Módulo 05 · Cadenas de transmisión
 
-**Estado:** módulo base aceptado funcionalmente por el usuario; selector de catálogo Tsubaki en ampliación y pendiente de nueva validación funcional.  
+**Estado:** módulo base aceptado funcionalmente por el usuario; selector de catálogo Tsubaki implementado; pendiente de validación funcional de la ampliación.  
 **Modelo:** `roller-chain-drive-v1`  
 **Alcance:** transmisión de potencia por cadena de rodillos de paso corto entre dos catarinas, ejes paralelos, operación continua y geometría idealizada.
 
@@ -71,7 +71,7 @@ Caso reproducible base:
 - Distancia entre centros recalculada = 502.125 mm.
 - Potencia de diseño = 2.86 kW. Sin tabla de fabricante trazable, capacidad = **NO EVALUABLE**.
 
-Las pruebas automatizadas comparan los resultados con expresiones independientes, verifican cierre de potencia/par/fuerza, longitud inversa, redondeo de pasos, capacidad trazable, desgaste informativo y entradas inválidas.
+Las 14 pruebas automatizadas comparan los resultados con expresiones independientes, verifican cierre de potencia/par/fuerza, longitud inversa, redondeo de pasos, capacidad trazable, desgaste informativo y entradas inválidas.
 
 ## 8. Estado de aceptación
 
@@ -81,7 +81,7 @@ Las pruebas automatizadas comparan los resultados con expresiones independientes
 
 ## 9. Selector de catálogo Tsubaki (ampliación)
 
-El selector inicial incluye referencias dimensionales BS/DIN (serie B) y ANSI Tsubaki. Al elegir un modelo, la aplicación completa automáticamente el paso nominal y conserva la referencia seleccionada. Para modelos sin tabla de potencia integrada, la capacidad permanece NO EVALUABLE; no se extrapolan tablas entre tamaños, familias ni fabricantes.
+El selector inicial incluye referencias dimensionales BS/DIN (serie B, GT4 Winner) y ANSI (G8) de Tsubaki, incluyendo RS25 ANSI y los tamaños estándar publicados. Al elegir un modelo, la aplicación completa automáticamente el paso nominal y conserva la referencia seleccionada. Para modelos sin tabla de potencia integrada, la capacidad permanece NO EVALUABLE; no se extrapolan tablas entre tamaños, familias ni fabricantes.
 
 La primera tabla de potencia integrada es **Tsubaki RS08B**, cadena BS/DIN de paso 12.70 mm. La lookup inicial cubre únicamente piñón de 19 dientes, lubricación B, velocidad del piñón entre 1000 y 4000 rpm y una, dos o tres hileras. La velocidad se resuelve usando la columna tabulada inmediatamente inferior o igual a la velocidad de entrada; para 1450 rpm se utiliza la columna 1400 rpm (9.43 kW por hilera simple). Para cadenas de dos y tres hileras se aplican los factores publicados 1.7 y 2.5, respectivamente. No se aplica factor genérico a cuatro hileras.
 
