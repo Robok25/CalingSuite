@@ -3,11 +3,11 @@ import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 // Los input[type=number] requieren punto decimal y nunca separadores de miles.
-const inputNum=(v,d=3)=>Number.isFinite(Number(v))?String(Number(Number(v).toFixed(d))):"";
+const inputNum=(v,d=4)=>Number.isFinite(Number(v))?String(Number(Number(v).toFixed(d))):"";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function mountBeams(root,notify=()=>{}){
  root._beamsController?.abort();const controller=new AbortController(),signal=controller.signal;root._beamsController=controller;
- let mode="guided",unit="mm",lastResult=null,lastMaterialSelection="a36";
+ let mode="guided",unit="mm",lastResult=null,lastMaterialSelection="a36",lengthMmExact=3000;
  let supports=[{x:0,type:"simple"},{x:3000,type:"simple"}],points=[{x:1500,forceKN:10}],distributed=[];
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ESTRUCTURAS</div><h1 class="view-title">Vigas y perfiles estructurales</h1><p class="view-copy">Análisis de vigas mediante elementos finitos de Euler–Bernoulli, con cargas puntuales, distribuidas y apoyos simples o empotrados.</p></div><span class="banner-tag">MÓDULO 08</span></div>
@@ -130,10 +130,10 @@ export function mountBeams(root,notify=()=>{}){
  }
  function readInput(){
   syncMaterialSelection();syncRows();const sec=readSection();
-  return {lengthMm:toMM($("#bmLength").value),elasticModulusMPa:Number($("#bmE").value)*1000,yieldStrengthMPa:Number($("#bmFy").value),targetSafetyFactor:Number($("#bmFS").value||1.5),deflectionLimit:Number($("#bmLimit").value||360),section:sec,supports,pointLoads:points,distributedLoads:distributed,selfWeightKgPerM:Number($("#bmSelfWeight").value||0)};
+  return {lengthMm:lengthMmExact,elasticModulusMPa:Number($("#bmE").value)*1000,yieldStrengthMPa:Number($("#bmFy").value),targetSafetyFactor:Number($("#bmFS").value||1.5),deflectionLimit:Number($("#bmLimit").value||360),section:sec,supports,pointLoads:points,distributedLoads:distributed,selfWeightKgPerM:Number($("#bmSelfWeight").value||0)};
  }
  function renderDiagram(){
-  const L=Math.max(1,toMM($("#bmLength").value||3000)),left=90,right=910,px=x=>left+Math.max(0,Math.min(L,x))/L*(right-left),cy=140;
+  const L=Math.max(1,lengthMmExact||3000),left=90,right=910,px=x=>left+Math.max(0,Math.min(L,x))/L*(right-left),cy=140;
   let svg='<svg viewBox="0 0 1000 270" role="img" aria-label="Viga con apoyos y cargas"><defs><marker id="bmArrow" markerWidth="8" markerHeight="8" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#ff985d"/></marker></defs><text x="90" y="28" class="beam-svg-label">VISTA LATERAL · EJE DE LA VIGA</text><line x1="'+left+'" y1="'+cy+'" x2="'+right+'" y2="'+cy+'" class="beam-body"/>';
   supports.forEach((s,i)=>{if(!Number.isFinite(s.x))return;const x=px(s.x);if(s.type==="fixed")svg+='<rect x="'+(x-5)+'" y="94" width="10" height="86" class="beam-fixed"/><path d="M '+(x-16)+' 100 l 11 -10 M '+(x-16)+' 116 l 11 -10 M '+(x-16)+' 132 l 11 -10 M '+(x-16)+' 148 l 11 -10 M '+(x-16)+' 164 l 11 -10" class="beam-hatch"/>';else svg+='<path d="M '+(x-18)+' 145 L '+(x+18)+' 145 L '+x+' 174 Z" class="beam-support"/><line x1="'+(x-25)+'" y1="176" x2="'+(x+25)+'" y2="176" class="beam-base"/>';svg+='<text x="'+(x+8)+'" y="195" class="beam-svg-small">A'+(i+1)+'</text>';});
   points.forEach((p,i)=>{if(!Number.isFinite(p.x))return;const x=px(p.x),y=75;svg+='<line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+(cy-7)+'" class="beam-load-arrow" marker-end="url(#bmArrow)"/><text x="'+(x+8)+'" y="'+(y-8)+'" class="beam-svg-small">'+fmt(p.forceKN,2)+' kN</text>';});
@@ -203,8 +203,11 @@ export function mountBeams(root,notify=()=>{}){
  $("#bmAdvanced").addEventListener("click",()=>{readSection();mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;renderSectionFields();});
  $("#bmMM").addEventListener("click",()=>changeUnit("mm"));$("#bmIN").addEventListener("click",()=>changeUnit("in"));
  function changeUnit(next){
-  if(next===unit)return;syncRows();readSection();const factor=unit==="mm"?1/25.4:25.4;unit=next;
-  const lengthInput=$("#bmLength");if(lengthInput.value!=="")lengthInput.value=inputNum(Number(lengthInput.value)*factor,6);
+  if(next===unit)return;
+  // Conserva los valores físicos internos sin redondearlos cada vez que cambia la presentación.
+  // Los cambios del usuario ya se sincronizan en los eventos de entrada.
+  unit=next;
+  const lengthInput=$("#bmLength");lengthInput.value=inputNum(fromMM(lengthMmExact));
   renderSectionFields();
   root.querySelectorAll(".beam-unit").forEach(el=>el.textContent=unit);
   $("#bmMM").classList.toggle("active",unit==="mm");$("#bmIN").classList.toggle("active",unit==="in");
@@ -212,19 +215,18 @@ export function mountBeams(root,notify=()=>{}){
  }
  root.addEventListener("click",e=>{
   const t=e.target;
-  if(t.closest("#bmAddSupport")){syncRows();supports.push({x:toMM($("#bmLength").value)/2,type:"simple"});renderSupports();renderDiagram();invalidate();}
-  if(t.closest("#bmAddPoint")){syncRows();points.push({x:toMM($("#bmLength").value)/2,forceKN:0});renderPoints();renderDiagram();invalidate();}
-  if(t.closest("#bmAddDistributed")){syncRows();const L=toMM($("#bmLength").value);distributed.push({start:0,end:L,intensityKNm:0});renderDistributed();renderDiagram();invalidate();}
+  if(t.closest("#bmAddSupport")){syncRows();supports.push({x:lengthMmExact/2,type:"simple"});renderSupports();renderDiagram();invalidate();}
+  if(t.closest("#bmAddPoint")){syncRows();points.push({x:lengthMmExact/2,forceKN:0});renderPoints();renderDiagram();invalidate();}
+  if(t.closest("#bmAddDistributed")){syncRows();const L=lengthMmExact;distributed.push({start:0,end:L,intensityKNm:0});renderDistributed();renderDiagram();invalidate();}
   if(t.dataset.bmremoveSupport!==undefined){syncRows();supports.splice(+t.dataset.bmremoveSupport,1);renderSupports();renderDiagram();invalidate();}
   if(t.dataset.bmremovePoint!==undefined){syncRows();points.splice(+t.dataset.bmremovePoint,1);renderPoints();renderDiagram();invalidate();}
   if(t.dataset.bmremoveDist!==undefined){syncRows();distributed.splice(+t.dataset.bmremoveDist,1);renderDistributed();renderDiagram();invalidate();}
   if(t.closest("#bmCalculate"))calculate();
  },{signal});
  root.addEventListener("input",e=>{
-  if(e.target.matches("[data-length]")){renderDiagram();invalidate();}
+  if(e.target.id==="bmLength"){lengthMmExact=e.target.value===""?NaN:toMM(e.target.value);renderDiagram();invalidate();}
   if(e.target.matches("[data-bmsupport],[data-bmpoint-x],[data-bmpoint-f],[data-bmdist-start],[data-bmdist-end],[data-bmdist-q]")){syncRows();renderDiagram();invalidate();}
-  if(e.target.id==="bmLength"){renderDiagram();invalidate();}
-  if(e.target.id.startsWith("bmSec_")){const key=e.target.id.slice(6),type=$("#bmSection").value;sectionState[type][key]=key==="customLabel"?e.target.value:key.endsWith("Mm")?toMM(e.target.value):Number(e.target.value);invalidate();}
+    if(e.target.id.startsWith("bmSec_")){const key=e.target.id.slice(6),type=$("#bmSection").value;sectionState[type][key]=key==="customLabel"?e.target.value:key.endsWith("Mm")?toMM(e.target.value):Number(e.target.value);invalidate();}
   if(["bmE","bmFy","bmFS","bmLimit","bmSelfWeight"].includes(e.target.id)){invalidate();if(e.target.id==="bmSelfWeight")renderDiagram();}
  },{signal});
  root.addEventListener("change",e=>{
