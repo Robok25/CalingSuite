@@ -96,3 +96,26 @@ test("Mexican PTR guided catalog has sourced dimensions and supplier mass",()=>{
  assert.equal(sample.widthMm,76.2);
  assert.equal(sample.depthMm,50.8);
 });
+
+test("cantilever with off-center load: fixed-end moment, shear and free-end deflection",()=>{
+ const r=analyzeBeam({...base,supports:[{x:0,type:"fixed"}],pointLoads:[{x:1500,forceKN:100}]});
+ assert.ok(Math.abs(r.performance.maxMomentKNm-150)<1e-8);
+ assert.ok(Math.abs(r.performance.maxMomentPositionMm)<1e-7);
+ assert.ok(Math.abs(r.performance.maxDeflectionMm-50)<1e-7);
+ assert.ok(Math.abs(r.performance.maxDeflectionPositionMm-3000)<1e-7);
+ assert.equal(r.checks.overallPass,false);
+ assert.ok(Math.abs(r.diagram.at(-1).momentNmm)<1e-5);
+});
+test("flexural resistance and deflection may both fail at high load",()=>{
+ const r=analyzeBeam({...base,pointLoads:[{x:1500,forceKN:100}]});
+ assert.ok(Math.abs(r.performance.bendingStressMPa-200)<1e-6);
+ assert.ok(Math.abs(r.performance.maxDeflectionMm-10)<1e-6);
+ assert.equal(r.checks.stressPass,false);
+ assert.equal(r.checks.deflectionPass,false);
+ assert.equal(r.checks.overallPass,false);
+});
+test("invalid point and distributed loads are never accepted silently",()=>{
+ assert.throws(()=>analyzeBeam({...base,pointLoads:[{x:1500,forceKN:NaN}]}),/magnitud de las cargas puntuales/);
+ assert.throws(()=>analyzeBeam({...base,pointLoads:[],distributedLoads:[{start:0,end:3000,intensityKNm:NaN}]}),/magnitud de cada carga distribuida/);
+ assert.throws(()=>analyzeBeam({...base,pointLoads:[],distributedLoads:[{start:2000,end:1000,intensityKNm:3}]}),/inicio, final/);
+});
