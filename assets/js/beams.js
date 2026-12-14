@@ -164,7 +164,12 @@ export function mountBeams(root,notify=()=>{}){
   const type=$("#bmSection").value;activeSectionType=type;
   sectionState[type]??={...sectionDefaults[type]};
   if(type==="catalog")applyWProfile(sectionState.catalog.profileId||"W8X18");
-  renderSectionFields();invalidate();renderDiagram();
+  renderSectionFields();
+  if(type==="tube"){
+   const selected=(guidedMeasures.tube||[]).find(p=>p.id===sectionState.tube.measureId);
+   if(selected&&Number.isFinite(selected.massKgPerM)){autoSelfWeightKgPerM=selected.massKgPerM;$("#bmSelfWeight").value=selected.massKgPerM.toFixed(3);}
+  }
+  invalidate();renderDiagram();
  });
  function applyWProfile(id){
   const p=aiscWProfiles.find(x=>x.id===id)||aiscWProfiles[0];
@@ -178,9 +183,7 @@ export function mountBeams(root,notify=()=>{}){
    const type=$("#bmSection").value,p=(guidedMeasures[type]||[]).find(x=>x.id===e.target.value);
    if(p){
     sectionState[type]={...sectionState[type],...p.values,measureId:p.id};
-    const v=p.values;
-    const area=type==="rectangle"?v.widthMm*v.depthMm:type==="tube"?v.widthMm*v.depthMm-(v.widthMm-2*v.thicknessMm)*(v.depthMm-2*v.thicknessMm):Math.PI*v.diameterMm**2/4;
-    autoSelfWeightKgPerM=p.massKgPerM??area*0.00785;$("#bmSelfWeight").value=autoSelfWeightKgPerM.toFixed(3);
+    if(Number.isFinite(p.massKgPerM)){autoSelfWeightKgPerM=p.massKgPerM;$("#bmSelfWeight").value=autoSelfWeightKgPerM.toFixed(3);}
     renderSectionFields();invalidate();renderDiagram();
    }
   }
