@@ -1,0 +1,35 @@
+name: Validación del módulo 10 · Mecanismos
+on:
+  push:
+    paths:
+      - "assets/js/mechanisms.mjs"
+      - "assets/js/mechanisms.js"
+      - "assets/js/app.js"
+      - "assets/js/data.js"
+      - "tests/mechanisms.test.mjs"
+      - "sw.js"
+      - ".github/workflows/validate-mechanisms.yml"
+  pull_request:
+    paths:
+      - "assets/js/mechanisms.mjs"
+      - "assets/js/mechanisms.js"
+      - "tests/mechanisms.test.mjs"
+      - ".github/workflows/validate-mechanisms.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Comprobar sintaxis de módulos Javascript
+        run: |
+          for file in assets/js/*.js assets/js/*.mjs; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Comprobar cinemática de biela-manivela
+        run: node --test tests/mechanisms.test.mjs
+      - name: Comprobar regresiones de vigas y soldaduras
+        run: node --test tests/beams.test.mjs tests/welds.test.mjs
