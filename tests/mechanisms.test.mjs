@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {analyzeSliderCrank} from "../assets/js/mechanisms.mjs";
+import {analyzeSliderCrank,formatMechanismNumber} from "../assets/js/mechanisms.mjs";
 const close=(actual,expected,tol=1e-7)=>assert.ok(Math.abs(actual-expected)<=tol,`Expected ${actual} close to ${expected}`);
 const base={crankRadiusMm:50,rodLengthMm:200,crankAngleDeg:60,speedRPM:120,angularAccelerationRadS2:0};
 test("exact stroke and dead centers at 0 and 180 degrees",()=>{
@@ -65,4 +65,13 @@ test("mechanical strength not misrepresented as verified",()=>{
  const r=analyzeSliderCrank(base);
  assert.ok(r.status.includes("NO EVALUADA"));
  assert.ok(r.warnings.some(w=>w.includes("NO EVALUABLE")));
+});
+
+test("formatting normalizes signed zero without altering physical calculations",()=>{
+ const bdc=analyzeSliderCrank({...base,crankAngleDeg:180});
+ assert.equal(formatMechanismNumber(bdc.kinematics.sliderVelocityMmPerS,3),"0.000");
+ assert.equal(formatMechanismNumber(-0.00049,3),"0.000");
+ assert.equal(formatMechanismNumber(-0.00051,3),"-0.001");
+ assert.equal(formatMechanismNumber(-613.8102,3),"-613.810");
+ assert.equal(formatMechanismNumber(12.5663706,4),"12.5664");
 });
