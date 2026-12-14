@@ -23,13 +23,13 @@ No se declara conformidad integral con ISO 606 ni ASME B29.1: esas normas respal
 Con paso (p), número de dientes (z), velocidad (n), distancia entre centros (C), potencia (P):
 
 - Diámetro primitivo: (d=p/\sin(\pi/z)).
-- Relación: (i=z_2/z_1=n_1/n_2).
-- Velocidad de cadena: (v=p z_1 n_1/60), usando (p) en metros y (v) en m/s.
-- Par: (T=9550P/n), con P en kW, n en rpm y T en N·m.
-- Fuerza tangencial transmitida: (F_t=1000P/v), con P en kW y v en m/s.
+- Relación: i = z₂/z₁ = n₁/n₂.
+- Velocidad de cadena: v = p·z₁·n₁/60, usando p en metros y v en m/s.
+- Par: T = 9550·P/n, con P en kW, n en rpm y T en N·m.
+- Fuerza tangencial transmitida: Ft = 1000·P/v, con P en kW y v en m/s.
 - Longitud aproximada en pasos: (L_p=2C/p+(z_1+z_2)/2+((z_2-z_1)^2/(4\pi^2))(p/C)).
 - Longitud comercial de predimensionamiento: redondeo hacia arriba al siguiente número par de pasos. Se invierte la ecuación de longitud para recalcular la distancia entre centros compatible con la longitud seleccionada.
-- Potencia de diseño: (P_d=P K_s). Solo se compara con la potencia admisible de catálogo correspondiente a las condiciones declaradas.
+- Potencia de diseño: Pd = P·Ks. Solo se compara con la potencia admisible de catálogo correspondiente a las condiciones declaradas.
 
 La ecuación de longitud es una aproximación geométrica de transmisión abierta de dos catarinas; no incluye tensor, guía, flecha de cadena, ajuste de montaje ni tolerancias de fabricante.
 
@@ -37,7 +37,7 @@ La ecuación de longitud es una aproximación geométrica de transmisión abiert
 
 - Geometría: calculable con entradas físicas válidas.
 - Capacidad: evaluable únicamente con potencia admisible de fabricante y fuente trazable. Si falta, estado **NO EVALUABLE**.
-- Si (P_dleq P_{adm}), la comparación de capacidad introducida resulta **CUMPLE** dentro de ese dato y alcance; si no, **NO CUMPLE**.
+- Si P_diseño ≤ P_admisible, la comparación de capacidad introducida resulta **CUMPLE** dentro de ese dato y alcance; si no, **NO CUMPLE**.
 - El módulo no declara aceptación integral de la transmisión por una comparación aislada de potencia.
 
 ## 5. Hipótesis y limitaciones
