@@ -5,7 +5,7 @@ const inputNum=(v)=>Number.isFinite(v)?String(Number(v.toFixed(4))):"";
 const esc=(s)=>String(s).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 export function mountFourBar(root,notify=()=>{}){
  root._fourBarController?.abort();const controller=new AbortController();root._fourBarController=controller;
- let mode="guided",unit="mm",last=null,exact={ground:180,input:50,coupler:160,output:120};
+ let mode="guided",unit="mm",last=null,exact={ground:180,input:50,coupler:160,output:120,pointAlong:80,pointOffset:0};
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / CINEMÁTICA</div><h1 class="view-title">Mecanismo de cuatro barras</h1><p class="view-copy">Análisis plano de cuatro eslabones articulados O₂–A–B–O₄. Posiciones, velocidades y aceleraciones instantáneas.</p></div><span class="banner-tag">MÓDULO 10</span></div>
  <div class="mechanical-banner"><div><b>Alcance del cálculo</b><p>Modelo exacto de cierre geométrico para las ramas abierta y cruzada, con identificación de posiciones singulares y verificación de un giro completo de la entrada. No evalúa fuerzas ni resistencia.</p></div><span class="banner-tag">CINEMÁTICA · ALCANCE PARCIAL</span></div>
@@ -25,7 +25,7 @@ export function mountFourBar(root,notify=()=>{}){
     <label>Velocidad de entrada n <span>RPM · CON SIGNO</span><input id="fbRpm" type="number" step="any" value="120"></label>
     <label>Configuración geométrica <span>RAMA DE ENSAMBLE</span><select id="fbBranch"><option value="open">Abierta · B a un lado de A–O₄ (+)</option><option value="crossed">Cruzada · B al otro lado (−)</option></select></label>
    </div>
-   <div class="beam-advanced" id="fbAdvancedFields" hidden><div class="section-head"><h2>Parámetros avanzados</h2><small>EDITABLES</small></div><div class="field-grid bearing-fields"><label>Aceleración angular α₂ <span>rad/s²</span><input id="fbAlpha" type="number" step="any" value="0"></label></div><p class="hint">α₂ es el valor instantáneo. Con α₂≠0 las curvas angulares no son una simulación temporal.</p></div>
+   <div class="beam-advanced" id="fbAdvancedFields" hidden><div class="section-head"><h2>Parámetros avanzados</h2><small>EDITABLES</small></div><div class="field-grid bearing-fields"><label>Aceleración angular α₂ <span>rad/s²</span><input id="fbAlpha" type="number" step="any" value="0"></label><label>Punto P · longitud desde A sobre AB <span class="fb-unit">mm</span><input id="fbPointAlong" type="number" step="any" value="80"></label><label>Punto P · offset normal a AB <span class="fb-unit">mm</span><input id="fbPointOffset" type="number" step="any" value="0"></label></div><p class="hint">α₂ es el valor instantáneo. Con α₂≠0 las curvas angulares no son una simulación temporal.</p></div>
    <p class="hint">Giro positivo antihorario. Los ángulos de acoplador θ₃ y balancín θ₄ se miden desde +X. En singularidades se muestra la posición, pero no se inventan velocidades o aceleraciones.</p>
   </section>
   <section class="panel beam-action"><div><b>Modelo cinemático</b><p>Cierre de cuatro barras por intersección de círculos y ecuaciones de velocidad y aceleración vectoriales.</p></div><button type="button" class="primary-btn" id="fbCalculate">CALCULAR Y VERIFICAR ↗</button><div class="chain-error" id="fbError" role="alert" hidden></div></section>
@@ -39,12 +39,12 @@ export function mountFourBar(root,notify=()=>{}){
  <p><b>Bibliografía:</b> Norton, <i>Design of Machinery</i>, análisis de posición, velocidad y aceleración de mecanismos planos; Myszka, <i>Machines and Mechanisms: Applied Kinematic Analysis</i>, relaciones de cierre y puntos muertos.</p>
  <p class="hint">No se evalúan fuerzas, potencia, par requerido, esfuerzos, fricción, interferencias, desgaste ni manufacturabilidad. En puntos singulares no se extrapolan resultados dinámicos de manera engañosa. Los gráficos muestran magnitudes instantáneas frente al ángulo, no una evolución temporal cuando α₂ es diferente de cero.</p></section>`;
  const $=s=>root.querySelector(s),fromMM=v=>unit==="mm"?v:v/25.4,toMM=v=>unit==="mm"?Number(v):Number(v)*25.4;
- const entries=[["fbGround","ground"],["fbInput","input"],["fbCoupler","coupler"],["fbOutput","output"]];
+ const entries=[["fbGround","ground"],["fbInput","input"],["fbCoupler","coupler"],["fbOutput","output"],["fbPointAlong","pointAlong"],["fbPointOffset","pointOffset"]];
  function readLength(id,key){const el=$("#"+id);if(el.value===""){exact[key]=NaN;return;}const displayed=inputNum(fromMM(exact[key]));if(el.value!==displayed)exact[key]=toMM(el.value);}
- function input(){return {groundMm:exact.ground,inputMm:exact.input,couplerMm:exact.coupler,outputMm:exact.output,inputAngleDeg:$("#fbAngle").value,speedRPM:$("#fbRpm").value,angularAccelerationRadS2:$("#fbAlpha").value,branch:$("#fbBranch").value};}
+ function input(){return {groundMm:exact.ground,inputMm:exact.input,couplerMm:exact.coupler,outputMm:exact.output,inputAngleDeg:$("#fbAngle").value,speedRPM:$("#fbRpm").value,angularAccelerationRadS2:$("#fbAlpha").value,branch:$("#fbBranch").value,couplerPointAlongMm:mode==="advanced"?exact.pointAlong:exact.coupler/2,couplerPointOffsetMm:mode==="advanced"?exact.pointOffset:0};}
  function drawing(){
   let r;try{r=analyzeFourBar(input());}catch(e){$("#fbDrawing").innerHTML='<div class="chain-result-empty">'+esc(e.message)+'</div>';return;}
-  const p=r.current,pts=[p.O2,p.A,p.B,p.O4],minX=Math.min(...pts.map(z=>z.x)),maxX=Math.max(...pts.map(z=>z.x)),minY=Math.min(...pts.map(z=>z.y)),maxY=Math.max(...pts.map(z=>z.y));
+  const p=r.current,pts=[p.O2,p.A,p.B,p.O4,p.pointP],minX=Math.min(...pts.map(z=>z.x)),maxX=Math.max(...pts.map(z=>z.x)),minY=Math.min(...pts.map(z=>z.y)),maxY=Math.max(...pts.map(z=>z.y));
   const scale=Math.min(780/Math.max(maxX-minX,1),175/Math.max(maxY-minY,1),3);
   const X=x=>110+(x-minX)*scale,Y=y=>225-(y-minY)*scale;
   const P=z=>fmt(X(z.x),2)+","+fmt(Y(z.y),2);
