@@ -7,6 +7,7 @@ Análisis elástico lineal de vigas prismáticas con sección constante, materia
 - Vigas biapoyadas, voladizos y sistemas continuos con varios apoyos.
 - Fuerzas puntuales verticales.
 - Cargas distribuidas uniformes por tramos.
+- Peso propio lineal opcional, introducido en kg/m y convertido a carga uniforme sobre toda la luz.
 - Geometría rectangular maciza, sección I idealizada, tubo rectangular idealizado y sección circular maciza.
 - Propiedades de perfil comercial introducidas por el usuario (Ix, Sx y peralte), con referencia de catálogo.
 
@@ -26,7 +27,7 @@ Para un elemento de longitud L y rigidez EI, la matriz local de rigidez es:
 \end{bmatrix}
 \]
 
-La matriz global se ensambla en todos los nodos. Se aplican restricciones de desplazamiento vertical para apoyos simples y de desplazamiento y giro para empotramientos.
+La matriz global se ensambla en todos los nodos. Se aplican restricciones de desplazamiento vertical para apoyos simples y de desplazamiento y giro para empotramientos. El peso propio opcional se convierte mediante q = m·g y se suma como carga distribuida uniforme.
 
 La comparación elástica de flexión se realiza con:
 
