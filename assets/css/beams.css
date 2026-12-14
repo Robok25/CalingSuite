@@ -219,9 +219,9 @@
 
 /* Ejes: cargas en tarjetas responsive en lugar de una tabla con scroll horizontal. */
 @media(max-width:900px){
- .shaft-table,.shaft-table tbody{display:block;width:100%}
- .shaft-table thead{display:none}
- .shaft-table tbody tr{
+ .shaft-grid .shaft-table,.shaft-grid .shaft-table tbody{display:block;width:100%}
+ .shaft-grid .shaft-table thead{display:none}
+ .shaft-grid .shaft-table tbody tr{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:8px 10px;
@@ -231,19 +231,19 @@
   border-radius:9px;
   background:#15232f;
  }
- .shaft-table td{display:flex;flex-direction:column;gap:5px;min-width:0;padding:0;border:0}
- .shaft-table td::before{font:500 9px/1.4 'IBM Plex Mono',monospace;color:var(--muted)}
- .shaft-table td:nth-child(1)::before{content:"Posición X"}
- .shaft-table td:nth-child(2)::before{content:"Fy (N)"}
- .shaft-table td:nth-child(3)::before{content:"Fz (N)"}
- .shaft-table td:nth-child(4)::before{content:"Torque (N·m)"}
- .shaft-table td:nth-child(5)::before{content:"Fx (N)"}
- .shaft-table td:nth-child(6){justify-content:flex-end}
- .shaft-table td:nth-child(6)::before{content:"Eliminar"}
- .shaft-table input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
- .shaft-table .remove-btn{min-height:37px}
- .shaft-table+.subtle-btn{margin-top:12px}
+ .shaft-grid .shaft-table td{display:flex;flex-direction:column;gap:5px;min-width:0;padding:0;border:0}
+ .shaft-grid .shaft-table td::before{font:500 9px/1.4 'IBM Plex Mono',monospace;color:var(--muted)}
+ .shaft-grid .shaft-table td:nth-child(1)::before{content:"Posición X"}
+ .shaft-grid .shaft-table td:nth-child(2)::before{content:"Fy (N)"}
+ .shaft-grid .shaft-table td:nth-child(3)::before{content:"Fz (N)"}
+ .shaft-grid .shaft-table td:nth-child(4)::before{content:"Torque (N·m)"}
+ .shaft-grid .shaft-table td:nth-child(5)::before{content:"Fx (N)"}
+ .shaft-grid .shaft-table td:nth-child(6){justify-content:flex-end}
+ .shaft-grid .shaft-table td:nth-child(6)::before{content:"Eliminar"}
+ .shaft-grid .shaft-table input{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+ .shaft-grid .shaft-table .remove-btn{min-height:37px}
+ .shaft-grid .shaft-table+.subtle-btn{margin-top:12px}
 }
 @media(max-width:420px){
- .shaft-table tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .shaft-grid .shaft-table tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
