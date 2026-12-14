@@ -1,7 +1,7 @@
 # Módulo 07 · Resortes helicoidales de compresión
 
 ## Alcance implementado
-La interfaz permite introducir y presentar longitudes en milímetros o pulgadas; el motor convierte internamente a milímetros para mantener una base única de cálculo.
+La interfaz permite introducir y presentar longitudes en milímetros o pulgadas; el motor convierte internamente a milímetros para mantener una base única de cálculo. Los valores iniciales de la pantalla son un ejemplo didáctico editable, no una especificación de compra.
 Primera etapa para resortes cilíndricos helicoidales de compresión, sección circular y alambre redondo. El motor calcula rigidez lineal, fuerza en longitud instalada, deflexión, esfuerzo cortante corregido con Wahl, altura sólida, fuerza/esfuerzo a altura sólida, resistencia estimada, factor de seguridad estático, energía elástica y cribado de pandeo. Se consideran extremos simples, simples rectificados, cerrados/escuadrados y cerrados/escuadrados rectificados.
 
 No se incluyen resortes de extensión, torsión, sección rectangular, cónicos, variables, progresivos, arandelas Belleville ni resortes de gas.

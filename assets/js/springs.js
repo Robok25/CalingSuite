@@ -21,6 +21,7 @@ export function mountSprings(root,notify=()=>{}){
   <label>Configuración de extremos <span>PROPUESTA</span><select id="spEnds"><option value="squared-ground" selected>Cerrado, escuadrado y rectificado</option><option value="squared">Cerrado / escuadrado</option><option value="plain-ground">Simple rectificado</option><option value="plain">Simple</option></select></label>
   <label>Factor de seguridad objetivo <span>PROPUESTO · EDITABLE</span><input id="spTargetFS" type="number" min=".1" step=".1" value="1.2"></label>
  </div>
+ <p class="hint spring-example-note">Los valores iniciales son un ejemplo editable para mostrar el funcionamiento del módulo; sustitúyelos por las dimensiones reales de tu resorte. No representan una selección comercial recomendada.</p>
  <div class="spring-advanced-fields" id="spAdvancedFields" hidden>
   <div class="section-head"><h2>02 · Propiedades y condiciones</h2><small>MODO AVANZADO</small></div>
   <div class="field-grid bearing-fields">
