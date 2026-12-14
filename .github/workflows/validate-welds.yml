@@ -1,0 +1,35 @@
+name: Validación del módulo 09 · Soldaduras
+on:
+  push:
+    paths:
+      - "assets/js/welds.mjs"
+      - "assets/js/welds.js"
+      - "assets/js/app.js"
+      - "assets/js/data.js"
+      - "tests/welds.test.mjs"
+      - "sw.js"
+      - ".github/workflows/validate-welds.yml"
+  pull_request:
+    paths:
+      - "assets/js/welds.mjs"
+      - "assets/js/welds.js"
+      - "tests/welds.test.mjs"
+      - ".github/workflows/validate-welds.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Revisar sintaxis de todos los módulos
+        run: |
+          for file in assets/js/*.js assets/js/*.mjs; do
+            node --input-type=module --check < "$file"
+          done
+      - name: Ejecutar pruebas de soldaduras
+        run: node --test tests/welds.test.mjs
+      - name: Ejecutar pruebas de regresión de vigas
+        run: node --test tests/beams.test.mjs
