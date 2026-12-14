@@ -2,7 +2,7 @@
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
 const base="http://127.0.0.1:8765/";
-const pages=["shaft","bearings","fasteners","gears","chains","belts","springs","beam","welds","mechanisms","columns"];
+const pages=["shaft","bearings","fasteners","gears","chains","belts","springs","beam","welds","mechanisms","columns","plates"];
 const viewports=[{width:1440,height:900},{width:900,height:900},{width:390,height:844},{width:320,height:720}];
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 let failures=[];
@@ -38,4 +38,4 @@ try{
   await page.close();
  }
 }finally{await browser.close();}
-if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 11 módulos + dos mecanismos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
+if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 12 módulos + dos mecanismos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
