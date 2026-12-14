@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "tests/layout-browser.mjs"
       - "tests/interaction-browser.mjs"
+      - "tests/regression-browser-all.mjs"
       - ".github/workflows/validate-layout.yml"
   pull_request:
     paths:
@@ -35,3 +36,4 @@ jobs:
           sleep 2
           node tests/layout-browser.mjs
           node tests/interaction-browser.mjs
+          node tests/regression-browser-all.mjs
