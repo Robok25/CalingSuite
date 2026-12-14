@@ -64,7 +64,7 @@ export function mountSprings(root,notify=()=>{}){
   <li><a href="https://www.iso.org/standard/73723.html" target="_blank" rel="noopener">ISO 22705-1:2021</a> — métodos de medición y ensayo de características generales de resortes helicoidales cilíndricos de compresión conformados en frío; excluye ensayos dinámicos.</li>
   <li><a href="https://amesweb.info/MechanicalSprings/compression-spring-formulas.aspx" target="_blank" rel="noopener">AmesWeb · Compression Spring Formulas</a> — relación de cribado de estabilidad frente al pandeo según las condiciones de apoyo.</li>
  </ul>
- <p class="hint">La salida es una verificación estática parcial. No evalúa fatiga, vida en ciclos, resonancia, relajación, temperatura, corrosión, recubrimientos, tolerancias, tensiones residuales, asentamiento ni efectos de fabricación. La constante de material debe confirmarse con el proveedor. No constituye certificación normativa ni plano de fabricación.</p></section>`;
+ <p class="hint">La salida es una verificación estática parcial. Fatiga se evalúa únicamente con datos manuales Sse/Ssu y método Goodman opcional, sin predicción de vida S-N; no evalúa resonancia, relajación, temperatura, corrosión, recubrimientos, tolerancias, tensiones residuales, asentamiento ni efectos de fabricación. La constante de material debe confirmarse con el proveedor. No constituye certificación normativa ni plano de fabricación.</p></section>`;
  const $=s=>root.querySelector(s);
  const toMm=value=>Number(value)*(unit==="in"?25.4:1);
  const lengthValue=(value,d=2)=>fmt(Number(value)/(unit==="in"?25.4:1),d)+" "+unit;
@@ -94,7 +94,9 @@ export function mountSprings(root,notify=()=>{}){
  function setMode(next){
   mode=next;$("#spGuided").classList.toggle("active",mode==="guided");$("#spAdvanced").classList.toggle("active",mode==="advanced");$("#spAdvancedFields").hidden=mode!=="advanced";
  }
- $("#spGuided").addEventListener("click",()=>setMode("guided"),{signal});$("#spAdvanced").addEventListener("click",()=>setMode("advanced"),{signal});
+ $("#spFatigueMode").addEventListener("change",()=>{$("#spFatigueFields").hidden=$("#spFatigueMode").value!=="on";lastResult=null;$("#spResult").innerHTML='<div class="chain-result-empty">Se cambió el modo cíclico. Pulsa Calcular y verificar.</div>';},{signal});
+ ["spFmin","spFmax","spSse","spSsu"].forEach(id=>$("#"+id).addEventListener("input",()=>{lastResult=null;$("#spResult").innerHTML='<div class="chain-result-empty">Parámetros de fatiga modificados. Pulsa Calcular y verificar.</div>';},{signal}));
+  $("#spGuided").addEventListener("click",()=>setMode("guided"),{signal});$("#spAdvanced").addEventListener("click",()=>setMode("advanced"),{signal});
  $("#spUnitMM").addEventListener("click",()=>setUnits("mm"),{signal});$("#spUnitIN").addEventListener("click",()=>setUnits("in"),{signal});
  function setUnits(next){
   if(next===unit)return;
@@ -163,6 +165,7 @@ export function mountSprings(root,notify=()=>{}){
     line("FS objetivo",fmt(p.targetSafetyFactor,2))+
     line("Energía almacenada",fmt(p.storedEnergyJ,3)+' J')+
    '</div>'+
+   (r.fatigue?'<h3>Cribado de fatiga · Goodman</h3><div class="result-lines spring-detail-grid">'+line("Fuerza mínima / máxima",fmt(r.fatigue.minimumForceN,2)+" / "+fmt(r.fatigue.maximumForceN,2)+" N")+line("Esfuerzo alternante τa",fmt(r.fatigue.amplitudeStressMPa,2)+" MPa")+line("Esfuerzo medio τm",fmt(r.fatigue.meanStressMPa,2)+" MPa")+line("Esfuerzo máximo de ciclo",fmt(r.fatigue.maxStressMPa,2)+" MPa")+line("FS estático al máximo",fmt(r.fatigue.staticAtPeakSafety,2))+(r.fatigue.evaluated?line("Sse / Ssu",fmt(r.fatigue.enduranceShearMPa,2)+" / "+fmt(r.fatigue.ultimateShearMPa,2)+" MPa")+line("FS Goodman",fmt(r.fatigue.goodmanFactor,2))+line("Resultado de fatiga",r.fatigue.passes?"CUMPLE · CRIBADO PARCIAL":"NO CUMPLE"):'<div><span>Estado de fatiga</span><b>NO EVALUABLE · FALTAN Sse/Ssu</b></div>')+'</div>':'')+
    '<h3>Estabilidad y alcance</h3><div class="result-lines spring-detail-grid">'+
     line("Esbeltez L₀/D",fmt(s.slenderness,2))+
     line("Límite de cribado de pandeo",fmt(s.criticalSlenderness,2))+
