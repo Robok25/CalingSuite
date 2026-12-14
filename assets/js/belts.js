@@ -1,5 +1,5 @@
 import {calculateVBeltDrive} from './belts.mjs';
-import {getVBeltProfiles} from './belts-catalog.mjs';
+import {getVBeltProfiles,getVBeltSeries} from './belts-catalog.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountBelts(root,notify=()=>{}){
  root._beltsController?.abort();const controller=new AbortController();root._beltsController=controller;const signal=controller.signal;
@@ -15,10 +15,11 @@ export function mountBelts(root,notify=()=>{}){
  <div class="section-head"><h2>Selección de banda</h2><small>FAMILIA Y PERFIL</small></div>
  <div class="field-grid bearing-fields chain-catalog-fields">
   <label>Fabricante <span>CATÁLOGO / MANUAL</span><select id="btManufacturer"><option value="gates" selected>Gates</option><option value="optibelt">Optibelt</option><option value="manual">Manual / otro fabricante</option></select></label>
-  <label>Familia <span>SECCIÓN</span><select id="btFamily"><option value="classical" selected>Clásica</option><option value="narrow">Estrecha · alto rendimiento</option></select></label>
-  <label>Perfil de banda <span>REFERENCIA DE PERFIL</span><select id="btProfile"></select></label>
+  <label>Familia / línea <span>PRODUCTO COMERCIAL</span><select id="btSeries"></select></label>
+  <label>Perfil / sección <span>SEGÚN FABRICANTE</span><select id="btProfile"></select></label>
+  <label>Referencia comercial exacta <span>SKU / DESIGNACIÓN · OPCIONAL</span><input id="btPart" type="text" placeholder="Código de pedido del fabricante"></label>
  </div>
- <p class="hint">El selector evita escribir el perfil. La referencia comercial completa depende también de la longitud, construcción y fabricante. No se mezclan perfiles clásicos con poleas de sección estrecha.</p>
+ <p class="hint">Las secciones disponibles cambian según fabricante y línea. La sección no es por sí sola un número de parte: registra el SKU exacto del catálogo cuando esté disponible. No se mezclan perfiles clásicos, estrechos y ligeros.</p>
  </div>
  <div class="field-grid bearing-fields">
   <label>Potencia transmitida <span>kW</span><input id="btPower" type="number" min=".001" step="any" value="2.2"></label>
@@ -27,6 +28,7 @@ export function mountBelts(root,notify=()=>{}){
   <label>Diámetro de referencia mayor <span>mm</span><input id="btLarge" type="number" min=".1" step="any" value="200"></label>
   <label>Distancia entre centros <span>mm</span><input id="btCenter" type="number" min=".1" step="any" value="500"></label>
   <label>Tipo de servicio <span>FACTOR PROPUESTO</span><select id="btDuty"><option value="1.1">Suave · Ks 1.10</option><option value="1.3" selected>Normal · Ks 1.30</option><option value="1.6">Severo · Ks 1.60</option></select></label>
+  <label>Número de bandas <span>PROPUESTO · EDITABLE</span><input id="btCountGuided" type="number" min="1" max="50" step="1" value="1"></label>
  </div>
  <div class="chain-advanced-fields" id="beltAdvancedFields" hidden>
   <div class="section-head"><h2>02 · Parámetros avanzados</h2><small>MODO AVANZADO</small></div>
@@ -54,31 +56,45 @@ export function mountBelts(root,notify=()=>{}){
  <ul class="chain-ref-list">
   <li><a href="https://www.iso.org/standard/88704.html" target="_blank" rel="noopener">ISO 4184:2025</a> — bandas trapezoidales clásicas y estrechas; longitudes en sistema datum.</li>
   <li><a href="https://www.iso.org/standard/88705.html" target="_blank" rel="noopener">ISO 4183:2026</a> — dimensiones principales de poleas acanaladas para perfiles clásicos y estrechos.</li>
+  <li><a href="https://www.gates.com/content/dam/documents-library/operating-manuals/preventive-maintenance-manual-en.pdf" target="_blank" rel="noopener">Gates · identificación de bandas industriales</a> — secciones clásicas Z–E, estrechas SPZ–SPC y 3V/5V/8V, además de líneas de producto.</li>
   <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf" target="_blank" rel="noopener">Gates · Heavy Duty V-Belt Drive Design Manual</a> — procedimiento de selección, factores, longitudes y capacidades de bandas industriales.</li>
+  <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/power-transmission-catalog.pdf" target="_blank" rel="noopener">Gates · Industrial Power Transmission Catalog</a> — referencias de producto Truflex 2L, 3L, 4L y 5L.
   <li><a href="https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf" target="_blank" rel="noopener">Gates · Light Power & Precision Drive Design Manual</a> — referencia para la futura etapa de bandas síncronas y dentadas.</li>
   <li><a href="https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html" target="_blank" rel="noopener">Optibelt · Technical Manual V-Belts</a> — método de cálculo, tensión y cargas de eje.</li>
+  <li><a href="https://media-pim.rubix.com/medias/technical_datasheet/96/53/1300000135396/Optibelt_V_Belt_2.pdf?attachment=true&v=230512223902+0200" target="_blank" rel="noopener">Optibelt · perfiles y dimensiones de sección</a> — designaciones clásicas Y/6, Z/10, A/13, B/17, C/22, D/32, E/40 y estrechas SPZ–SPC.</li>
  </ul>
  <p class="hint">Esta etapa no evalúa tensión inicial, carga radial completa en ejes/rodamientos, deslizamiento, creep, fatiga, temperatura, contaminación, vibración, tolerancias, alineación ni seguridad de máquina. No equivale a una selección final del fabricante.</p></section>`;
  const $=s=>root.querySelector(s);
- function fillProfiles(){const list=getVBeltProfiles($('#btFamily').value);$('#btProfile').innerHTML=list.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join('');}
- fillProfiles();
- $('#btFamily').addEventListener('change',fillProfiles,{signal});
+ function fillSeries(){
+  const list=getVBeltSeries($('#btManufacturer').value).series;
+  $('#btSeries').innerHTML=list.map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('');
+  fillProfiles();
+ }
+ function fillProfiles(){
+  const series=getVBeltSeries($('#btManufacturer').value).series.find(x=>x.id===$('#btSeries').value);
+  const list=getVBeltProfiles($('#btManufacturer').value,series?.family??'all',$('#btSeries').value);
+  $('#btProfile').innerHTML=list.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join('');
+ }
+ fillSeries();
+ $('#btManufacturer').addEventListener('change',fillSeries,{signal});
+ $('#btSeries').addEventListener('change',fillProfiles,{signal});
  function setMode(next){mode=next;$('#beltGuided').classList.toggle('active',mode==='guided');$('#beltAdvanced').classList.toggle('active',mode==='advanced');$('#beltAdvancedFields').hidden=mode!=='advanced';}
  $('#beltGuided').addEventListener('click',()=>setMode('guided'),{signal});
  $('#beltAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
  $('#beltCalculate').addEventListener('click',()=>{
   try{
    const serviceFactor=mode==='guided'?Number($('#btDuty').value):Number($('#btService').value);
-   const beltCount=mode==='guided'?1:Number($('#btCount').value||1);
+   const beltCount=mode==='guided'?Number($('#btCountGuided').value||1):Number($('#btCount').value||1);
    const result=calculateVBeltDrive({powerKW:$('#btPower').value,inputRPM:$('#btRPM').value,smallDatumMm:$('#btSmall').value,largeDatumMm:$('#btLarge').value,centerDistanceMm:$('#btCenter').value,beltLengthMm:mode==='advanced'?$('#btLength').value:'',serviceFactor,beltCount,ratedPowerPerBeltKW:mode==='advanced'?$('#btRating').value:'',ratingSource:mode==='advanced'?$('#btSource').value:''});
-   const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent;
+   const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent,series=$('#btSeries').selectedOptions[0].textContent,part=$('#btPart').value.trim();
    const capacity=result.capacity.capacityEvaluable?result.capacity.passes?'CUMPLE':'NO CUMPLE':'NO EVALUABLE';
    const state=result.capacity.capacityEvaluable?(result.capacity.passes?'good':'bad'):'warn';
    $('#beltResult').innerHTML=`
    <div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b class="chain-state ${state}">CAPACIDAD ${capacity}</b></div>
    <div class="chain-kpis"><div><small>Relación de transmisión</small><strong>${fmt(result.geometry.ratio,3)} : 1</strong></div><div><small>Velocidad de salida</small><strong>${fmt(result.kinematics.outputRPM,1)} rpm</strong></div></div>
    <div class="chain-result-grid">
-    <div><span>Fabricante / perfil</span><b>${manufacturer} · ${profile}</b></div>
+    <div><span>Fabricante / línea / sección</span><b>${manufacturer} · ${series} · ${profile}</b></div>
+    <div><span>Referencia comercial</span><b>${part||"No especificada · sección únicamente"}</b></div>
     <div><span>Longitud aproximada</span><b>${fmt(result.geometry.beltLengthMm)} mm</b></div>
     <div><span>Distancia entre centros</span><b>${fmt(result.geometry.centerDistanceMm)} mm</b></div>
     <div><span>Ángulo de contacto menor</span><b>${fmt(result.geometry.wrapSmallDeg,1)}°</b></div>
