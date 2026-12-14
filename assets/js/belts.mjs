@@ -106,8 +106,10 @@ export function calculateVBeltDrive(input){
  if(minimumSheaveMm!==null&&minimumSheavePass)warnings.push("Diámetro mínimo recomendado: CUMPLE ("+smallDatumMm.toFixed(2)+" ≥ "+minimumSheaveMm.toFixed(2)+" mm).");
  if(wrapSmallDeg<120)warnings.push("El ángulo de contacto de la polea menor es inferior a 120°. Revisa la selección y el factor de corrección del fabricante.");
  if(beltSpeed>30)warnings.push("La velocidad de banda supera 30 m/s; confirma el límite específico del producto y el balanceo de las poleas.");
- if(catalogLengthCompatible===false)warnings.push("NO CUMPLE · La referencia comercial seleccionada no coincide con la geometría actual dentro de la tolerancia de centros publicada por Gates. Ajusta el diseño o selecciona otra longitud.");
- if(!capacityEvaluable)warnings.push("Capacidad NO EVALUABLE: falta una potencia admisible corregida con fuente de fabricante aplicable.");
+ if(catalogLengthCompatible===false)warnings.push("NO CUMPLE · La referencia de catálogo no coincide con la geometría actual dentro de la tolerancia de centros publicada por Gates. Ajusta el diseño o selecciona otra longitud.");
+ if(input.catalogPart&&catalogLengthCompatible===null)warnings.push("CAPACIDAD NO EVALUABLE · No hay tolerancia de centro publicada para confirmar el ajuste de esta longitud.");
+ if(!capacityEvaluable&&!input.catalogPart)warnings.push("Capacidad NO EVALUABLE: falta una potencia admisible corregida con fuente de fabricante aplicable.");
+ if(!capacityEvaluable&&input.catalogPart&&catalogLengthCompatible===false)warnings.push("La potencia por banda está calculada, pero no se declara capacidad total mientras la referencia no sea compatible con la geometría.");
  if(capacityEvaluable&&!capacityPass&&catalogLengthCompatible!==false)warnings.push("La capacidad total documentada es menor que la potencia de diseño.");
  warnings.push("La capacidad Gates calculada corresponde a la fórmula de potencia de diseño del fabricante y a sus factores tabulados; no verifica tensión de montaje, carga radial, alineación, tolerancias de ranura ni vida útil.");
  return {
