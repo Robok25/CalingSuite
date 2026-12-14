@@ -38,7 +38,7 @@ export function mountFastenerJoint(root,back){
  <div id="jAdvancedFields" hidden>
  <label class="joint-method-choice"><span>Método de reparto de carga</span><select id="jAdvancedMethod"><option value="approximation">Estimación por zona comprimida (recomendado)</option><option value="explicit">Camino de carga explícito 1D (especialista)</option></select></label>
  <p class="hint" id="jAdvancedMethodHelp">Se conserva la estimación aproximada del modo Guiado. No necesitas introducir áreas efectivas para esta prueba.</p>
- <div class="field-grid bearing-fields style="margin-top:12px">
+ <div class="field-grid bearing-fields" style="margin-top:12px">
  <label><span>Ángulo de expansión cónica (°) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jConeAngle" type="number" min="0" max="89.9" step="any" value="30"></label>
  <label><span>Espesor de placa 1 (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1Thickness" type="number" min="0.1" step="any" value="15"></label>
  <label><span>Módulo placa 1 (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1E" type="number" min="1000" step="any" value="200000"></label>
