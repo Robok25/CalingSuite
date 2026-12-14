@@ -1,0 +1,35 @@
+name: Revisión responsive de todos los módulos
+on:
+  push:
+    paths:
+      - "assets/css/**"
+      - "assets/js/**"
+      - "index.html"
+      - "tests/layout-browser.mjs"
+      - ".github/workflows/validate-layout.yml"
+  pull_request:
+    paths:
+      - "assets/css/**"
+      - "assets/js/**"
+      - "index.html"
+      - "tests/layout-browser.mjs"
+      - ".github/workflows/validate-layout.yml"
+  workflow_dispatch:
+jobs:
+  layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Browser dependency
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: UI layout in Chromium
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/calingsuite-http.log 2>&1 &
+          sleep 2
+          node tests/layout-browser.mjs
