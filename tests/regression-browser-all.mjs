@@ -30,7 +30,7 @@ try{
  await check("01 Ejes · Guiado y Avanzado, cálculo y valor referencial",async()=>{
   await open("shaft");
   assert.equal(await page.locator("#shE").isVisible(),false);
-  await click("runShaft");await has("shaftResults",/von Mises|Factor de seguridad/);
+  await click("runShaft");if(!(await output("shaftResults")).trim()){const debug=await page.evaluate(()=>({toast:[...document.querySelectorAll("[role=status],.toast,#toast")].map(x=>x.textContent),supports:document.querySelector("#supportRows")?.innerText,loads:document.querySelector("#loadRows")?.innerText,material:document.querySelector("#shMaterial")?.value,L:document.querySelector("#shL")?.value,d:document.querySelector("#shD")?.value,E:document.querySelector("#shE")?.value,Sy:document.querySelector("#shSy")?.value}));throw Error("No se produjo resultado de Ejes: "+JSON.stringify(debug));}await has("shaftResults",/von Mises|Factor de seguridad/);
   await showMode("Avanzado");assert.equal(await page.locator("#shE").isVisible(),true);
   await showMode("Guiado");assert.equal(await page.locator("#shE").isVisible(),false);
  });
