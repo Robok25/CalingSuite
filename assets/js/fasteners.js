@@ -39,12 +39,14 @@ export function mountFasteners(root,notify=()=>{}){
   ftShearPlane:{title:'Ubicación del plano cortante',body:'Indica qué sección atraviesa el plano donde actúa el cortante: la zona roscada o el vástago liso. Selecciona según la geometría real de montaje.'},
   ftShearArea:{title:'Área resistente a cortante (Av)',body:'Área de la sección del tornillo que queda atravesada por el plano cortante. Depende de si el plano pasa por la rosca o por el vástago.'}
  });
- let unit='N',mode='guided';
+ let unit='N',mode='guided',advancedShearPlane='thread';
  const s=()=>sizes.find(x=>x[0]===$('#ftSize').value);
  const grade=()=>grades[$('#ftGrade').value];
  const loadFactor=()=>unit==='kN'?1000:1;
  function applyMode(next){
+  if(mode==='advanced')advancedShearPlane=$('#ftShearPlane').value;
   mode=next;
+  $('#ftShearPlane').value=mode==='guided'?'thread':advancedShearPlane;
   root.querySelectorAll('[data-fastener-mode]').forEach(button=>button.classList.toggle('active',button.dataset.fastenerMode===mode));
   root.querySelectorAll('.fastener-advanced-only,.fastener-advanced-results').forEach(element=>{element.hidden=mode!=='advanced';});
   $('#ftModeDescription').textContent=mode==='guided'
@@ -80,7 +82,7 @@ export function mountFasteners(root,notify=()=>{}){
  root.querySelectorAll('[data-fastener-mode]').forEach(button=>button.addEventListener('click',()=>applyMode(button.dataset.fastenerMode)));
  $('#ftSize').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
  $('#ftGrade').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
- $('#ftShearPlane').addEventListener('change',()=>{update();if($('#fastenerResults').innerHTML)calculate()});
+ $('#ftShearPlane').addEventListener('change',()=>{advancedShearPlane=$('#ftShearPlane').value;update();if($('#fastenerResults').innerHTML)calculate()});
  root.querySelectorAll('[data-force-unit]').forEach(b=>b.addEventListener('click',()=>{const next=b.dataset.forceUnit,conversion=unit===next?1:(next==='kN'?0.001:1000);unit=next;root.querySelectorAll('[data-force-unit]').forEach(x=>x.classList.toggle('active',x===b));root.querySelectorAll('.ft-unit').forEach(x=>x.textContent=unit);$('#ftAxial').value=Number($('#ftAxial').value)*conversion;$('#ftShear').value=Number($('#ftShear').value)*conversion;}));
  $('#fastenerCalculate').addEventListener('click',()=>{const b=$('#fastenerCalculate');b.classList.remove('is-pressed');void b.offsetWidth;b.classList.add('is-pressed');calculate()});
  $('#fastenerResults').addEventListener('click',()=>{const selection=window.getSelection();if(!selection)return;const range=document.createRange();range.selectNodeContents($('#fastenerResults'));selection.removeAllRanges();selection.addRange(range);});
