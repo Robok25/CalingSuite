@@ -92,3 +92,7 @@ La primera tabla de potencia integrada es **Tsubaki RS08B**, cadena BS/DIN de pa
 **Fuente de dimensiones ANSI:** Tsubaki, ANSI Single Pitch Standard Chain. https://en.tsubaki.in/products/chain/attachment-chain/ansi-standard-attachment-chain/ansi-single-pitch-standard/
 
 El usuario debe confirmar la lubricación real y verificar las condiciones de montaje/servicio antes de usar la comparación. La potencia de catálogo no constituye por sí sola una aceptación integral de la transmisión.
+
+## Corrección de selección inicial del catálogo
+
+La lista BS/DIN ahora preselecciona RS08B, que es la referencia con tabla de potencia integrada, en lugar del primer modelo RS05B. La familia ANSI preselecciona RS40 como referencia de 12.70 mm. La lubricación no se preselecciona automáticamente: debe confirmarse físicamente. Para RS08B la tabla de potencia solo es válida con piñón de 19 dientes, lubricación B y velocidad dentro del intervalo tabulado; fuera de esas condiciones se mantiene NO EVALUABLE. Los resultados muestran explícitamente el modelo y paso seleccionados.
