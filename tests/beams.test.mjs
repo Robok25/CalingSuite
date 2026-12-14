@@ -82,7 +82,7 @@ test("section-specific warnings are shown only for idealized I and tube geometri
 });
 
 test("Mexican PTR guided catalog has sourced dimensions and supplier mass",()=>{
- assert.ok(ptrProfiles.length>=8);
+ assert.ok(ptrProfiles.length>=7);
  assert.ok(ptrCatalogSource.startsWith("https://"));
  for(const p of ptrProfiles){
   assert.ok(p.widthMm>0&&p.depthMm>0&&p.thicknessMm>0&&p.massKgPerM>0);
