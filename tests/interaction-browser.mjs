@@ -18,8 +18,11 @@ const adv=async()=>{
 };
 try{
  await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
- await open("plates");await adv();
+ await open("plates");
+ assert.equal(await page.locator("#plLoadRegion").isVisible(),true,"El selector de distribución debe verse también en Guiado");
  await page.locator("#plLoadRegion").selectOption("patch");
+ assert.equal(await page.locator("#plAdvancedFields").isVisible(),true,"La carga parcial debe activar Avanzado");
+ assert.equal(await page.locator("#plPatchX1").isVisible(),true,"Las coordenadas de la zona cargada deben aparecer");
  await page.locator("#plCalculate").click();
  assert.match(await page.locator("#plResult").innerText(),/Área cargada/);
  assert.match(await page.locator("#plResult").innerText(),/37,500/);
