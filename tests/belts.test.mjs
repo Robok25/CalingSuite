@@ -81,8 +81,8 @@ test("verified Gates A51 and A52 retain distinct length systems",()=>{
  const a51=p.find(x=>x.part==="A51"),a52=p.find(x=>x.part==="A52");
  assert.ok(p.length>=50);
  assert.equal(a51.effectiveLengthMm,1344);
- assert.equal(a51.datumLengthMm,1328.42);
- assert.equal(a52.datumLengthMm,1353.82);
+ assert.ok(Math.abs(a51.datumLengthMm-1328.42)<1e-9);
+ assert.ok(Math.abs(a52.datumLengthMm-1353.82)<1e-9);
  const cA51=centerDistanceFromBeltLength(a51.datumLengthMm,100,200);
  assert.ok(Math.abs(cA51-425.7)<0.1);
  assert.equal(a51.insideLengthMm,1295);
