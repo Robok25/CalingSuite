@@ -120,3 +120,22 @@ test("catalog exposes the verified Tsubaki ANSI RS25 pitch and keeps its rating 
  assert.equal(model.pitchMm,6.35);
  assert.equal(lookupTsubakiChainPower({model:"RS25",smallTeeth:19,inputRPM:1450,lubrication:"B",strands:1}),null);
 });
+
+test("chain wear passes only with measured elongation, manufacturer limit and source",()=>{
+ const baseInput={powerKW:2.2,inputRPM:1450,pitchMm:12.7,smallTeeth:19,largeTeeth:57,centerDistanceMm:500,serviceFactor:1.3};
+ const length=100*12.7*1.01;
+ const missingSource=calculateRollerChainDrive({...baseInput,measuredLengthMm:length,measuredLinks:100,maxElongationPercent:1.5,wearSource:""});
+ assert.equal(missingSource.wear.evaluable,false);assert.equal(missingSource.checks.wear,null);
+ const good=calculateRollerChainDrive({...baseInput,measuredLengthMm:length,measuredLinks:100,maxElongationPercent:1.5,wearSource:"Tsubaki specified application reference"});
+ assert.ok(Math.abs(good.wear.elongationPercent-1)<1e-10);
+ assert.equal(good.wear.passes,true);
+ const worn=calculateRollerChainDrive({...baseInput,measuredLengthMm:length,measuredLinks:100,maxElongationPercent:.5,wearSource:"Tsubaki application limit"});
+ assert.equal(worn.wear.passes,false);
+ assert.match(worn.conclusion,/NO CUMPLE · DESGASTE/);
+});
+test("chain wear is not automatically certified from rated power",()=>{
+ const baseInput={powerKW:2.2,inputRPM:1450,pitchMm:12.7,smallTeeth:19,largeTeeth:57,centerDistanceMm:500,serviceFactor:1.3,ratedPowerKW:5,ratingSource:"Documented source"};
+ const r=calculateRollerChainDrive({...baseInput,measuredLengthMm:1280,measuredLinks:100});
+ assert.equal(r.capacity.passes,true);
+ assert.equal(r.checks.wear,null);
+});
