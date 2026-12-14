@@ -15,7 +15,7 @@ export function mountBeams(root,notify=()=>{}){
  <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Geometría, sección y material</h2><small>ENTRADAS</small></div>
  <div class="field-grid bearing-fields">
   <label>Longitud total de la viga <span class="beam-unit">mm</span><input id="bmLength" data-length type="number" min=".1" step="any" value="3000"></label>
-  <label>Tipo de sección <span>GEOMETRÍA</span><select id="bmSection"><option value="rectangle" selected>Rectangular maciza</option><option value="ibeam">Sección I idealizada</option><option value="tube">Tubo rectangular</option><option value="circle">Circular maciza</option><option value="catalog">Perfil AISC W · catálogo inicial</option><option value="custom">Perfil comercial · propiedades manuales</option></select></label>
+  <label>Tipo de sección <span>GEOMETRÍA</span><select id="bmSection"><option value="rectangle" selected>Rectangular maciza</option><option value="ibeam">Sección I idealizada</option><option value="tube">PTR rectangular · catálogo de referencia</option><option value="circle">Barra redonda maciza</option><option value="catalog">Perfil AISC W · catálogo inicial</option><option value="custom">Perfil comercial · propiedades manuales</option></select></label>
   <label>Material <span>CATÁLOGO DE REFERENCIA</span><select id="bmMaterial"><option value="a36" selected>Acero estructural ASTM A36</option><option value="a572">Acero ASTM A572 Grado 50</option><option value="a992">Acero ASTM A992 (Fy 345 MPa)</option><option value="custom">Personalizado / ficha técnica</option></select></label>
  </div>
  <div id="bmSectionFields" class="field-grid bearing-fields"></div>
@@ -50,13 +50,13 @@ export function mountBeams(root,notify=()=>{}){
  <p class="hint">Hipótesis: material homogéneo, elástico lineal e isotrópico; sección prismática constante; pequeñas deformaciones; flexión en un plano; sin deformación por cortante. No se evalúan pandeo lateral-torsional, pandeo local, cortante, conexiones, aplastamiento, vibración, fatiga, cargas dinámicas, torsión ni interacción biaxial. No sustituye el análisis estructural completo ni la revisión de un ingeniero responsable.</p></section>`;
  const $=s=>root.querySelector(s),toMM=v=>Number(v)*(unit==="in"?25.4:1),fromMM=v=>Number(v)/(unit==="in"?25.4:1),unitText=()=>unit;
  const sectionDefaults={
-  rectangle:{widthMm:100,depthMm:150},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:100,depthMm:150,thicknessMm:5},circle:{diameterMm:100},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"},catalog:{depthMm:207,inertiaMm4:25.8e6,sectionModulusMm3:249e3,areaMm2:3390,customLabel:"W8X18",profileId:"W8X18",source:"AISC Shapes Database v16.0"}
+  rectangle:{widthMm:100,depthMm:150,measureId:"100x150"},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:50.8,depthMm:25.4,thicknessMm:1.21,measureId:"R-100-18"},circle:{diameterMm:100,measureId:"100"},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"},catalog:{depthMm:207,inertiaMm4:25.8e6,sectionModulusMm3:249e3,areaMm2:3390,customLabel:"W8X18",profileId:"W8X18",source:"AISC Shapes Database v16.0"}
  };
  const sectionState={rectangle:{...sectionDefaults.rectangle}};
  let activeSectionType="rectangle",autoSelfWeightKgPerM=null;
  const guidedMeasures={
   rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}}],
-  tube:[{id:"50x50x3",label:"PTR 50 × 50 × 3 mm",values:{widthMm:50,depthMm:50,thicknessMm:3}},{id:"75x50x3",label:"PTR 75 × 50 × 3 mm",values:{widthMm:75,depthMm:50,thicknessMm:3}},{id:"100x50x3",label:"PTR 100 × 50 × 3 mm",values:{widthMm:100,depthMm:50,thicknessMm:3}},{id:"100x100x4",label:"PTR 100 × 100 × 4 mm",values:{widthMm:100,depthMm:100,thicknessMm:4}},{id:"150x100x4",label:"PTR 150 × 100 × 4 mm",values:{widthMm:150,depthMm:100,thicknessMm:4}},{id:"150x100x6",label:"PTR 150 × 100 × 6 mm",values:{widthMm:150,depthMm:100,thicknessMm:6}}],
+  tube:[{id:"R-100-18",label:"PTR 1 × 1/2 in · 25.4 × 12.7 · cal 18 · 1.21 mm",values:{widthMm:25.4,depthMm:12.7,thicknessMm:1.21},massKgPerM:0.683},{id:"R-200-14",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 14 · 1.90 mm",values:{widthMm:50.8,depthMm:25.4,thicknessMm:1.9},massKgPerM:2.24},{id:"R-200-11",label:"PTR 2 × 1 in · 50.8 × 25.4 · cal 11 · 3.04 mm",values:{widthMm:50.8,depthMm:25.4,thicknessMm:3.04},massKgPerM:3.16},{id:"R-250-14",label:"PTR 2 1/2 × 1 1/2 in · 63.5 × 38.1 · cal 14 · 1.90 mm",values:{widthMm:63.5,depthMm:38.1,thicknessMm:1.9},massKgPerM:3.03},{id:"R-300-14",label:"PTR 3 × 1 1/2 in · 76.2 × 38.1 · cal 14 · 1.90 mm",values:{widthMm:76.2,depthMm:38.1,thicknessMm:1.9},massKgPerM:3.43},{id:"R-300-2-14",label:"PTR 3 × 2 in · 76.2 × 50.8 · cal 14 · 1.90 mm",values:{widthMm:76.2,depthMm:50.8,thicknessMm:1.9},massKgPerM:3.82},{id:"R-300-2-11",label:"PTR 3 × 2 in · 76.2 × 50.8 · cal 11 · 3.04 mm",values:{widthMm:76.2,depthMm:50.8,thicknessMm:3.04},massKgPerM:5.59},{id:"R-400-2-14",label:"PTR 4 × 2 in · 101.6 × 50.8 · cal 14 · 1.90 mm",values:{widthMm:101.6,depthMm:50.8,thicknessMm:1.9},massKgPerM:4.61}],
   circle:[{id:"25",label:"Ø 25 mm",values:{diameterMm:25}},{id:"32",label:"Ø 32 mm",values:{diameterMm:32}},{id:"38",label:"Ø 38 mm",values:{diameterMm:38}},{id:"50",label:"Ø 50 mm",values:{diameterMm:50}},{id:"63",label:"Ø 63 mm",values:{diameterMm:63}},{id:"75",label:"Ø 75 mm",values:{diameterMm:75}},{id:"100",label:"Ø 100 mm",values:{diameterMm:100}}]
  };
  function renderSectionFields(){
@@ -71,7 +71,7 @@ export function mountBeams(root,notify=()=>{}){
   sectionState[type]??={...sectionDefaults[type]};
   const lengthKeys=["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"];
   const measureOptions=guidedMeasures[type]||[];
-  const measureSelect=measureOptions.length&&mode==="guided"?'<label>Medida comercial de referencia <span>DIMENSIONES NOMINALES · CONFIRMAR CON PROVEEDOR</span><select id="bmMeasure"><option value="">Selecciona una medida…</option>'+measureOptions.map(p=>'<option value="'+p.id+'">'+p.label+'</option>').join("")+'</select></label>':"";
+  const measureSelect=measureOptions.length&&mode==="guided"?'<label>'+(type==="tube"?"PTR comercial · catálogo de referencia":"Medida de referencia")+' <span>SELECCIONA UNA DIMENSIÓN</span><select id="bmMeasure">'+measureOptions.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState[type].measureId?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>':"";
   const profileSelect=type==="catalog"?'<label>Perfil comercial AISC W <span>SELECCIÓN DE CATÁLOGO</span><select id="bmProfile">'+aiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+p.designation+'</option>').join("")+'</select></label>':"";
   const fieldsHtml=fields.map(([label,key,unitLabel])=>{
    const lengthKey=lengthKeys.includes(key),isText=key==="customLabel",value=lengthKey?fromMM(sectionState[type][key]??0):sectionState[type][key];
@@ -79,7 +79,7 @@ export function mountBeams(root,notify=()=>{}){
    return '<label>'+label+' <span class="'+(lengthKey?"beam-unit":"")+'">'+suffix+'</span><input '+(isText?'type="text"':'type="number"')+' id="bmSec_'+key+'" '+(lengthKey?"data-length ":"")+(type==="catalog"?"readonly ":"")+'value="'+esc(value??"")+'" '+(isText?"":"min=0 step=any")+'></label>';
   }).join("");
   $("#bmSectionFields").innerHTML=profileSelect+measureSelect+fieldsHtml;
-  if(measureOptions.length&&mode==="guided")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Medidas habituales de referencia para predimensionamiento. Las dimensiones, espesores y disponibilidad cambian según fabricante, norma y mercado; confirma la ficha del producto real antes de usar el resultado.</p>');
+  if(measureOptions.length&&mode==="guided")$("#bmSectionFields").insertAdjacentHTML("beforeend",type==="tube"?'<p class="hint beam-field-note">Dimensiones y masa lineal de referencia del catálogo de <a href="https://grupoindustrialch.mx/productos/tuberia-rectangular-ptr/" target="_blank" rel="noopener">Grupo Industrial CH · PTR rectangular</a>. El cálculo de Ix y Sx usa geometría idealizada de esquinas vivas; confirma la ficha y el espesor real suministrado.</p>':'<p class="hint beam-field-note">Dimensiones de barra de referencia para predimensionamiento; no representan un catálogo universal. Confirma disponibilidad, tolerancias y masa con tu proveedor.</p>');
   if(type==="custom")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Ix y Sx deben corresponder al eje fuerte o débil que realmente trabaja. Las propiedades no se deducen del nombre del perfil.</p>');
   if(type==="catalog"){
    const p=aiscWProfiles.find(x=>x.id===sectionState.catalog.profileId)||aiscWProfiles[0];
@@ -107,7 +107,7 @@ export function mountBeams(root,notify=()=>{}){
  function saveSection(type){
   sectionState[type]??={...sectionDefaults[type]};
   Object.keys(sectionDefaults[type]).forEach(key=>{
-   if(key==="profileId"||key==="source")return;
+   if(["profileId","source","measureId"].includes(key))return;
    const el=$("#bmSec_"+key);
    if(el)sectionState[type][key]=key==="customLabel"?el.value:key.endsWith("Mm")?toMM(el.value):Number(el.value);
   });
@@ -177,10 +177,10 @@ export function mountBeams(root,notify=()=>{}){
   if(e.target.id==="bmMeasure"){
    const type=$("#bmSection").value,p=(guidedMeasures[type]||[]).find(x=>x.id===e.target.value);
    if(p){
-    sectionState[type]={...sectionState[type],...p.values};
+    sectionState[type]={...sectionState[type],...p.values,measureId:p.id};
     const v=p.values;
     const area=type==="rectangle"?v.widthMm*v.depthMm:type==="tube"?v.widthMm*v.depthMm-(v.widthMm-2*v.thicknessMm)*(v.depthMm-2*v.thicknessMm):Math.PI*v.diameterMm**2/4;
-    autoSelfWeightKgPerM=area*0.00785;$("#bmSelfWeight").value=autoSelfWeightKgPerM.toFixed(3);
+    autoSelfWeightKgPerM=p.massKgPerM??area*0.00785;$("#bmSelfWeight").value=autoSelfWeightKgPerM.toFixed(3);
     renderSectionFields();invalidate();renderDiagram();
    }
   }
