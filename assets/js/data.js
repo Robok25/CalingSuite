@@ -24,6 +24,6 @@ export const mechanicalTools=[
  {id:'springs',category:'elements',name:'Resortes helicoidales de compresión',description:'Rigidez, fuerza, deformación, esfuerzo corregido, altura sólida y estabilidad.',icon:'≋',status:'DISPONIBLE'},
  {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, diagramas de cortante y momento, esfuerzo, deflexión y selección inicial de perfiles W.',icon:'⌗',status:'DISPONIBLE'},
  {id:'columns',category:'structures',name:'Columnas y pandeo',description:'Euler, esbeltez y resistencia axial ASD por pandeo flexional global (verificación parcial).',icon:'↕',status:'DISPONIBLE'},
- {id:'plates',category:'structures',name:'Placas y soportes',description:'Análisis de cargas, esfuerzos y deformación en placas y ménsulas.',icon:'▤',status:'PLANIFICADO'},
+ {id:'plates',category:'structures',name:'Placas y soportes',description:'Placa delgada rectangular con cuatro bordes apoyados y presión uniforme; esfuerzos y deflexión.',icon:'▤',status:'DISPONIBLE'},
  {id:'materials',category:'materials',name:'Propiedades de materiales',description:'Consulta y comparación de propiedades mecánicas para diseño.',icon:'◈',status:'PLANIFICADO'}
 ];
