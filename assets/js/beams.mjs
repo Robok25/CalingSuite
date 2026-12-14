@@ -1,0 +1,110 @@
+const EPS=1e-8;
+function solveLinear(A,b){
+ const n=b.length,m=A.map((row,i)=>[...row,b[i]]);
+ for(let k=0;k<n;k++){
+  let p=k;for(let i=k+1;i<n;i++)if(Math.abs(m[i][k])>Math.abs(m[p][k]))p=i;
+  if(Math.abs(m[p][k])<1e-12)throw new Error("El sistema de apoyos es inestable o no restringe el movimiento de la viga.");
+  [m[k],m[p]]=[m[p],m[k]];const pivot=m[k][k];
+  for(let j=k;j<=n;j++)m[k][j]/=pivot;
+  for(let i=0;i<n;i++)if(i!==k){const f=m[i][k];for(let j=k;j<=n;j++)m[i][j]-=f*m[k][j];}
+ }
+ return m.map(r=>r[n]);
+}
+function sectionProperties(s){
+ const type=s.type||"rectangle",v=(k)=>Number(s[k]);
+ let I,S,A,h,label;
+ if(type==="rectangle"){
+  const b=v("widthMm"),d=v("depthMm");
+  if(!(b>0&&d>0))throw new Error("Introduce el ancho y peralte positivos de la sección.");
+  I=b*d**3/12;S=I/(d/2);A=b*d;h=d;label="Rectangular maciza";
+ }else if(type==="ibeam"){
+  const d=v("depthMm"),b=v("flangeWidthMm"),tw=v("webThicknessMm"),tf=v("flangeThicknessMm");
+  if(!(d>2*tf&&b>0&&tw>0&&tf>0&&b>=tw))throw new Error("Revisa la geometría de la sección I: el peralte debe superar dos espesores de ala.");
+  const hw=d-2*tf;
+  I=2*(b*tf**3/12+b*tf*(d/2-tf/2)**2)+tw*hw**3/12;
+  S=I/(d/2);A=2*b*tf+tw*hw;h=d;label="Sección I idealizada (sin radios)";
+ }else if(type==="circle"){
+  const d=v("diameterMm");if(!(d>0))throw new Error("Introduce un diámetro positivo.");
+  I=Math.PI*d**4/64;S=I/(d/2);A=Math.PI*d*d/4;h=d;label="Circular maciza";
+ }else if(type==="tube"){
+  const b=v("widthMm"),d=v("depthMm"),t=v("thicknessMm");
+  if(!(b>2*t&&d>2*t&&t>0))throw new Error("El espesor del tubo debe ser positivo y menor que la mitad de cada dimensión.");
+  I=(b*d**3-(b-2*t)*(d-2*t)**3)/12;S=I/(d/2);A=b*d-(b-2*t)*(d-2*t);h=d;label="Tubo rectangular idealizado";
+ }else if(type==="custom"){
+  I=v("inertiaMm4");S=v("sectionModulusMm3");h=v("depthMm");A=Number.isFinite(v("areaMm2"))?v("areaMm2"):null;
+  if(!(I>0&&S>0&&h>0))throw new Error("Para un perfil comercial introduce Ix, Sx y peralte positivos desde su ficha técnica.");
+  label=s.customLabel?.trim()||"Perfil con propiedades introducidas";
+ }else throw new Error("Tipo de sección no reconocido.");
+ return {type,label,inertiaMm4:I,sectionModulusMm3:S,areaMm2:A,depthMm:h};
+}
+export function analyzeBeam(input){
+ const L=Number(input.lengthMm),E=Number(input.elasticModulusMPa),Sy=Number(input.yieldStrengthMPa),FS=Number(input.targetSafetyFactor),limit=Number(input.deflectionLimit);
+ if(!(L>0&&E>0&&Sy>0&&FS>0&&limit>0))throw new Error("Longitud, módulo elástico, fluencia, factor de seguridad y límite de deflexión deben ser positivos.");
+ const section=sectionProperties(input.section||{});
+ const supports=(input.supports||[]).map(s=>({x:Number(s.x),type:s.type||"simple"}));
+ const pointLoads=(input.pointLoads||[]).map(p=>({x:Number(p.x),forceN:Number(p.forceKN)*1000}));
+ const distributedLoads=(input.distributedLoads||[]).map(q=>({start:Number(q.start),end:Number(q.end),intensity:Number(q.intensityKNm)}));
+ if(supports.length<1||supports.some(s=>!Number.isFinite(s.x)||s.x<0||s.x>L||!["simple","fixed"].includes(s.type)))throw new Error("Define al menos un apoyo válido dentro de la longitud de la viga.");
+ const sortedSupports=[...supports].sort((a,b)=>a.x-b.x);
+ if(sortedSupports.some((s,i)=>i&&Math.abs(s.x-sortedSupports[i-1].x)<EPS))throw new Error("No puede haber dos apoyos en la misma posición.");
+ if(!supports.some(s=>s.type==="fixed")&&supports.length<2)throw new Error("Una viga con un solo apoyo necesita un empotramiento; agrega otro apoyo o cambia el tipo.");
+ if(pointLoads.some(p=>!Number.isFinite(p.x)||p.x<0||p.x>L||!Number.isFinite(p.forceN)))throw new Error("Revisa la posición y magnitud de las cargas puntuales.");
+ if(distributedLoads.some(q=>!Number.isFinite(q.start)||!Number.isFinite(q.end)||q.start<0||q.end>L||q.end<=q.start||!Number.isFinite(q.intensity)))throw new Error("Revisa el inicio, final y magnitud de cada carga distribuida.");
+ const xs=[0,L,...supports.map(s=>s.x),...pointLoads.map(p=>p.x),...distributedLoads.flatMap(q=>[q.start,q.end])];
+ // Divide cada tramo cargado en elementos cortos para representar con precisión la curvatura.
+ distributedLoads.forEach(q=>{const n=Math.max(8,Math.ceil((q.end-q.start)/Math.min(100,L/30)));for(let i=1;i<n;i++)xs.push(q.start+(q.end-q.start)*i/n);});
+ xs.sort((a,b)=>a-b);const nodes=xs.filter((x,i)=>!i||x-xs[i-1]>EPS),n=nodes.length,nd=2*n;
+ const K=Array.from({length:nd},()=>Array(nd).fill(0)),F=Array(nd).fill(0);
+ const EI=E*section.inertiaMm4,elements=[];
+ for(let e=0;e<n-1;e++){
+  const le=nodes[e+1]-nodes[e],k=EI/le**3;
+  const ke=[[12*k,6*le*k,-12*k,6*le*k],[6*le*k,4*le*le*k,-6*le*k,2*le*le*k],[-12*k,-6*le*k,12*k,-6*le*k],[6*le*k,2*le*le*k,-6*le*k,4*le*le*k]];
+  const ids=[2*e,2*e+1,2*e+2,2*e+3];
+  ids.forEach((r,i)=>ids.forEach((c,j)=>K[r][c]+=ke[i][j]));
+  const mid=(nodes[e]+nodes[e+1])/2;
+  const q=distributedLoads.reduce((sum,item)=>sum+(mid>=item.start-EPS&&mid<=item.end+EPS?item.intensity:0),0);
+  if(q){const fe=[q*le/2,q*le*le/12,q*le/2,-q*le*le/12];ids.forEach((id,i)=>F[id]+=fe[i]);}
+  elements.push({x1:nodes[e],x2:nodes[e+1],ids});
+ }
+ pointLoads.forEach(p=>{const i=nodes.findIndex(x=>Math.abs(x-p.x)<EPS);F[2*i]+=p.forceN;});
+ const fixed=[];supports.forEach(s=>{const i=nodes.findIndex(x=>Math.abs(x-s.x)<EPS);fixed.push(2*i);if(s.type==="fixed")fixed.push(2*i+1);});
+ const free=Array.from({length:nd},(_,i)=>i).filter(i=>!fixed.includes(i)),u=Array(nd).fill(0);
+ const uf=solveLinear(free.map(i=>free.map(j=>K[i][j])),free.map(i=>F[i]));free.forEach((id,i)=>u[id]=uf[i]);
+ const residual=K.map((row,i)=>row.reduce((sum,k,j)=>sum+k*u[j],0)-F[i]);
+ const reactions=supports.map(s=>{const i=nodes.findIndex(x=>Math.abs(x-s.x)<EPS);return {x:s.x,type:s.type,verticalN:-residual[2*i],momentNmm:s.type==="fixed"?-residual[2*i+1]:0};});
+ const distributedForceAt=(q,x)=>q.intensity*Math.max(0,Math.min(x,q.end)-q.start);
+ const distributedMomentAt=(q,x)=>{const a=q.start,b=Math.min(x,q.end);if(b<=a)return 0;return q.intensity*((x-a)**2-(x-b)**2)/2;};
+ const sampleXs=new Set(nodes);
+ for(let i=0;i<=300;i++)sampleXs.add(L*i/300);
+ const diagram=[...sampleXs].sort((a,b)=>a-b).map(x=>{
+  let shear=reactions.reduce((sum,r)=>sum+(r.x<=x+EPS?r.verticalN:0),0);
+  let moment=reactions.reduce((sum,r)=>sum+(r.x<=x+EPS?r.verticalN*(x-r.x):0),0);
+  pointLoads.forEach(p=>{if(p.x<=x+EPS){shear-=p.forceN;moment-=p.forceN*(x-p.x);}});
+  distributedLoads.forEach(q=>{shear-=distributedForceAt(q,x);moment-=distributedMomentAt(q,x);});
+  return {x,shearN:shear,momentNmm:moment};
+ });
+ const deflection=[];
+ elements.forEach(el=>{
+  const le=el.x2-el.x1,[i1,r1,i2,r2]=el.ids,[v1,t1,v2,t2]=[u[i1],u[r1],u[i2],u[r2]];
+  for(let j=0;j<=20;j++){
+   if(el.x1>0&&j===0)continue;
+   const z=j/20,z2=z*z,z3=z2*z;
+   const N1=1-3*z2+2*z3,N2=le*(z-2*z2+z3),N3=3*z2-2*z3,N4=le*(-z2+z3);
+   deflection.push({x:el.x1+z*le,deflectionMm:N1*v1+N2*t1+N3*v2+N4*t2});
+  }
+ });
+ const maxAbs=key=>diagram.reduce((best,p)=>Math.abs(p[key])>Math.abs(best[key])?p:best,diagram[0]);
+ const maxMomentPoint=maxAbs("momentNmm"),maxShearPoint=maxAbs("shearN"),maxDeflectionPoint=deflection.reduce((best,p)=>Math.abs(p.deflectionMm)>Math.abs(best.deflectionMm)?p:best,deflection[0]);
+ const maxMomentNmm=Math.abs(maxMomentPoint.momentNmm),maxDeflectionMm=Math.abs(maxDeflectionPoint.deflectionMm),bendingStressMPa=maxMomentNmm/section.sectionModulusMm3,allowableStressMPa=Sy/FS,allowableDeflectionMm=L/limit;
+ const stressPass=bendingStressMPa<=allowableStressMPa+1e-9,deflectionPass=maxDeflectionMm<=allowableDeflectionMm+1e-9,overallPass=stressPass&&deflectionPass;
+ const totalApplied=pointLoads.reduce((s,p)=>s+p.forceN,0)+distributedLoads.reduce((s,q)=>s+q.intensity*(q.end-q.start),0);
+ const totalReaction=reactions.reduce((s,r)=>s+r.verticalN,0);
+ const warnings=["Verificación elástica de flexión y deflexión solamente. No equivale a diseño completo conforme a AISC, CISC, Eurocódigo u otra norma.","No se evalúan pandeo lateral-torsional, pandeo local, cortante, aplastamiento del alma, conexiones, vibración, fatiga ni cargas sísmicas.","La sección I idealizada no incluye radios de laminación; para perfiles comerciales introduce Ix y Sx de la ficha del fabricante o catálogo."];
+ if(section.type==="custom")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
+ return {
+  section,geometry:{lengthMm:L,elasticModulusMPa:E,yieldStrengthMPa:Sy,targetSafetyFactor:FS,deflectionLimit:limit,allowableDeflectionMm},
+  reactions,diagram,deflection,loads:{pointCount:pointLoads.length,distributedCount:distributedLoads.length,totalAppliedN:totalApplied,totalReactionN:totalReaction,equilibriumErrorN:totalReaction-totalApplied},
+  performance:{maxMomentNmm,maxMomentKNm:maxMomentNmm/1e6,maxMomentPositionMm:maxMomentPoint.x,maxShearN:Math.abs(maxShearPoint.shearN),maxShearPositionMm:maxShearPoint.x,maxDeflectionMm,maxDeflectionPositionMm:maxDeflectionPoint.x,bendingStressMPa,allowableStressMPa,stressSafetyFactor:bendingStressMPa>0?Sy/bendingStressMPa:Infinity},
+  checks:{stressPass,deflectionPass,overallPass},warnings,status:overallPass?"CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL":"NO CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL"
+ };
+}
