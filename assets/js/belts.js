@@ -1,4 +1,4 @@
-import {calculateVBeltDrive} from './belts.mjs';
+import {calculateVBeltDrive,centerDistanceFromBeltLength} from './belts.mjs';
 import {getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from './belts-catalog.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountBelts(root,notify=()=>{}){
@@ -97,7 +97,7 @@ export function mountBelts(root,notify=()=>{}){
  $('#btManufacturer').addEventListener('change',fillSeries,{signal});
  $('#btSeries').addEventListener('change',fillProfiles,{signal});
  $('#btProfile').addEventListener('change',fillProducts,{signal});
- $('#btProduct').addEventListener('change',()=>{const p=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value).find(x=>x.part===$('#btProduct').value);$('#btProductDetail').innerHTML=p?'<b>'+p.part+' · Gates Hi-Power II</b><br>Número de producto: '+p.productNumber+'<br>Longitud interior: '+p.insideLengthMm+' mm · efectiva: '+p.effectiveLengthMm+' mm · exterior: '+p.outsideLengthMm+' mm<br><a href="'+p.url+'" target="_blank" rel="noopener">Ficha oficial del fabricante</a>':'';},{signal});
+ $('#btProduct').addEventListener('change',()=>{const p=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value).find(x=>x.part===$('#btProduct').value);$('#btProductDetail').innerHTML=p?'<b>'+p.part+' · Gates Hi-Power II</b><br>Número de producto: '+p.productNumber+'<br>Longitud interior: '+p.insideLengthMm+' mm · datum: '+p.datumLengthMm.toFixed(2)+' mm · efectiva: '+p.effectiveLengthMm+' mm · exterior: '+p.outsideLengthMm+' mm<br><small>'+p.datumSource+'</small><br><a href="'+p.url+'" target="_blank" rel="noopener">Ficha oficial del fabricante</a>':'';},{signal});
  function setMode(next){mode=next;$('#beltGuided').classList.toggle('active',mode==='guided');$('#beltAdvanced').classList.toggle('active',mode==='advanced');$('#beltAdvancedFields').hidden=mode!=='advanced';}
  $('#beltGuided').addEventListener('click',()=>setMode('guided'),{signal});
  $('#beltAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
@@ -108,6 +108,8 @@ export function mountBelts(root,notify=()=>{}){
    const result=calculateVBeltDrive({powerKW:$('#btPower').value,inputRPM:$('#btRPM').value,smallDatumMm:$('#btSmall').value,largeDatumMm:$('#btLarge').value,centerDistanceMm:$('#btCenter').value,beltLengthMm:mode==='advanced'?$('#btLength').value:'',serviceFactor,beltCount,ratedPowerPerBeltKW:mode==='advanced'?$('#btRating').value:'',ratingSource:mode==='advanced'?$('#btSource').value:'',minimumSheaveMm:getVBeltMinimumSheave($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value)?.diameterMm??''});
    drawBeltDiagram(result.geometry.smallDatumMm,result.geometry.largeDatumMm);
    const profile=$('#btProfile').value,manufacturer=$('#btManufacturer').selectedOptions[0].textContent,series=$('#btSeries').selectedOptions[0].textContent,product=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,profile).find(x=>x.part===$('#btProduct').value),part=product?.part||$('#btPart').value.trim();
+   const productCenterMm=product?centerDistanceFromBeltLength(product.datumLengthMm,result.geometry.smallDatumMm,result.geometry.largeDatumMm):null;
+   const productLengthDeltaMm=product?result.geometry.beltLengthMm-product.datumLengthMm:null;
    const capacity=result.capacity.capacityEvaluable?result.capacity.passes?'CUMPLE':'NO CUMPLE':'NO EVALUABLE';
    const state=result.capacity.capacityEvaluable?(result.capacity.passes?'good':'bad'):'warn';
    $('#beltResult').innerHTML=`
@@ -120,7 +122,7 @@ export function mountBelts(root,notify=()=>{}){
     <div><span>Distancia entre centros</span><b>${fmt(result.geometry.centerDistanceMm)} mm</b></div>
     <div><span>Ángulo de contacto menor</span><b>${fmt(result.geometry.wrapSmallDeg,1)}°</b></div>
     <div><span>Diámetro mínimo recomendado</span><b>${result.sheave.minimumRecommendedMm===null?"NO DOCUMENTADO":fmt(result.sheave.minimumRecommendedMm)+" mm · "+(result.sheave.passes?"CUMPLE":"NO CUMPLE")}</b></div>
-    ${product?`<div><span>Longitud efectiva comercial · ficha Gates</span><b>${fmt(product.effectiveLengthMm)} mm · ${product.part}</b><small>Dato independiente; no se convierte automáticamente a longitud datum ni modifica los centros.</small></div>`:""}
+    ${product?`<div><span>Longitud datum de catálogo Gates</span><b>${fmt(product.datumLengthMm)} mm · ${product.part}</b><small>Fuente: ${product.datumSource}.</small></div><div><span>Diferencia vs. longitud geométrica</span><b>${productLengthDeltaMm>=0?"+":""}${fmt(productLengthDeltaMm)} mm</b><small>Comparación nominal; no representa tolerancia dimensional.</small></div><div><span>Centros teóricos para ${product.part}</span><b>${fmt(productCenterMm)} mm</b><small>Distancia calculada usando la longitud datum de catálogo y los diámetros actuales.</small></div><div><span>Longitud efectiva comercial · ficha Gates</span><b>${fmt(product.effectiveLengthMm)} mm · ${product.part}</b><small>Medida publicada por separado; no se usa en la ecuación datum.</small></div>`:""}
     <div><span>Velocidad de banda</span><b>${fmt(result.kinematics.beltSpeed,2)} m/s</b></div>
     <div><span>Fuerza tangencial ideal</span><b>${fmt(result.loads.tangentialForce,1)} N</b></div>
     <div><span>Par de entrada</span><b>${fmt(result.kinematics.torqueInput)} N·m</b></div>
