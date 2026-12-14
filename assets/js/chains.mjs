@@ -57,6 +57,10 @@ export function calculateRollerChainDrive(input){
  const nominalMeasuredLength=positive(input.measuredLinks??100,"Número de pasos medidos")*pitchMm;
  const elongationPercent=chainElongation===null?null:(chainElongation-nominalMeasuredLength)/nominalMeasuredLength*100;
  if(chainElongation!==null&&chainElongation<nominalMeasuredLength)throw new Error("La longitud medida no puede ser menor que la longitud nominal de los pasos indicados.");
+ const allowedWearPercent=input.maxElongationPercent===""||input.maxElongationPercent==null?null:positive(input.maxElongationPercent,"Límite de elongación del fabricante");
+ const wearSource=String(input.wearSource??"").trim();
+ const wearEvaluable=elongationPercent!==null&&allowedWearPercent!==null&&wearSource.length>0;
+ const wearPass=wearEvaluable?elongationPercent<=allowedWearPercent:null;
  const warnings=[];
  if(z1<15)warnings.push("El piñón tiene menos de 15 dientes; aumenta la articulación y la variación poligonal. Revisa el criterio del fabricante y la aplicación.");
  if(z2>120)warnings.push("La catarina grande supera 120 dientes; revisa dimensiones, desgaste y recomendaciones del fabricante.");
@@ -64,15 +68,17 @@ export function calculateRollerChainDrive(input){
  if(selectedLinks%2!==0)warnings.push("Se requiere un eslabón acodado: la capacidad puede reducirse; esta versión evita recomendarlo y redondea a pasos pares.");
  if(capacityEvaluable&&!capacityPass)warnings.push("La potencia de diseño supera la potencia admisible de catálogo introducida.");
  if(!capacityEvaluable)warnings.push("Capacidad de transmisión NO EVALUABLE: falta potencia admisible de fabricante para la referencia, número de hileras, dientes, rpm y lubricación seleccionados, además de su fuente.");
- if(elongationPercent!==null)warnings.push("La elongación se calcula geométricamente; no se emite CUMPLE/NO CUMPLE porque el límite de desgaste depende de la aplicación y del fabricante.");
+ if(elongationPercent!==null&&!wearEvaluable)warnings.push("Desgaste NO EVALUABLE: captura límite de elongación permitido y referencia específica de fabricante/aplicación.");
+ if(wearPass===false)warnings.push("NO CUMPLE · La elongación medida supera el límite de desgaste documentado; revisar reemplazo de cadena/catarinas.");
+ if(wearPass===true)warnings.push("Elongación medida dentro del límite introducido por el usuario; no evalúa fisuras, rigidez de articulaciones, fatiga, lubricación ni resistencia residual.");
  return {
   geometry:{ratio,pitchMm,smallTeeth:z1,largeTeeth:z2,pitchDiameter1,pitchDiameter2,theoreticalLinks,selectedLinks,actualCenterDistance,centerAdjustment,centerDistanceInput:centerInput},
   kinematics:{inputRPM,outputRPM,chainSpeed,torqueInput,torqueOutput},
   loads:{tangentialForce,designPowerKW,serviceFactor,strands},
   capacity:{ratedPowerKW:ratedPower,capacityEvaluable,passes:capacityPass,ratingSource:String(input.ratingSource??"").trim()},
-  wear:{measuredLengthMm:chainElongation,measuredLinks:chainElongation===null?null:positive(input.measuredLinks??100,"Pasos medidos"),elongationPercent},
-  checks:{geometry:true,capacity:capacityPass,wear:null},
+  wear:{measuredLengthMm:chainElongation,measuredLinks:chainElongation===null?null:positive(input.measuredLinks??100,"Pasos medidos"),elongationPercent,allowedWearPercent,wearSource,evaluable:wearEvaluable,passes:wearPass},
+  checks:{geometry:true,capacity:capacityPass,wear:wearPass},
   warnings,
-  conclusion:capacityEvaluable?(capacityPass?"CAPACIDAD CUMPLE":"CAPACIDAD NO CUMPLE"):"GEOMETRÍA CALCULADA · CAPACIDAD NO EVALUABLE"
+  conclusion:wearPass===false?"NO CUMPLE · DESGASTE DE CADENA":capacityEvaluable?(capacityPass?"CAPACIDAD CUMPLE":"CAPACIDAD NO CUMPLE"):"GEOMETRÍA CALCULADA · CAPACIDAD NO EVALUABLE"
  };
 }
