@@ -94,7 +94,7 @@ export function calculateVBeltDrive(input){
  const catalogProduct=catalogProducts[input.catalogPart];
  const catalogCenterDistance=catalogProduct?centerDistanceFromBeltLength(catalogProduct.datumLengthMm,smallDatumMm,largeDatumMm):null;
  const catalogLengthCompatible=catalogProduct?Math.abs(centerDistanceMm-catalogCenterDistance)<=8.89:null;
- const catalogRating=input.catalogPart&&input.catalogProfile?calculateGatesHiPowerIIRating({profile:input.catalogProfile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM,datumLengthMm:catalogProduct?.datumLengthMm,lengthCorrectionFactor:catalogProduct?.lengthCorrectionFactor}):null;
+ const catalogRating=input.catalogPart&&input.catalogProfile==="A"?calculateGatesHiPowerIIRating({profile:input.catalogProfile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM,datumLengthMm:catalogProduct?.datumLengthMm,lengthCorrectionFactor:catalogProduct?.lengthCorrectionFactor}):null;
  const manualRating=optionalPositive(input.ratedPowerPerBeltKW,"Potencia admisible corregida por banda");
  const ratedPerBelt=catalogRating?.evaluable?catalogRating.ratedKWPerBelt:manualRating;
  const ratingSource=String(input.ratingSource??catalogRating?.source??"").trim();
