@@ -11,6 +11,7 @@ test("rectangular cross-section exact inertia and Euler independent from ASD str
  const Fcr=250/Fe<=2.25?Math.pow(.658,250/Fe)*250:.877*Fe;
  near(r.result.allowableKN,Fcr*A/1000/1.67);
  assert.equal(r.result.passes,true);assert.equal(r.input.K,1);
+ assert.equal(r.result.axis,"X / Y · capacidad idéntica");
  assert.ok(r.warnings.some(x=>x.includes("pandeo local")));
 });
 test("overload fails, zero load has no ratio and no negative sign",()=>{
