@@ -4,9 +4,13 @@ on:
     paths:
       - "assets/js/mechanisms.mjs"
       - "assets/js/mechanisms.js"
+      - "assets/js/mechanisms-hub.js"
+      - "assets/js/fourbar.js"
+      - "assets/js/fourbar.mjs"
       - "assets/js/app.js"
       - "assets/js/data.js"
       - "tests/mechanisms.test.mjs"
+      - "tests/fourbar.test.mjs"
       - "sw.js"
       - ".github/workflows/validate-mechanisms.yml"
   pull_request:
@@ -29,7 +33,7 @@ jobs:
           for file in assets/js/*.js assets/js/*.mjs; do
             node --input-type=module --check < "$file"
           done
-      - name: Comprobar cinemática de biela-manivela
-        run: node --test tests/mechanisms.test.mjs
+      - name: Comprobar cinemática de biela-manivela y cuatro barras
+        run: node --test tests/mechanisms.test.mjs tests/fourbar.test.mjs
       - name: Comprobar regresiones de vigas y soldaduras
         run: node --test tests/beams.test.mjs tests/welds.test.mjs
