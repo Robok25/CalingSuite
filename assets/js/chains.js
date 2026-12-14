@@ -15,7 +15,7 @@ export function mountChains(root,notify=()=>{}){
  <div class="section-head"><h2>Selección de cadena</h2><small>CATÁLOGO INICIAL</small></div>
  <div class="field-grid bearing-fields chain-catalog-fields">
   <label>Fabricante <span>CATÁLOGO / MANUAL</span><select id="chManufacturer"><option value="manual" selected>Manual / otro fabricante</option><option value="tsubaki">Tsubaki</option></select></label>
-  <label id="chFamilyWrap" hidden>Norma / familia <span>ESTÁNDAR</span><select id="chFamily"><option value="bs-din" selected>BS / DIN · serie B</option><option value="ansi">ANSI</option></select></label>
+  <label id="chFamilyWrap" hidden>Norma / familia <span>ESTÁNDAR</span><select id="chFamily"><option value="bs-din" selected>BS / DIN · GT4 Winner</option><option value="ansi">ANSI · G8</option></select></label>
   <label id="chModelWrap" hidden>Modelo de cadena <span>REFERENCIA AUTOMÁTICA</span><select id="chModel"></select></label>
   <label>Lubricación <span>CONFIRMAR EN INSTALACIÓN</span><select id="chLubrication"><option value="">Por definir</option><option value="AI">AI · manual</option><option value="AII">AII · goteo</option><option value="B">B · baño / disco</option><option value="C">C · forzada</option></select></label>
  </div>
