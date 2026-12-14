@@ -63,3 +63,21 @@ test("reject negative compression, invalid geometry, K and zero E/Fy",()=>{
  assert.throws(()=>analyzeColumn({...base,section:"xyz"}),/sección/);
  assert.throws(()=>analyzeColumn({...base,omega:.9}),/inferior/);
 });
+
+test("distinct K factors by buckling axis change only that axis and governing capacity",()=>{
+ const input={lengthMm:2000,EMPa:200000,FyMPa:250,loadKN:50,omega:1.67,support:"pinned",section:"rectangle",widthMm:50,heightMm:100};
+ const nominal=analyzeColumn({...input,K:1}),unbraced=analyzeColumn({...input,K:1,Kx:1,Ky:2});
+ const x0=nominal.axes.find(a=>a.axis==="X"),x1=unbraced.axes.find(a=>a.axis==="X");
+ const y0=nominal.axes.find(a=>a.axis==="Y"),y1=unbraced.axes.find(a=>a.axis==="Y");
+ assert.ok(Math.abs(x0.eulerKN-x1.eulerKN)<1e-9);
+ assert.ok(Math.abs(y1.eulerKN-y0.eulerKN/4)<1e-7);
+ assert.ok(Math.abs(y1.slenderness-y0.slenderness*2)<1e-8);
+ assert.ok(unbraced.result.allowableKN<nominal.result.allowableKN);
+ assert.equal(unbraced.geometry.effectiveLengthXmm,2000);
+ assert.equal(unbraced.geometry.effectiveLengthYmm,4000);
+});
+test("invalid independent effective K factors are rejected",()=>{
+ const input={lengthMm:1000,EMPa:200000,FyMPa:250,loadKN:50,omega:1.67,support:"pinned",section:"rectangle",widthMm:50,heightMm:50};
+ assert.throws(()=>analyzeColumn({...input,Kx:0}),/Kx/);
+ assert.throws(()=>analyzeColumn({...input,Ky:11}),/fuera del rango/);
+});
