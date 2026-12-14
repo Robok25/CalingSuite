@@ -2,6 +2,8 @@ import {analyzeBeam} from "./beams.mjs";
 import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
+// Los input[type=number] requieren punto decimal y nunca separadores de miles.
+const inputNum=(v,d=3)=>Number.isFinite(Number(v))?String(Number(Number(v).toFixed(d))):"";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function mountBeams(root,notify=()=>{}){
  root._beamsController?.abort();const controller=new AbortController(),signal=controller.signal;root._beamsController=controller;
@@ -87,22 +89,22 @@ export function mountBeams(root,notify=()=>{}){
   }
  }
  function renderSupports(){
-  $("#bmSupports").innerHTML=supports.map((s,i)=>`<div class="beam-row"><label>Apoyo ${i+1} · X (${unit})<input type="number" min="0" step="any" data-bmsupport="${i}" value="${fmt(fromMM(s.x),2)}"></label><label>Condición<select data-bmstype="${i}"><option value="simple" ${s.type==="simple"?"selected":""}>Simple · giro libre</option><option value="fixed" ${s.type==="fixed"?"selected":""}>Empotrado · giro restringido</option></select></label><button type="button" class="remove-btn" data-bmremove-support="${i}">×</button></div>`).join("");
+  $("#bmSupports").innerHTML=supports.map((s,i)=>`<div class="beam-row"><label>Apoyo ${i+1} · X (${unit})<input type="number" min="0" step="any" data-bmsupport="${i}" value="${inputNum(fromMM(s.x))}"></label><label>Condición<select data-bmstype="${i}"><option value="simple" ${s.type==="simple"?"selected":""}>Simple · giro libre</option><option value="fixed" ${s.type==="fixed"?"selected":""}>Empotrado · giro restringido</option></select></label><button type="button" class="remove-btn" data-bmremove-support="${i}">×</button></div>`).join("");
  }
  function renderPoints(){
-  $("#bmPoints").innerHTML=points.map((p,i)=>`<div class="beam-row beam-load-row"><label>Posición X (${unit})<input type="number" min="0" step="any" data-bmpoint-x="${i}" value="${fmt(fromMM(p.x),2)}"></label><label>Fuerza hacia abajo (kN)<input type="number" step="any" data-bmpoint-f="${i}" value="${p.forceKN}"></label><button type="button" class="remove-btn" data-bmremove-point="${i}">×</button></div>`).join("");
+  $("#bmPoints").innerHTML=points.map((p,i)=>`<div class="beam-row beam-load-row"><label>Posición X (${unit})<input type="number" min="0" step="any" data-bmpoint-x="${i}" value="${inputNum(fromMM(p.x))}"></label><label>Fuerza hacia abajo (kN)<input type="number" step="any" data-bmpoint-f="${i}" value="${p.forceKN}"></label><button type="button" class="remove-btn" data-bmremove-point="${i}">×</button></div>`).join("");
  }
  function renderDistributed(){
-  $("#bmDistributed").innerHTML=distributed.map((q,i)=>`<div class="beam-row beam-dist-row"><label>Desde X (${unit})<input type="number" min="0" step="any" data-bmdist-start="${i}" value="${fmt(fromMM(q.start),2)}"></label><label>Hasta X (${unit})<input type="number" min="0" step="any" data-bmdist-end="${i}" value="${fmt(fromMM(q.end),2)}"></label><label>Intensidad (kN/m)<input type="number" step="any" data-bmdist-q="${i}" value="${q.intensityKNm}"></label><button type="button" class="remove-btn" data-bmremove-dist="${i}">×</button></div>`).join("");
+  $("#bmDistributed").innerHTML=distributed.map((q,i)=>`<div class="beam-row beam-dist-row"><label>Desde X (${unit})<input type="number" min="0" step="any" data-bmdist-start="${i}" value="${inputNum(fromMM(q.start))}"></label><label>Hasta X (${unit})<input type="number" min="0" step="any" data-bmdist-end="${i}" value="${inputNum(fromMM(q.end))}"></label><label>Intensidad (kN/m)<input type="number" step="any" data-bmdist-q="${i}" value="${q.intensityKNm}"></label><button type="button" class="remove-btn" data-bmremove-dist="${i}">×</button></div>`).join("");
  }
  function syncRows(){
   root.querySelectorAll("[data-bmsupport]").forEach(el=>supports[+el.dataset.bmsupport].x=el.value===""?NaN:toMM(el.value));
   root.querySelectorAll("[data-bmstype]").forEach(el=>supports[+el.dataset.bmstype].type=el.value);
   root.querySelectorAll("[data-bmpoint-x]").forEach(el=>points[+el.dataset.bmpointX].x=el.value===""?NaN:toMM(el.value));
-  root.querySelectorAll("[data-bmpoint-f]").forEach(el=>points[+el.dataset.bmpointF].forceKN=Number(el.value));
+  root.querySelectorAll("[data-bmpoint-f]").forEach(el=>points[+el.dataset.bmpointF].forceKN=el.value===""?NaN:Number(el.value));
   root.querySelectorAll("[data-bmdist-start]").forEach(el=>distributed[+el.dataset.bmdistStart].start=el.value===""?NaN:toMM(el.value));
   root.querySelectorAll("[data-bmdist-end]").forEach(el=>distributed[+el.dataset.bmdistEnd].end=el.value===""?NaN:toMM(el.value));
-  root.querySelectorAll("[data-bmdist-q]").forEach(el=>distributed[+el.dataset.bmdistQ].intensityKNm=Number(el.value));
+  root.querySelectorAll("[data-bmdist-q]").forEach(el=>distributed[+el.dataset.bmdistQ].intensityKNm=el.value===""?NaN:Number(el.value));
  }
  function saveSection(type){
   sectionState[type]??={...sectionDefaults[type]};
@@ -201,8 +203,9 @@ export function mountBeams(root,notify=()=>{}){
  $("#bmAdvanced").addEventListener("click",()=>{readSection();mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;renderSectionFields();});
  $("#bmMM").addEventListener("click",()=>changeUnit("mm"));$("#bmIN").addEventListener("click",()=>changeUnit("in"));
  function changeUnit(next){
-  if(next===unit)return;readSection();const factor=unit==="mm"?1/25.4:25.4;unit=next;
-  root.querySelectorAll("[data-length]").forEach(el=>{if(el.value!=="")el.value=fmt(Number(el.value)*factor,3);});
+  if(next===unit)return;syncRows();readSection();const factor=unit==="mm"?1/25.4:25.4;unit=next;
+  const lengthInput=$("#bmLength");if(lengthInput.value!=="")lengthInput.value=inputNum(Number(lengthInput.value)*factor,6);
+  renderSectionFields();
   root.querySelectorAll(".beam-unit").forEach(el=>el.textContent=unit);
   $("#bmMM").classList.toggle("active",unit==="mm");$("#bmIN").classList.toggle("active",unit==="in");
   renderSupports();renderPoints();renderDistributed();renderDiagram();invalidate();
