@@ -1,0 +1,80 @@
+# Módulo 05 · Cadenas de transmisión
+
+**Estado:** implementado en primera versión; pendiente validación funcional conjunta en la PWA.  
+**Modelo:** `roller-chain-drive-v1`  
+**Alcance:** transmisión de potencia por cadena de rodillos de paso corto entre dos catarinas, ejes paralelos, operación continua y geometría idealizada.
+
+## 1. Objetivo y límites
+
+El módulo calcula geometría y cinemática de una transmisión de cadena. La verificación de capacidad requiere potencia admisible publicada por el fabricante para la referencia, número de hileras, velocidad del piñón, dientes y lubricación aplicables. El motor no infiere capacidad a partir de resistencia última a tracción.
+
+No se declara conformidad integral con ISO 606 ni ASME B29.1: esas normas respaldan características dimensionales y mecánicas de cadenas/catarinas, pero la selección de potencia debe seguir la tabla y procedimiento del fabricante.
+
+## 2. Entradas y procedencia
+
+- Potencia transmitida, velocidad de entrada, paso de cadena, dientes de ambas catarinas y distancia entre centros: datos introducidos.
+- Factor de servicio: propuesta seleccionable en Guiado (1.00 suave, 1.30 moderado, 1.50 alto) y editable en Avanzado. Los valores son una simplificación orientativa de la tabla general Tsubaki para motor/turbina; deben confirmarse con la tabla específica de la aplicación.
+- Número de hileras: introducido. No se aplica un multiplicador universal de capacidad por hileras.
+- Potencia admisible: dato de fabricante introducido con referencia obligatoria. La referencia debe identificar serie/tamaño, número de hileras, dientes, rpm y lubricación.
+- Longitud medida y número de pasos medidos: opcionales, introducidos; la elongación es informativa y no tiene criterio de aceptación universal.
+
+## 3. Ecuaciones
+
+Con paso (p), número de dientes (z), velocidad (n), distancia entre centros (C), potencia (P):
+
+- Diámetro primitivo: (d=p/\sin(\pi/z)).
+- Relación: (i=z_2/z_1=n_1/n_2).
+- Velocidad de cadena: (v=p z_1 n_1/60), usando (p) en metros y (v) en m/s.
+- Par: (T=9550P/n), con P en kW, n en rpm y T en N·m.
+- Fuerza tangencial transmitida: (F_t=1000P/v), con P en kW y v en m/s.
+- Longitud aproximada en pasos: (L_p=2C/p+(z_1+z_2)/2+((z_2-z_1)^2/(4\pi^2))(p/C)).
+- Longitud comercial de predimensionamiento: redondeo hacia arriba al siguiente número par de pasos. Se invierte la ecuación de longitud para recalcular la distancia entre centros compatible con la longitud seleccionada.
+- Potencia de diseño: (P_d=P K_s). Solo se compara con la potencia admisible de catálogo correspondiente a las condiciones declaradas.
+
+La ecuación de longitud es una aproximación geométrica de transmisión abierta de dos catarinas; no incluye tensor, guía, flecha de cadena, ajuste de montaje ni tolerancias de fabricante.
+
+## 4. Criterios de evaluación
+
+- Geometría: calculable con entradas físicas válidas.
+- Capacidad: evaluable únicamente con potencia admisible de fabricante y fuente trazable. Si falta, estado **NO EVALUABLE**.
+- Si (P_dleq P_{adm}), la comparación de capacidad introducida resulta **CUMPLE** dentro de ese dato y alcance; si no, **NO CUMPLE**.
+- El módulo no declara aceptación integral de la transmisión por una comparación aislada de potencia.
+
+## 5. Hipótesis y limitaciones
+
+- Dos catarinas, cadena abierta, ejes paralelos, alineados, sin tensor ni guía.
+- Paso corto de cadena de rodillos; la selección final debe verificar serie/estándar compatible (ANSI/ASME o ISO/DIN), dimensiones de catarina, ancho y tipo de eslabón.
+- La fuerza tangencial es la diferencia ideal de tensiones de ramales para transmitir potencia; no es la carga radial total del eje ni incluye tensión de ramal flojo, peso propio, pretensión o dinámica.
+- No se calculan fatiga detallada, presión de articulación, desgaste de bujes, lubricación, temperatura, corrosión, vibración, cargas de arranque/frenado, cargas laterales, desalineación, guardas ni seguridad de máquina.
+- Eslabones acodados y reducciones de capacidad por conectores especiales quedan fuera del alcance; se redondea a pasos pares.
+- El número de hileras se registra, pero no se convierte en un multiplicador genérico de capacidad.
+- La elongación de desgaste se informa, pero no se califica sin el límite de inspección aplicable del fabricante y de la aplicación.
+
+## 6. Fuentes
+
+1. ISO, **ISO 606:2015**, *Short-pitch transmission precision roller and bush chains, attachments and associated chain sprockets*, 4.ª edición, agosto 2015; confirmada en 2021. Alcance: dimensiones, tolerancias, medición de longitud, precarga, resistencia mínima a tracción y resistencia dinámica. https://www.iso.org/standard/61232.html
+2. ASME, **ASME B29.1-2011 (R2022)**, *Precision Power Transmission Roller Chains, Attachments, and Sprockets*. Alcance: dimensiones generales, tolerancias, intercambiabilidad y geometría de dientes de catarina. https://www.asme.org/codes-standards/find-codes-standards/precision-power-transmission-roller-chains-attachments-and-sprockets
+3. Tsubakimoto Chain, **Drive Chain & Sprockets, ver. 2**, catálogo técnico. Tablas de potencia admisible por serie, dientes y rpm, condiciones de lubricación y procedimientos de selección. https://tt-net.tsubakimoto.co.jp/lib/catalog/C_CDC_EN/book/data/all_page.pdf
+4. Tsubakimoto Chain, *General Selection Method for Roller Chain Selection*. Condiciones de selección, factor de servicio, potencia de diseño, dientes y comprobación con tablas de capacidad. https://en.tt-net.tsubakimoto.co.jp/tecs/engd/cdc/engd_cdc_sen_ipn.asp
+5. Tsubakimoto Chain, *Chain elongation inspection*. Método de medición y consideraciones de desgaste. https://en.tt-net.tsubakimoto.co.jp/tecs/engd/cdc/engd_cdc_tri_tkn.asp
+
+## 7. Validación
+
+Caso reproducible base:
+- P = 2.2 kW; n1 = 1450 rpm; p = 12.7 mm; z1 = 19; z2 = 57; C = 500 mm; Ks = 1.30.
+- Relación = 3.000; n2 = 483.333 rpm.
+- Diámetros primitivos = 77.1593 mm y 230.5412 mm.
+- Velocidad de cadena = 5.83142 m/s.
+- Par de entrada = 14.4897 N·m; par de salida ideal = 43.4690 N·m.
+- Fuerza tangencial ideal = 377.267 N.
+- Longitud geométrica = 117.669 pasos; selección par = 118 pasos (1498.6 mm).
+- Distancia entre centros recalculada = 502.125 mm.
+- Potencia de diseño = 2.86 kW. Sin tabla de fabricante trazable, capacidad = **NO EVALUABLE**.
+
+Las pruebas automatizadas comparan los resultados con expresiones independientes, verifican cierre de potencia/par/fuerza, longitud inversa, redondeo de pasos, capacidad trazable, desgaste informativo y entradas inválidas.
+
+## 8. Estado de aceptación
+
+- Implementado: pendiente confirmación de CI y despliegue.
+- Validado técnicamente: pendiente ejecución de pruebas automatizadas en GitHub Actions.
+- Aceptado conjuntamente: pendiente prueba del usuario en la PWA.
