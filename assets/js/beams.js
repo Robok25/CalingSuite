@@ -62,7 +62,7 @@ export function mountBeams(root,notify=()=>{}){
    custom:[["Peralte total h","depthMm"],["Inercia Ix","inertiaMm4","mm⁴"],["Módulo Sx","sectionModulusMm3","mm³"],["Área A (opcional)","areaMm2","mm²"],["Referencia del perfil","customLabel","text"]]
   }[type];
   sectionState[type]??={...sectionDefaults[type]};
-  $("#bmSectionFields").innerHTML=fields.map(([label,key,unitLabel])=>`<label>${label} <span>${unitLabel||((key==="inertiaMm4"||key==="sectionModulusMm3"||key==="areaMm2")?"PROPIEDAD DE CATÁLOGO":unit)}</span><input ${unitLabel==="text"?'type="text"':"type=\"number\""} id="bmSec_${key}" ${["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"].includes(key)?"data-length":""} step="any" value="${esc(sectionState[type][key]??"")}" ${unitLabel==="text"?'':'min="0"'}></label>`).join("");
+  $("#bmSectionFields").innerHTML=fields.map(([label,key,unitLabel])=>`<label>${label} <span>${unitLabel||((key==="inertiaMm4"||key==="sectionModulusMm3"||key==="areaMm2")?"PROPIEDAD DE CATÁLOGO":unit)}</span><input ${unitLabel==="text"?'type="text"':"type=\"number\""} id="bmSec_${key}" ${["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"].includes(key)?"data-length":""} step="any" value="${esc((["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"].includes(key)?fromMM(sectionState[type][key]??0):sectionState[type][key])??"")}" ${unitLabel==="text"?'':'min="0"'}></label>`).join("");
   if(type==="custom")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Ix y Sx deben corresponder al eje fuerte o débil que realmente trabaja. Las propiedades no se deducen del nombre del perfil.</p>');
  }
  function renderSupports(){
@@ -130,7 +130,7 @@ export function mountBeams(root,notify=()=>{}){
  $("#bmAdvanced").addEventListener("click",()=>{mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;});
  $("#bmMM").addEventListener("click",()=>changeUnit("mm"));$("#bmIN").addEventListener("click",()=>changeUnit("in"));
  function changeUnit(next){
-  if(next===unit)return;const factor=unit==="mm"?1/25.4:25.4;unit=next;
+  if(next===unit)return;readSection();const factor=unit==="mm"?1/25.4:25.4;unit=next;
   root.querySelectorAll("[data-length]").forEach(el=>{if(el.value!=="")el.value=fmt(Number(el.value)*factor,3);});
   root.querySelectorAll(".beam-unit").forEach(el=>el.textContent=unit);
   $("#bmMM").classList.toggle("active",unit==="mm");$("#bmIN").classList.toggle("active",unit==="in");
