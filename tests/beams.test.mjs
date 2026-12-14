@@ -26,6 +26,9 @@ test("cantilever with end load: fixed reaction and classic deflection",()=>{
  assert.ok(Math.abs(r.reactions[0].verticalN-2000)<1e-5);
  assert.ok(Math.abs(r.reactions[0].momentNmm-6000000)<1e-3);
  assert.ok(Math.abs(r.performance.maxMomentKNm-6)<1e-6);
+ assert.ok(Math.abs(r.performance.maxMomentPositionMm)<1e-7,"El momento máximo de un voladizo ocurre en el empotramiento");
+ assert.ok(Math.abs(r.diagram[0].momentNmm+6000000)<1e-3,"El diagrama debe incluir el momento del empotramiento");
+ assert.ok(Math.abs(r.diagram.at(-1).momentNmm)<1e-3,"El momento en el extremo libre es cero");
  assert.ok(Math.abs(r.performance.maxDeflectionMm-(2000*3000**3/(3*200000*I)))<1e-5);
 });
 test("section formulas for idealized I, tube and circular sections",()=>{
