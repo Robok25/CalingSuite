@@ -5,7 +5,7 @@ const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,max
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function mountBeams(root,notify=()=>{}){
  root._beamsController?.abort();const controller=new AbortController(),signal=controller.signal;root._beamsController=controller;
- let mode="guided",unit="mm",lastResult=null;
+ let mode="guided",unit="mm",lastResult=null,lastMaterialSelection="a36";
  let supports=[{x:0,type:"simple"},{x:3000,type:"simple"}],points=[{x:1500,forceKN:10}],distributed=[];
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ESTRUCTURAS</div><h1 class="view-title">Vigas y perfiles estructurales</h1><p class="view-copy">Análisis de vigas mediante elementos finitos de Euler–Bernoulli, con cargas puntuales, distribuidas y apoyos simples o empotrados.</p></div><span class="banner-tag">MÓDULO 08</span></div>
@@ -155,7 +155,7 @@ export function mountBeams(root,notify=()=>{}){
   bmLimit:{title:"Límite de deflexión",body:"Relación entre la luz y la deflexión permitida. El valor adecuado depende del uso, acabados, equipos y especificación del proyecto."}
  });
  renderSectionFields();renderSupports();renderPoints();renderDistributed();renderDiagram();
- $("#bmMaterial").addEventListener("change",()=>{const m=$("#bmMaterial").value;if(m==="a36"){$("#bmE").value=200;$("#bmFy").value=250;}else if(m==="a572"||m==="a992"){$("#bmE").value=200;$("#bmFy").value=345;}else{$("#bmE").value="";$("#bmFy").value="";}invalidate();});
+ $("#bmMaterial").addEventListener("change",()=>{lastMaterialSelection="";syncMaterialSelection();invalidate();});
  $("#bmSelfWeight").addEventListener("input",()=>{if(autoSelfWeightKgPerM!==null&&Number($("#bmSelfWeight").value)!==autoSelfWeightKgPerM)autoSelfWeightKgPerM=null;});
  $("#bmSection").addEventListener("change",()=>{
   saveSection(activeSectionType);
@@ -175,7 +175,7 @@ export function mountBeams(root,notify=()=>{}){
   const p=aiscWProfiles.find(x=>x.id===id)||aiscWProfiles[0];
   sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:"AISC Shapes Database v16.0"};
   $("#bmSelfWeight").value=p.massKgPerM;autoSelfWeightKgPerM=p.massKgPerM;
-  $("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;
+  $("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;lastMaterialSelection="a992";
  }
  $("#bmSectionFields").addEventListener("change",e=>{
   if(e.target.id==="bmProfile"){applyWProfile(e.target.value);renderSectionFields();invalidate();renderDiagram();}
