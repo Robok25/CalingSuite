@@ -24,6 +24,7 @@ export function analyzeColumn(input){
  const preset=columnSupportTypes.find(t=>t.id===input.support);
  if(!preset)throw Error("Selecciona una condición de apoyo válida.");
  const K=positive(input.K??preset.K,"Factor de longitud efectiva K");
+ const Kx=positive(input.Kx??K,"Factor Kx en el eje X"),Ky=positive(input.Ky??K,"Factor Ky en el eje Y");
  const section=input.section;
  let A,Ix,Iy,sectionLabel;
  if(section==="rectangle"){
@@ -44,13 +45,13 @@ export function analyzeColumn(input){
   sectionLabel="Sección comercial · propiedades manuales";
  }else throw Error("Selecciona un tipo de sección válido.");
  if(![A,Ix,Iy].every(Number.isFinite)||Math.min(A,Ix,Iy)<=0)throw Error("La geometría produce propiedades no válidas.");
- if(K>10||L>1e9||E>1e9||Fy>1e8||Math.max(Ix,Iy)>1e30)throw Error("Parámetros fuera del rango numérico confiable.");
+ if(Math.max(K,Kx,Ky)>10||L>1e9||E>1e9||Fy>1e8||Math.max(Ix,Iy)>1e30)throw Error("Parámetros fuera del rango numérico confiable.");
  const rx=Math.sqrt(Ix/A),ry=Math.sqrt(Iy/A);
- const x={axis:"X",I:Ix,r:rx},y={axis:"Y",I:Iy,r:ry};
+ const x={axis:"X",I:Ix,r:rx,K:Kx},y={axis:"Y",I:Iy,r:ry,K:Ky};
  const axes=[x,y].map(a=>{
-  const slenderness=K*L/a.r,Fe=Math.PI**2*E/slenderness**2;
+  const slenderness=a.K*L/a.r,Fe=Math.PI**2*E/slenderness**2;
   const Fcr=Fy/Fe<=2.25?Math.pow(.658,Fy/Fe)*Fy:.877*Fe;
-  const PeN=Math.PI**2*E*a.I/(K*L)**2;
+  const PeN=Math.PI**2*E*a.I/(a.K*L)**2;
   const PnN=Fcr*A;
   return {...a,slenderness,FeMPa:Fe,FcrMPa:Fcr,eulerKN:PeN/1000,nominalKN:PnN/1000,allowableKN:PnN/1000/omega,regime:Fy/Fe<=2.25?"INELÁSTICO · CURVA E3":"ELÁSTICO · CURVA E3"};
  });
@@ -61,14 +62,14 @@ export function analyzeColumn(input){
  const governingAxis=axesTied?"X / Y · capacidad idéntica":critical.axis;
  const capacityFactor=load===0?null:Pallow/load;
  return {
-  input:{lengthMm:L,EMPa:E,FyMPa:Fy,loadKN:load,omega,support:preset.id,K,section,sectionLabel},
-  geometry:{areaMm2:A,inertiaXmm4:Ix,inertiaYmm4:Iy,radiusXmm:rx,radiusYmm:ry,effectiveLengthMm:K*L},
+  input:{lengthMm:L,EMPa:E,FyMPa:Fy,loadKN:load,omega,support:preset.id,K,Kx,Ky,section,sectionLabel},
+  geometry:{areaMm2:A,inertiaXmm4:Ix,inertiaYmm4:Iy,radiusXmm:rx,radiusYmm:ry,effectiveLengthMm:K*L,effectiveLengthXmm:Kx*L,effectiveLengthYmm:Ky*L},
   axes,critical,
   result:{eulerCriticalKN:Math.min(...axes.map(a=>a.eulerKN)),nominalKN:critical.nominalKN,allowableKN:Pallow,loadKN:load,utilization:load/Pallow*100,margin:capacityFactor,stressMPa:load*1000/A,axis:governingAxis,passes:load<=Pallow,status:load<=Pallow?"CUMPLE · PANDEO FLEXIONAL GLOBAL":"NO CUMPLE · PANDEO FLEXIONAL GLOBAL"},
   warnings:[
    "Alcance parcial: modelo de miembro prismático a compresión axial concéntrica; se revisa únicamente pandeo flexional global en X e Y con curva de resistencia AISC E3 (ASD).",
    "NO se verifica pandeo local, flexotorsional o torsional, interacción flexión-compresión, imperfecciones, excentricidad, tensiones residuales particulares ni efectos de segundo orden P-Δ/P-δ.",
-   "El factor de longitud efectiva K depende del arriostramiento real y la rigidez de la estructura. Los valores guiados son idealizaciones: no sustituyen el análisis de estabilidad del marco.",
+   "Los factores de longitud efectiva Kx/Ky se verifican por separado según el arriostramiento de cada plano; dependen de la rigidez real de la estructura. Los valores guiados son idealizaciones: no sustituyen el análisis de estabilidad del marco.",
    "Perfiles PTR idealizados sin radios de esquina ni reducción de espesor de diseño. Revisar clasificación de elementos esbeltos, especificación de producto y propiedades reales antes de aceptar un diseño.",
    "El estado CUMPLE se refiere SOLO al cribado de pandeo flexional global. No constituye aprobación de la columna completa."
   ]
