@@ -1,4 +1,5 @@
 import {calculateRollerChainDrive} from './chains.mjs';
+import {getTsubakiChainModels,getTsubakiChainModel,lookupTsubakiChainPower} from './chains-catalog.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountChains(root,notify=()=>{}){
  root._chainsController?.abort();const controller=new AbortController();root._chainsController=controller;const signal=controller.signal;
@@ -53,18 +54,46 @@ export function mountChains(root,notify=()=>{}){
  </ul>
  <p class="hint">Esta versión no declara conformidad integral con ISO/ASME ni sustituye la selección final del fabricante. No evalúa fatiga detallada de placas/pasadores, presión de articulación, desgaste de bujes, lubricación automática, cargas dinámicas de arranque/frenado, desalineación, vibración, corrosión, guardas ni seguridad de máquina.</p></section>`;
  const $=s=>root.querySelector(s);
- const read=()=>({powerKW:$('#chPower').value,inputRPM:$('#chRPM').value,pitchMm:$('#chPitch').value,smallTeeth:$('#chZ1').value,largeTeeth:$('#chZ2').value,centerDistanceMm:$('#chCenter').value,serviceFactor:mode==='guided'?$('#chGuidedDuty').value:$('#chService').value,strands:mode==='guided'?1:$('#chStrands').value,ratedPowerKW:mode==='advanced'?$('#chRated').value:'',chainLinks:mode==='advanced'?$('#chLinks').value:'',measuredLengthMm:mode==='advanced'?$('#chMeasured').value:'',measuredLinks:mode==='advanced'?$('#chMeasuredLinks').value:100,ratingSource:mode==='advanced'?$('#chSource').value:''});
+ const read=()=>{
+  const strands=mode==='guided'?1:Number($('#chStrands').value||1);
+  const selectedModel=$('#chManufacturer').value==='tsubaki'?getTsubakiChainModel($('#chModel').value,$('#chFamily').value):null;
+  const automatic=selectedModel?lookupTsubakiChainPower({model:selectedModel.model,smallTeeth:$('#chZ1').value,inputRPM:$('#chRPM').value,lubrication:$('#chLubrication').value,strands}):null;
+  const manualRated=mode==='advanced'&&$('#chRated').value!=='';
+  return {powerKW:$('#chPower').value,inputRPM:$('#chRPM').value,pitchMm:$('#chPitch').value,smallTeeth:$('#chZ1').value,largeTeeth:$('#chZ2').value,centerDistanceMm:$('#chCenter').value,serviceFactor:mode==='guided'?$('#chGuidedDuty').value:$('#chService').value,strands,ratedPowerKW:manualRated?$('#chRated').value:(automatic?.ratedPowerKW??''),chainLinks:mode==='advanced'?$('#chLinks').value:'',measuredLengthMm:mode==='advanced'?$('#chMeasured').value:'',measuredLinks:mode==='advanced'?$('#chMeasuredLinks').value:100,ratingSource:manualRated?$('#chSource').value:(automatic?.source??''),catalogRating:automatic,catalogModel:selectedModel};
+ };
  function render(){
   try{
    const r=calculateRollerChainDrive(read());lastResult=r;
    const cap=r.capacity.capacityEvaluable?(r.capacity.passes?'<span class="chain-state good">CAPACIDAD CUMPLE</span>':'<span class="chain-state bad">CAPACIDAD NO CUMPLE</span>'):'<span class="chain-state warn">CAPACIDAD NO EVALUABLE</span>';
-   $('#chainResult').innerHTML=`<div class="chain-summary"><div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b>${cap}</b></div><div class="chain-kpis"><div><small>Relación</small><strong>${fmt(r.geometry.ratio,3)} : 1</strong></div><div><small>Velocidad salida</small><strong>${fmt(r.kinematics.outputRPM,1)} rpm</strong></div><div><small>Velocidad cadena</small><strong>${fmt(r.kinematics.chainSpeed,2)} m/s</strong></div><div><small>Fuerza tangencial</small><strong>${fmt(r.loads.tangentialForce,0)} N</strong></div></div><div class="chain-result-grid"><div><span>Diámetro primitivo piñón</span><b>${fmt(r.geometry.pitchDiameter1)} mm</b></div><div><span>Diámetro primitivo catarina</span><b>${fmt(r.geometry.pitchDiameter2)} mm</b></div><div><span>Longitud de cadena</span><b>${r.geometry.selectedLinks} pasos · ${fmt(r.geometry.selectedLinks*r.geometry.pitchMm)} mm</b></div><div><span>Distancia real entre centros</span><b>${fmt(r.geometry.actualCenterDistance)} mm</b></div><div><span>Par de entrada</span><b>${fmt(r.kinematics.torqueInput)} N·m</b></div><div><span>Par de salida ideal</span><b>${fmt(r.kinematics.torqueOutput)} N·m</b></div><div><span>Potencia de diseño</span><b>${fmt(r.loads.designPowerKW,3)} kW</b></div><div><span>Ajuste de centros</span><b>${r.geometry.centerAdjustment===null?'—':fmt(r.geometry.centerAdjustment)+' mm'}</b></div></div>${r.wear.elongationPercent===null?'':`<div class="chain-wear">Elongación medida: <b>${fmt(r.wear.elongationPercent,3)} %</b> · sin criterio de aceptación genérico.</div>`}<div class="chain-warnings">${r.warnings.map(w=>'<p>⚠ '+w+'</p>').join('')}</div><div class="chain-formula-note">Los resultados geométricos son de predimensionamiento. ${r.capacity.capacityEvaluable?'La potencia de catálogo introducida se comparó con la potencia de diseño.':'La capacidad de transmisión permanece no evaluable hasta documentar el dato de fabricante.'}</div></div>`;
+   const capacityDetail=r.capacity.capacityEvaluable?'<div><span>Potencia admisible de catálogo</span><b>'+fmt(r.capacity.ratedPowerKW,2)+' kW</b></div>':'';
+   $('#chainResult').innerHTML=`<div class="chain-summary"><div class="chain-summary-title"><span>RESULTADO DEL ANÁLISIS</span><b>${cap}</b></div><div class="chain-kpis"><div><small>Relación</small><strong>${fmt(r.geometry.ratio,3)} : 1</strong></div><div><small>Velocidad salida</small><strong>${fmt(r.kinematics.outputRPM,1)} rpm</strong></div><div><small>Velocidad cadena</small><strong>${fmt(r.kinematics.chainSpeed,2)} m/s</strong></div><div><small>Fuerza tangencial</small><strong>${fmt(r.loads.tangentialForce,0)} N</strong></div></div><div class="chain-result-grid"><div><span>Diámetro primitivo piñón</span><b>${fmt(r.geometry.pitchDiameter1)} mm</b></div><div><span>Diámetro primitivo catarina</span><b>${fmt(r.geometry.pitchDiameter2)} mm</b></div><div><span>Longitud de cadena</span><b>${r.geometry.selectedLinks} pasos · ${fmt(r.geometry.selectedLinks*r.geometry.pitchMm)} mm</b></div><div><span>Distancia real entre centros</span><b>${fmt(r.geometry.actualCenterDistance)} mm</b></div><div><span>Par de entrada</span><b>${fmt(r.kinematics.torqueInput)} N·m</b></div><div><span>Par de salida ideal</span><b>${fmt(r.kinematics.torqueOutput)} N·m</b></div><div><span>Potencia de diseño</span><b>${fmt(r.loads.designPowerKW,3)} kW</b></div>${capacityDetail}<div><span>Ajuste de centros</span><b>${r.geometry.centerAdjustment===null?'—':fmt(r.geometry.centerAdjustment)+' mm'}</b></div></div>${r.wear.elongationPercent===null?'':`<div class="chain-wear">Elongación medida: <b>${fmt(r.wear.elongationPercent,3)} %</b> · sin criterio de aceptación genérico.</div>`}<div class="chain-warnings">${r.warnings.map(w=>'<p>⚠ '+w+'</p>').join('')}</div><div class="chain-formula-note">Los resultados geométricos son de predimensionamiento. ${r.capacity.capacityEvaluable?'La potencia admisible documentada se comparó con la potencia de diseño. Fuente: '+r.capacity.ratingSource:'La capacidad permanece NO EVALUABLE para esta combinación de cadena y condiciones.'}</div></div>`;
   }catch(error){lastResult=null;$('#chainResult').innerHTML='<div class="chain-error">'+error.message+'</div>';}
  }
+ function populateChainModels(){
+  const family=$('#chFamily').value,models=getTsubakiChainModels(family);
+  $('#chModel').innerHTML=models.map(m=>'<option value="'+m.model+'">'+m.model+' · '+fmt(m.pitchMm,3)+' mm</option>').join('');
+  syncCatalogModel();
+ }
+ function syncCatalogModel(){
+  const active=$('#chManufacturer').value==='tsubaki';
+  $('#chFamilyWrap').hidden=!active;$('#chModelWrap').hidden=!active;
+  $('#chPitch').disabled=active;
+  if(active){
+   const m=getTsubakiChainModel($('#chModel').value,$('#chFamily').value);
+   if(m)$('#chPitch').value=String(m.pitchMm);
+   $('#chainCatalogHint').textContent=m?'Referencia seleccionada: Tsubaki '+m.model+' · '+m.standard+'. El paso se completa desde el catálogo. La potencia admisible solo se recupera para combinaciones con tabla de fabricante disponible; las demás quedan NO EVALUABLE.':'Selecciona un modelo de catálogo.';
+  }else{
+   $('#chainCatalogHint').textContent='Modo manual: selecciona el paso y, en Avanzado, captura potencia admisible y referencia documental si cuentas con datos verificables.';
+  }
+  render();
+ }
+ $('#chManufacturer').addEventListener('change',()=>{if($('#chManufacturer').value==='tsubaki')populateChainModels();else syncCatalogModel();},{signal});
+ $('#chFamily').addEventListener('change',populateChainModels,{signal});
+ $('#chModel').addEventListener('change',syncCatalogModel,{signal});
  function setMode(next){mode=next;const adv=next==='advanced';$('#chainAdvancedFields').hidden=!adv;$('#chainGuided').classList.toggle('active',!adv);$('#chainAdvanced').classList.toggle('active',adv);render();}
  $('#chainGuided').addEventListener('click',()=>setMode('guided'),{signal});$('#chainAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
  $('#chainCalculate').addEventListener('click',()=>{render();if(lastResult)notify('Cálculo de transmisión por cadena actualizado.');},{signal});
- root.addEventListener('change',e=>{if(e.target.matches('input,select'))render();},{signal});
+ root.addEventListener('change',e=>{if(e.target.matches('input,select')&&!['chManufacturer','chFamily','chModel'].includes(e.target.id))render();},{signal});
  root.addEventListener('input',e=>{if(e.target.matches('input'))render();},{signal});
  render();
 }
