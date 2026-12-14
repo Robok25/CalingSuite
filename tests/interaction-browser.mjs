@@ -4,8 +4,10 @@ import assert from "node:assert/strict";
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const page=await browser.newPage({viewport:{width:390,height:844}});
 const errors=[];
-page.on("pageerror",error=>errors.push(error.message));
+let moduleUnderTest="dashboard";
+page.on("pageerror",error=>errors.push({module:moduleUnderTest,stack:error.stack}));
 const open=async(id)=>{
+ moduleUnderTest=id;
  await page.evaluate(()=>document.querySelector('[data-nav="mechanical"]').click());
  await page.locator('[data-tool-card="'+id+'"]').click();
 };
@@ -71,6 +73,7 @@ try{
  assert.match(await page.locator("#bmResult").innerText(),/Esfuerzo cortante transversal/);
 
  await open("mechanisms");
+ moduleUnderTest="fourbar";
  await page.locator("#mechFourBar").click();
  await adv();
  await page.locator("#fbPointAlong").fill("60");
