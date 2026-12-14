@@ -63,9 +63,12 @@ test("AISC W-shape catalog carries traceable SI properties and mass",()=>{
  assert.equal(w8.inertiaXmm4,25.8e6);
  assert.equal(w12.sectionModulusXmm3,547e3);
  assert.ok(w12.massKgPerM>0&&w12.sourceUrl.toLowerCase().includes("w12x26"));
- const r=analyzeBeam({...base,section:{type:"custom",customLabel:w8.id,depthMm:w8.depthMm,inertiaMm4:w8.inertiaXmm4,sectionModulusMm3:w8.sectionModulusXmm3,areaMm2:w8.areaMm2,source:"AISC Shapes Database v16.0"}});
- assert.equal(r.section.label,"W8X18");
- assert.equal(r.warnings.some(x=>x.includes("introducidas manualmente")),false);
+ for(const profile of aiscWProfiles){
+  assert.ok(profile.depthMm>0&&profile.inertiaXmm4>0&&profile.sectionModulusXmm3>0&&profile.areaMm2>0&&profile.massKgPerM>0);
+  const result=analyzeBeam({...base,section:{type:"custom",customLabel:profile.id,depthMm:profile.depthMm,inertiaMm4:profile.inertiaXmm4,sectionModulusMm3:profile.sectionModulusXmm3,areaMm2:profile.areaMm2,source:"AISC Shapes Database v16.0"}});
+  assert.equal(result.section.label,profile.id);
+  assert.equal(result.warnings.some(x=>x.includes("introducidas manualmente")),false);
+ }
 });
 
 test("section-specific warnings are shown only for idealized I and tube geometries",()=>{
