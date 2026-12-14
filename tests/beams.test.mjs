@@ -7,7 +7,7 @@ test("simply supported beam with central point load: reactions, moment and defle
  assert.ok(Math.abs(r.reactions[0].verticalN-5000)<1e-5);
  assert.ok(Math.abs(r.reactions[1].verticalN-5000)<1e-5);
  assert.ok(Math.abs(r.performance.maxMomentKNm-7.5)<1e-6);
- const expected=5*10000*3000**3/(384*200000*I);
+ const expected=10000*3000**3/(48*200000*I);
  assert.ok(Math.abs(r.performance.maxDeflectionMm-expected)<1e-5, 'deflexión obtenida '+r.performance.maxDeflectionMm+' mm; esperada '+expected+' mm');
  assert.equal(r.checks.overallPass,true);
 });
