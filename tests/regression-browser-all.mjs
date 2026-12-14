@@ -178,6 +178,37 @@ try{
   await showMode("Guiado");
   assert.equal(await page.locator("#mtCustomPanel").isVisible(),false);
  });
+ await check("13→01/08/11/12 · biblioteca central y límites de aplicabilidad",async()=>{
+  // La ficha activa personalizada tiene E=200000 MPa, Fy=250 MPa, ν=0.3 y fuente indicada.
+  await open("shaft");
+  assert.equal(await value("shMaterial"),"lib:custom");
+  assert.ok(Math.abs(Number(await value("shE"))-200)<1e-5);
+  assert.equal(await value("shSy"),"250");
+  await click("runShaft");await has("shaftResults",/von Mises/);
+  await open("beam");
+  assert.equal(await value("bmMaterial"),"lib:custom");
+  assert.equal(await value("bmE"),"200");
+  await click("bmCalculate");await has("bmResult",/Esfuerzo cortante transversal/);
+  await open("plates");
+  assert.equal(await value("plMaterial"),"lib:custom");
+  assert.equal(await value("plE"),"200000");
+  assert.equal(await value("plNu"),"0.3");
+  await click("plCalculate");await has("plResult",/Flecha máxima/);
+  await open("columns");
+  assert.equal(await value("clMaterial"),"a36");
+  await has("clLibraryNote",/no se aplicó/);
+  // Elegir una referencia de acero estructural hace disponible el modelo de columnas.
+  await open("materials");await select("mtPrimary","a992");await click("mtCalculate");
+  await open("columns");
+  assert.equal(await value("clMaterial"),"lib:a992");
+  assert.equal(await value("clFy"),"345");
+  await click("clCalculate");await has("clResult",/Capacidad ASD mínima/);
+  // Material compatible cambiado desde otro módulo también se ofrece en la biblioteca.
+  await select("clMaterial","lib:a572");
+  assert.equal(await value("clFy"),"345");
+  await open("shaft");
+  assert.equal(await value("shMaterial"),"lib:a572");
+ });
  assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
  console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
 }finally{await browser.close();}
