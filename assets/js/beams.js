@@ -138,7 +138,7 @@ export function mountBeams(root,notify=()=>{}){
  });
  renderSectionFields();renderSupports();renderPoints();renderDistributed();renderDiagram();
  $("#bmMaterial").addEventListener("change",()=>{const m=$("#bmMaterial").value;if(m==="a36"){$("#bmE").value=200;$("#bmFy").value=250;}else if(m==="a572"){$("#bmE").value=200;$("#bmFy").value=345;}else{$("#bmE").value="";$("#bmFy").value="";}invalidate();});
- $("#bmSection").addEventListener("change",()=>{renderSectionFields();invalidate();renderDiagram();});
+ $("#bmSection").addEventListener("change",()=>{if($("#bmSection").value==="catalog"){const p=aiscWProfiles.find(x=>x.id===sectionState.catalog.profileId)||aiscWProfiles[0];$("#bmSelfWeight").value=p.massKgPerM;}renderSectionFields();invalidate();renderDiagram();});
  $("#bmSectionFields").addEventListener("change",e=>{if(e.target.id==="bmProfile"){const p=aiscWProfiles.find(x=>x.id===e.target.value);if(p){sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:"AISC Shapes Database v16.0"};renderSectionFields();$("#bmSelfWeight").value=p.massKgPerM;invalidate();renderDiagram();}}});
  $("#bmGuided").addEventListener("click",()=>{mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;});
  $("#bmAdvanced").addEventListener("click",()=>{mode="advanced";$("#bmAdvanced").classList.add("active");$("#bmGuided").classList.remove("active");$("#bmAdvancedFields").hidden=false;});
