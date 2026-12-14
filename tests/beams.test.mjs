@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {analyzeBeam} from "../assets/js/beams.mjs";
+import {aiscWProfiles} from "../assets/js/beams-catalog.mjs";
 const base={lengthMm:3000,elasticModulusMPa:200000,yieldStrengthMPa:250,targetSafetyFactor:1.5,deflectionLimit:360,section:{type:"rectangle",widthMm:100,depthMm:150},supports:[{x:0,type:"simple"},{x:3000,type:"simple"}],pointLoads:[{x:1500,forceKN:10}],distributedLoads:[]};
 test("simply supported beam with central point load: reactions, moment and deflection",()=>{
  const r=analyzeBeam(base),I=100*150**3/12;
@@ -54,4 +55,15 @@ test("self-weight is converted to a full-span distributed load",()=>{
 });
 test("an unloaded beam cannot be reported as passing",()=>{
  assert.throws(()=>analyzeBeam({...base,pointLoads:[],distributedLoads:[]}),/Introduce al menos una carga/);
+});
+
+test("AISC W-shape catalog carries traceable SI properties and mass",()=>{
+ const w8=aiscWProfiles.find(p=>p.id==="W8X18"),w12=aiscWProfiles.find(p=>p.id==="W12X26");
+ assert.equal(aiscWProfiles.length,3);
+ assert.equal(w8.inertiaXmm4,25.8e6);
+ assert.equal(w12.sectionModulusXmm3,547e3);
+ assert.ok(w12.massKgPerM>0&&w12.sourceUrl.includes("W12X26"));
+ const r=analyzeBeam({...base,section:{type:"custom",customLabel:w8.id,depthMm:w8.depthMm,inertiaMm4:w8.inertiaXmm4,sectionModulusMm3:w8.sectionModulusXmm3,areaMm2:w8.areaMm2,source:"AISC Shapes Database v16.0"}});
+ assert.equal(r.section.label,"W8X18");
+ assert.equal(r.warnings.some(x=>x.includes("introducidas manualmente")),false);
 });
