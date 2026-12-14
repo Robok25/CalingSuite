@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {analyzeBeam} from "../assets/js/beams.mjs";
-import {aiscWProfiles} from "../assets/js/beams-catalog.mjs";
+import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "../assets/js/beams-catalog.mjs";
 const base={lengthMm:3000,elasticModulusMPa:200000,yieldStrengthMPa:250,targetSafetyFactor:1.5,deflectionLimit:360,section:{type:"rectangle",widthMm:100,depthMm:150},supports:[{x:0,type:"simple"},{x:3000,type:"simple"}],pointLoads:[{x:1500,forceKN:10}],distributedLoads:[]};
 test("simply supported beam with central point load: reactions, moment and deflection",()=>{
  const r=analyzeBeam(base),I=100*150**3/12;
@@ -79,4 +79,17 @@ test("section-specific warnings are shown only for idealized I and tube geometri
  assert.equal(i.warnings.some(x=>x.includes("sección I idealizada")),true);
  const tube=analyzeBeam({...base,section:{type:"tube",widthMm:100,depthMm:150,thicknessMm:5}});
  assert.equal(tube.warnings.some(x=>x.includes("tubo rectangular")),true);
+});
+
+test("Mexican PTR guided catalog has sourced dimensions and supplier mass",()=>{
+ assert.ok(ptrProfiles.length>=8);
+ assert.ok(ptrCatalogSource.startsWith("https://"));
+ for(const p of ptrProfiles){
+  assert.ok(p.widthMm>0&&p.depthMm>0&&p.thicknessMm>0&&p.massKgPerM>0);
+  assert.ok(p.widthMm>2*p.thicknessMm&&p.depthMm>2*p.thicknessMm);
+ }
+ const sample=ptrProfiles.find(p=>p.id==="R-300-2-14");
+ assert.equal(sample.massKgPerM,3.82);
+ assert.equal(sample.widthMm,76.2);
+ assert.equal(sample.depthMm,50.8);
 });
