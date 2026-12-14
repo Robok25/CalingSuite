@@ -68,7 +68,9 @@ export function calculateVBeltDrive(input){
  const inputRPM=positive(input.inputRPM,"Velocidad de entrada");
  const smallDatumMm=positive(input.smallDatumMm,"Diámetro de referencia de polea menor");
  const largeDatumMm=positive(input.largeDatumMm,"Diámetro de referencia de polea mayor");
- if(largeDatumMm<smallDatumMm)throw new Error("La polea conducida debe tener diámetro igual o mayor que la motriz en esta configuración reductora.");
+ if(largeDatumMm<smallDatumMm)throw new Error("El diámetro de la polea mayor debe ser igual o mayor que el de la menor.");
+ const driverSheave=input.driverSheave??"small";
+ if(!["small","large"].includes(driverSheave))throw new Error("Selecciona qué polea es motriz: menor o mayor.");
  const serviceFactor=positive(input.serviceFactor??1.3,"Factor de servicio");
  const beltCount=positive(input.beltCount??1,"Número de bandas");
  if(!Number.isInteger(beltCount)||beltCount>50)throw new Error("El número de bandas debe ser un entero entre 1 y 50.");
@@ -79,8 +81,9 @@ export function calculateVBeltDrive(input){
  if(lengthInput!==null){beltLengthMm=lengthInput;centerDistanceMm=centerDistanceFromBeltLength(lengthInput,smallDatumMm,largeDatumMm);}
  else{centerDistanceMm=centerInput;beltLengthMm=openBeltLength(centerDistanceMm,smallDatumMm,largeDatumMm);}
  const ratio=largeDatumMm/smallDatumMm;
- const outputRPM=inputRPM/ratio;
- const beltSpeed=Math.PI*(smallDatumMm/1000)*inputRPM/60;
+ const smallSheaveRPM=driverSheave==="small"?inputRPM:inputRPM*ratio;
+ const outputRPM=driverSheave==="small"?inputRPM/ratio:inputRPM*ratio;
+ const beltSpeed=Math.PI*(smallDatumMm/1000)*smallSheaveRPM/60;
  const torqueInput=9550*powerKW/inputRPM;
  const torqueOutput=9550*powerKW/outputRPM;
  const tangentialForce=powerKW*1000/beltSpeed;
@@ -93,7 +96,7 @@ export function calculateVBeltDrive(input){
  const catalogProductValid=catalogProduct&&catalogProduct.datumLengthMm>0&&catalogProduct.lengthCorrectionFactor>0;
  const catalogCenterDistance=catalogProductValid?centerDistanceFromBeltLength(catalogProduct.datumLengthMm,smallDatumMm,largeDatumMm):null;
  const catalogLengthCompatible=catalogProductValid&&Number.isFinite(catalogProduct.lengthToleranceMm)&&catalogProduct.lengthToleranceMm>0?Math.abs(centerDistanceMm-catalogCenterDistance)<=catalogProduct.lengthToleranceMm:null;
- const catalogRating=input.catalogPart&&input.catalogProfile==="A"&&catalogProductValid?calculateGatesHiPowerIIRating({profile:input.catalogProfile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM,datumLengthMm:catalogProduct.datumLengthMm,lengthCorrectionFactor:catalogProduct.lengthCorrectionFactor}):null;
+ const catalogRating=input.catalogPart&&input.catalogProfile==="A"&&catalogProductValid?calculateGatesHiPowerIIRating({profile:input.catalogProfile,smallDatumMm,largeDatumMm,centerDistanceMm,inputRPM:smallSheaveRPM,datumLengthMm:catalogProduct.datumLengthMm,lengthCorrectionFactor:catalogProduct.lengthCorrectionFactor}):null;
  const manualRating=optionalPositive(input.ratedPowerPerBeltKW,"Potencia admisible corregida por banda");
  const ratedPerBelt=catalogRating?.evaluable?catalogRating.ratedKWPerBelt:manualRating;
  const ratingSource=String(input.ratingSource??catalogRating?.source??"").trim();
@@ -113,8 +116,8 @@ export function calculateVBeltDrive(input){
  if(capacityEvaluable&&!capacityPass&&catalogLengthCompatible!==false)warnings.push("La capacidad total documentada es menor que la potencia de diseño.");
  warnings.push("La capacidad Gates calculada corresponde a la fórmula de potencia de diseño del fabricante y a sus factores tabulados; no verifica tensión de montaje, carga radial, alineación, tolerancias de ranura ni vida útil.");
  return {
-  geometry:{ratio,smallDatumMm,largeDatumMm,centerDistanceMm,centerDistanceInput:centerInput,beltLengthMm,wrapSmallDeg},
-  kinematics:{inputRPM,outputRPM,beltSpeed,torqueInput,torqueOutput},
+  geometry:{ratio,driverSheave,smallDatumMm,largeDatumMm,centerDistanceMm,centerDistanceInput:centerInput,beltLengthMm,wrapSmallDeg},
+  kinematics:{inputRPM,smallSheaveRPM,outputRPM,beltSpeed,torqueInput,torqueOutput},
   loads:{powerKW,serviceFactor,designPowerKW,beltCount,tangentialForce},
   capacity:{ratedPowerPerBeltKW:ratedPerBelt,totalRatedPowerKW,capacityEvaluable,passes:capacityPass,ratingSource,catalogRating,catalogLengthCompatible,catalogCenterDistanceMm:catalogCenterDistance},
   checks:{geometry:true,minimumSheave:minimumSheavePass,capacity:capacityPass,catalogLength:catalogLengthCompatible},
