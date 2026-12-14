@@ -1,4 +1,4 @@
-// Módulo 09: filetes rectos bajo carga directa concéntrica, AISC 360-22 J2.
+// Módulo 09: filetes rectos; carga directa y torsión Mz en el plano de grupos paralelos, AISC 360-22 J2.
 export const electrodes=[
  {id:"e60",label:"E60XX · 60 ksi",fexxMPa:413.7},
  {id:"e70",label:"E70XX · 70 ksi",fexxMPa:482.6},
@@ -17,7 +17,7 @@ export function analyzeFilletWeld(input){
  if(fexx<100||omega<1)throw Error("Comprueba FEXX y Ω; deben representar valores físicos válidos.");
  if(fx===0&&fy===0&&momentNm===0)throw Error("Introduce al menos una fuerza o momento no nulo.");
  if(length<4*leg)throw Error("Cada cordón debe tener longitud mínima de 4 veces el tamaño del filete; revisa su geometría.");
- // No hay excentricidad ni momentos; todas las fuerzas se transfieren uniformemente al grupo.
+ // Las fuerzas directas se distribuyen uniformemente; el momento Mz se reparte según el método vectorial elástico.
  // AISC J2: garganta efectiva en filetes 90° = 0.7071 * tamaño; no se usa aumento direccional.
  const throat=leg/Math.SQRT2,ratio=length/leg;
  // Para cordones cargados por extremo (conservador): reducciones por longitud AISC J2.2.
@@ -50,8 +50,8 @@ export function analyzeFilletWeld(input){
   checks:{metalPass:utilization<=1+1e-10},
   status:utilization<=1+1e-10?"CUMPLE · METAL DE SOLDADURA":"NO CUMPLE · METAL DE SOLDADURA",
   warnings:[
-   "Verificación parcial del metal de aporte para filetes rectos, iguales y cargados concéntricamente. La resistencia del metal base NO SE EVALÚA.",
-   "Se supone carga directa uniforme sobre gargantas efectivas, orientación de 90° y sin incremento direccional de resistencia.",
+   "Verificación parcial del metal de aporte para filetes rectos e iguales. Las fuerzas directas se distribuyen uniformemente; en Avanzado puede incluirse torsión Mz en el plano mediante un modelo de grupo de cordones paralelos. La resistencia del metal base NO SE EVALÚA.",
+   "Se supone distribución uniforme de las componentes directas sobre las gargantas, filete a 90° y sin incremento direccional de resistencia; la contribución torsional Mz se superpone elásticamente.",
    momentNm!==0?"Momento Mz en el plano evaluado por método vectorial elástico sobre segmentos paralelos de igual longitud, a distancia constante. No incluye flexión fuera del plano ni distribución plástica de esfuerzos.":"Sin momento aplicado; las cargas directas se consideran centradas.",
    "No se comprueban momentos de flexión fuera del plano, fatiga, tensiones residuales, tamaño mínimo/máximo por espesor de placa, requisitos de procedimiento, proceso de soldeo ni calidad de ejecución.",
    "El resultado CUMPLE no equivale a aprobar el diseño de la unión completa; confirmar selección de electrodo, materiales y requisitos aplicables con un especialista."
