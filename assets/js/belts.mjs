@@ -97,10 +97,10 @@ export function calculateVBeltDrive(input){
  const manualRating=optionalPositive(input.ratedPowerPerBeltKW,"Potencia admisible corregida por banda");
  const ratedPerBelt=catalogRating?.evaluable?catalogRating.ratedKWPerBelt:manualRating;
  const ratingSource=String(input.ratingSource??catalogRating?.source??"").trim();
- const capacityEvaluable=ratedPerBelt!==null&&ratingSource.length>0;
+ const catalogFitEvaluable=!input.catalogPart||catalogLengthCompatible===true;
+ const capacityEvaluable=ratedPerBelt!==null&&ratingSource.length>0&&catalogFitEvaluable;
  const totalRatedPowerKW=capacityEvaluable?ratedPerBelt*beltCount:null;
-
- const capacityPass=capacityEvaluable?totalRatedPowerKW>=designPowerKW&&catalogLengthCompatible!==false:null;
+ const capacityPass=capacityEvaluable?totalRatedPowerKW>=designPowerKW:null;
  const warnings=[];
  if(minimumSheaveMm!==null&&!minimumSheavePass)warnings.push("NO CUMPLE · La polea menor está por debajo del mínimo recomendado de "+minimumSheaveMm.toFixed(2)+" mm.");
  if(minimumSheaveMm!==null&&minimumSheavePass)warnings.push("Diámetro mínimo recomendado: CUMPLE ("+smallDatumMm.toFixed(2)+" ≥ "+minimumSheaveMm.toFixed(2)+" mm).");
