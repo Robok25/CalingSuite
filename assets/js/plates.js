@@ -6,7 +6,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 export function mountPlates(root,notify=()=>{}){
  root._platesController?.abort();root._platesController=new AbortController();
  let mode="guided",unit="mm",last=null;
- const exact={length:500,width:300,thickness:8};
+ const exact={length:500,width:300,thickness:8,patchX1:125,patchX2:375,patchY1:75,patchY2:225};
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ESTRUCTURAS</div><h1 class="view-title">Placas y soportes</h1><p class="view-copy">Placa rectangular delgada con cuatro bordes simplemente apoyados y presión uniforme perpendicular. Deflexión y esfuerzos de flexión en dos direcciones.</p></div><span class="banner-tag">MÓDULO 12</span></div>
  <div class="mechanical-banner"><div><b>Primera calculadora · placa apoyada</b><p>Solución de Kirchhoff–Love por series de Navier para placas delgadas, isotrópicas y con pequeñas deflexiones. Las ménsulas, empotramientos y cargas concentradas requieren modelos independientes; NO se incluyen en este caso.</p></div><span class="banner-tag">VERIFICACIÓN PARCIAL</span></div>
@@ -23,11 +23,18 @@ export function mountPlates(root,notify=()=>{}){
   </section>
   <section class="panel"><div class="section-head"><h2>02 · Presión y criterios</h2><small>ENTRADAS</small></div>
    <div class="field-grid bearing-fields">
-    <label>Presión uniforme perpendicular p <span>kPa · POSITIVA</span><input type="number" min="0" step="any" id="plPressure" value="3"></label>
+    <label>Presión superficial uniforme p <span>kPa · POSITIVA</span><input type="number" min="0" step="any" id="plPressure" value="3"></label>
     <label>Condición de bordes <span>MODELO DISPONIBLE</span><select id="plSupport"><option value="simple">Cuatro bordes simplemente apoyados</option></select></label>
    </div>
-   <p class="hint">La presión está distribuida sobre toda la superficie. No se consideran cargas puntuales, presión variable, apoyos empotrados ni bordes libres.</p>
+   <p class="hint">En Guiado la presión cubre toda la placa. En Avanzado puedes delimitar una zona rectangular cargada. No se consideran cargas puntuales, apoyos empotrados ni bordes libres.</p>
    <div class="beam-advanced" id="plAdvancedFields" hidden><div class="section-head"><h2>03 · Propiedades y criterios</h2><small>AVANZADO</small></div>
+   <div class="field-grid bearing-fields"><label>Distribución de presión <span>TIPO DE CARGA</span><select id="plLoadRegion"><option value="full">Presión uniforme en toda la placa</option><option value="patch">Presión uniforme sobre zona rectangular</option></select></label></div>
+   <div id="plPatchFields" hidden><p class="hint">Coordenadas de los límites de la zona cargada desde la esquina de origen (X=0, Y=0). Debe quedar completamente dentro de la placa.</p><div class="field-grid bearing-fields">
+    <label>Inicio zona X1 <span class="pl-unit">mm</span><input type="number" step="any" id="plPatchX1" value="125"></label>
+    <label>Fin zona X2 <span class="pl-unit">mm</span><input type="number" step="any" id="plPatchX2" value="375"></label>
+    <label>Inicio zona Y1 <span class="pl-unit">mm</span><input type="number" step="any" id="plPatchY1" value="75"></label>
+    <label>Fin zona Y2 <span class="pl-unit">mm</span><input type="number" step="any" id="plPatchY2" value="225"></label>
+   </div></div>
     <div class="field-grid bearing-fields">
      <label>Módulo elástico E <span>MPa</span><input type="number" min=".001" step="any" id="plE" value="200000"></label>
      <label>Fluencia Fy <span>MPa</span><input type="number" min=".001" step="any" id="plFy" value="250"></label>
@@ -48,10 +55,10 @@ export function mountPlates(root,notify=()=>{}){
  <p><b>Fuentes metodológicas:</b> Timoshenko y Woinowsky-Krieger, <i>Theory of Plates and Shells</i>, solución de Navier para placas simplemente apoyadas; Young y Budynas, <i>Roark's Formulas for Stress and Strain</i>, flexión de placas rectangulares.</p>
  <p class="hint">El resultado solo corresponde a una placa isotrópica lineal con pequeña deformación. No verificar como soporte real sin revisar condiciones de borde, pandeo, tornillos, soldaduras, tensiones concentradas, cargas locales, cortante, fatiga y fabricación.</p></section>`;
  const $=id=>root.querySelector(id),fromMM=v=>unit==="mm"?v:v/25.4,toMM=v=>unit==="mm"?Number(v):Number(v)*25.4;
- const pairs=[["plLength","length"],["plWidth","width"],["plThickness","thickness"]];
+ const pairs=[["plLength","length"],["plWidth","width"],["plThickness","thickness"],["plPatchX1","patchX1"],["plPatchX2","patchX2"],["plPatchY1","patchY1"],["plPatchY2","patchY2"]];
  const display=k=>inputNum(fromMM(exact[k]));
  function read(k,id){const value=$("#"+id).value;if(value===""){exact[k]=NaN;return;}if(value!==display(k))exact[k]=toMM(value);}
- function input(){return {lengthMm:exact.length,widthMm:exact.width,thicknessMm:exact.thickness,pressureKPa:$("#plPressure").value,EMPa:$("#plE").value,FyMPa:$("#plFy").value,poisson:$("#plNu").value,safetyFactor:$("#plFS").value,deflectionRatio:$("#plLimit").value,terms:Number($("#plTerms").value)};}
+ function input(){return {lengthMm:exact.length,widthMm:exact.width,thicknessMm:exact.thickness,pressureKPa:$("#plPressure").value,EMPa:$("#plE").value,FyMPa:$("#plFy").value,poisson:$("#plNu").value,safetyFactor:$("#plFS").value,deflectionRatio:$("#plLimit").value,terms:Number($("#plTerms").value),loadRegion:mode==="advanced"?$("#plLoadRegion").value:"full",patchX1Mm:exact.patchX1,patchX2Mm:exact.patchX2,patchY1Mm:exact.patchY1,patchY2Mm:exact.patchY2};}
  function drawing(){
   const a=exact.length,b=exact.width,p=Number($("#plPressure").value),t=exact.thickness;
   if(![a,b,p,t].every(Number.isFinite)||a<=0||b<=0||t<=0){$("#plDrawing").innerHTML='<div class="chain-result-empty">Introduce geometría válida para visualizar la placa.</div>';return;}
@@ -73,9 +80,10 @@ export function mountPlates(root,notify=()=>{}){
  function invalidate(){last=null;$("#plError").hidden=true;$("#plResult").innerHTML='<div class="chain-result-empty">RESULTADOS DESACTUALIZADOS. Los datos cambiaron; pulsa <b>Calcular y verificar</b>.</div>';}
  function calculate(){try{last=analyzePlate(input());$("#plError").hidden=true;render(last);notify("Cálculo de placa rectangular actualizado.");}catch(e){last=null;$("#plError").hidden=false;$("#plError").textContent=e.message;$("#plResult").innerHTML='<div class="chain-result-empty">Cálculo NO EVALUABLE. Revisa geometría, presión y propiedades.</div>';}}
  function changeUnit(next){if(next===unit)return;unit=next;pairs.forEach(([id,k])=>$("#"+id).value=display(k));root.querySelectorAll(".pl-unit").forEach(el=>el.textContent=unit);$("#plMM").classList.toggle("active",unit==="mm");$("#plIN").classList.toggle("active",unit==="in");drawing();if(last)render(last);}
- function changeMode(next){mode=next;$("#plAdvancedFields").hidden=mode!=="advanced";$("#plGuided").classList.toggle("active",mode==="guided");$("#plAdvanced").classList.toggle("active",mode==="advanced");}
+ function changeMode(next){if(mode===next)return;mode=next;$("#plAdvancedFields").hidden=mode!=="advanced";$("#plGuided").classList.toggle("active",mode==="guided");$("#plAdvanced").classList.toggle("active",mode==="advanced");invalidate();drawing();}
  pairs.forEach(([id,k])=>$("#"+id).addEventListener("input",()=>{read(k,id);invalidate();drawing();}));
  ["plPressure","plE","plFy","plNu","plFS"].forEach(id=>$("#"+id).addEventListener("input",()=>{invalidate();drawing();}));
+ $("#plLoadRegion").addEventListener("change",()=>{$("#plPatchFields").hidden=$("#plLoadRegion").value!=="patch";invalidate();drawing();});
  ["plLimit","plTerms"].forEach(id=>$("#"+id).addEventListener("change",()=>invalidate()));
  $("#plMaterial").addEventListener("change",()=>{const m=plateMaterials.find(e=>e.id===$("#plMaterial").value);if(m.id!=="custom"){$("#plE").value=m.EMPa;$("#plFy").value=m.FyMPa;$("#plNu").value=m.nu;}invalidate();});
  $("#plMM").addEventListener("click",()=>changeUnit("mm"));$("#plIN").addEventListener("click",()=>changeUnit("in"));$("#plGuided").addEventListener("click",()=>changeMode("guided"));$("#plAdvanced").addEventListener("click",()=>changeMode("advanced"));$("#plCalculate").addEventListener("click",calculate);
