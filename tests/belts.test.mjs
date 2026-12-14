@@ -113,3 +113,10 @@ test("catalog rating is available only for verified A51/A52 and flags nominal le
  const unsupported=calculateVBeltDrive({...common,centerDistanceMm:500,catalogPart:"A52",catalogProfile:"B"});
  assert.equal(unsupported.capacity.capacityEvaluable,false);
 });
+
+test("Gates D34 reproduces the independent 2001 Table 18 A-section rating within printed rounding",()=>{
+ const r=calculateGatesHiPowerIIRating({profile:"A",smallDatumMm:101.6,largeDatumMm:203.2,centerDistanceMm:500,inputRPM:1425,datumLengthMm:1328.42,lengthCorrectionFactor:.92});
+ assert.equal(r.evaluable,true);
+ assert.ok(Math.abs(r.basicHP-3.37)<.005);
+ assert.ok(Math.abs(r.ratioAdditionHP-.32)<.002);
+});
