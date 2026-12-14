@@ -2,9 +2,9 @@
 const tsubakiModels = [
   ...[
     ["RS05B",8],["RF06B",9.525],["RS08B",12.7],["RS10B",15.875],["RS12B",19.05],["RS16B",25.4],["RS20B",31.75],["RS24B",38.1],["RS28B",44.45],["RS32B",50.8],["RS40B",63.5],["RS48B",76.2],["RS56B",88.9]
-  ].map(([model,pitchMm])=>({manufacturer:"Tsubaki",family:"bs-din",model,pitchMm,standard:"BS/DIN · ISO 606 B"})),
+   ].map(([model,pitchMm])=>({manufacturer:"Tsubaki",family:"bs-din",model,pitchMm,standard:"BS/DIN · ISO 606 B",availability:model==="RS56B"?"Bajo pedido": "Catálogo"})),
   ...[
-    ["RS35",9.525],["RS40",12.7],["RS50",15.875],["RS60",19.05],["RS80",25.4],["RS100",31.75],["RS120",38.1],["RS140",44.45],["RS160",50.8],["RS180",57.15],["RS200",63.5],["RS240",76.2]
+    ["RS25",6.35],["RS35",9.525],["RS40",12.7],["RS50",15.875],["RS60",19.05],["RS80",25.4],["RS100",31.75],["RS120",38.1],["RS140",44.45],["RS160",50.8],["RS180",57.15],["RS200",63.5],["RS240",76.2]
   ].map(([model,pitchMm])=>({manufacturer:"Tsubaki",family:"ansi",model,pitchMm,standard:"ANSI"}))
 ];
 
