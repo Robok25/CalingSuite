@@ -1,4 +1,5 @@
 name: Validación del módulo de bandas y poleas
+# Regression run after floating-point assertion correction.
 on:
   push:
     paths:
