@@ -30,7 +30,7 @@ export function mountBeams(root,notify=()=>{}){
   </div>
   <p class="hint">El límite de deflexión es un criterio de servicio propuesto para predimensionamiento. Debe ajustarse al uso, acabados, equipos y especificación del proyecto.</p>
  </div>
- <p class="hint">Las dimensiones y propiedades de la sección se pueden editar. Para un perfil comercial, introduce Ix y Sx desde su catálogo/ficha y confirma que corresponden al eje de flexión utilizado.</p>
+ <p class="hint">En Guiado puedes elegir medidas habituales de referencia o un perfil AISC W del catálogo. En Avanzado puedes ajustar las dimensiones y propiedades. Confirma siempre la medida, espesor, masa y ficha del producto que realmente suministrará el proveedor.</p>
  </section>
  <section class="panel"><div class="section-head"><h2>02 · Apoyos y condiciones</h2><small>MODELO ESTÁTICO</small></div><p class="hint">Las posiciones se miden desde el extremo izquierdo. Usa dos apoyos simples para una viga biapoyada o un empotramiento para un voladizo.</p><div id="bmSupports"></div><button type="button" class="subtle-btn" id="bmAddSupport">＋ Agregar apoyo</button></section>
  <section class="panel"><div class="section-head"><h2>03 · Cargas aplicadas</h2><small>ENTRADAS</small></div><label class="beam-selfweight">Peso propio lineal de la viga <span>kg/m · 0 SI SE EXCLUYE</span><input id="bmSelfWeight" type="number" min="0" step="any" value="0"></label><div class="beam-load-group"><b>Cargas puntuales</b><div id="bmPoints"></div><button type="button" class="subtle-btn" id="bmAddPoint">＋ Agregar carga puntual</button></div><div class="beam-load-group"><b>Cargas distribuidas uniformes</b><div id="bmDistributed"></div><button type="button" class="subtle-btn" id="bmAddDistributed">＋ Agregar carga distribuida</button></div><p class="hint">Convención: las cargas verticales positivas actúan hacia abajo. La carga distribuida se introduce en kN/m. Los valores iniciales son un ejemplo editable; sustitúyelos por las condiciones reales de tu proyecto.</p></section>
@@ -172,7 +172,13 @@ export function mountBeams(root,notify=()=>{}){
   if(e.target.id==="bmProfile"){applyWProfile(e.target.value);renderSectionFields();invalidate();renderDiagram();}
   if(e.target.id==="bmMeasure"){
    const type=$("#bmSection").value,p=(guidedMeasures[type]||[]).find(x=>x.id===e.target.value);
-   if(p){sectionState[type]={...sectionState[type],...p.values};renderSectionFields();invalidate();renderDiagram();}
+   if(p){
+    sectionState[type]={...sectionState[type],...p.values};
+    const v=p.values;
+    const area=type==="rectangle"?v.widthMm*v.depthMm:type==="tube"?v.widthMm*v.depthMm-(v.widthMm-2*v.thicknessMm)*(v.depthMm-2*v.thicknessMm):Math.PI*v.diameterMm**2/4;
+    autoSelfWeightKgPerM=area*0.00785;$("#bmSelfWeight").value=autoSelfWeightKgPerM.toFixed(3);
+    renderSectionFields();invalidate();renderDiagram();
+   }
   }
  });
  $("#bmGuided").addEventListener("click",()=>{mode="guided";$("#bmGuided").classList.add("active");$("#bmAdvanced").classList.remove("active");$("#bmAdvancedFields").hidden=true;renderSectionFields();});
