@@ -69,7 +69,7 @@ export function calculateRollerChainDrive(input){
   geometry:{ratio,pitchMm,smallTeeth:z1,largeTeeth:z2,pitchDiameter1,pitchDiameter2,theoreticalLinks,selectedLinks,actualCenterDistance,centerAdjustment,centerDistanceInput:centerInput},
   kinematics:{inputRPM,outputRPM,chainSpeed,torqueInput,torqueOutput},
   loads:{tangentialForce,designPowerKW,serviceFactor,strands},
-  capacity:{ratedPowerKW,capacityEvaluable,passes:capacityPass,ratingSource:String(input.ratingSource??"").trim()},
+  capacity:{ratedPowerKW:ratedPower,capacityEvaluable,passes:capacityPass,ratingSource:String(input.ratingSource??"").trim()},
   wear:{measuredLengthMm:chainElongation,measuredLinks:chainElongation===null?null:positive(input.measuredLinks??100,"Pasos medidos"),elongationPercent},
   checks:{geometry:true,capacity:capacityPass,wear:null},
   warnings,
