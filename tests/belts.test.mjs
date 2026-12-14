@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {openBeltLength,centerDistanceFromBeltLength,calculateVBeltDrive} from "../assets/js/belts.mjs";
+import {openBeltLength,centerDistanceFromBeltLength,calculateVBeltDrive,calculateGatesHiPowerIIRating} from "../assets/js/belts.mjs";
 import {getVBeltProfile,getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from "../assets/js/belts-catalog.mjs";
 const base={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,centerDistanceMm:500,serviceFactor:1.3,beltCount:2};
 test("open belt length matches independent geometry",()=>{
@@ -86,4 +86,30 @@ test("verified Gates A51 and A52 retain distinct length systems",()=>{
  assert.ok(Math.abs(cA51-425.7)<0.1);
  assert.equal(p[0].insideLengthMm,1295);
  assert.equal(getVerifiedVBeltProducts("gates","hi-power-ii","B").length,0);
+});
+
+test("Gates Hi-Power II A51 rating follows D34, D17, D26, D45 and length factor",()=>{
+ const C=centerDistanceFromBeltLength(1328.42,100,200);
+ const r=calculateGatesHiPowerIIRating({profile:"A",smallDatumMm:100,largeDatumMm:200,centerDistanceMm:C,inputRPM:1450,datumLengthMm:1328.42,lengthCorrectionFactor:.92});
+ assert.equal(r.evaluable,true);
+ assert.ok(Math.abs(r.pitchDiameterIn-(100/25.4+.25))<1e-12);
+ assert.equal(r.kSR,.224);
+ assert.equal(r.kPhi,.96);
+ assert.equal(r.kLength,.92);
+ assert.ok(Math.abs(r.ratedKWPerBelt-2.3994558808)<1e-8);
+});
+test("catalog rating is available only for verified A51/A52 and flags nominal length mismatch",()=>{
+ const common={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,serviceFactor:1.3,beltCount:1,minimumSheaveMm:76.2,catalogProfile:"A"};
+ const mismatch=calculateVBeltDrive({...common,centerDistanceMm:500,catalogPart:"A51"});
+ assert.equal(mismatch.capacity.capacityEvaluable,true);
+ assert.equal(mismatch.capacity.catalogLengthCompatible,false);
+ assert.equal(mismatch.capacity.passes,false);
+ assert.ok(Math.abs(mismatch.capacity.ratedPowerPerBeltKW-2.4244502129)<1e-8);
+ const matchingCenter=centerDistanceFromBeltLength(1328.42,100,200);
+ const matching=calculateVBeltDrive({...common,centerDistanceMm:matchingCenter,catalogPart:"A51"});
+ assert.equal(matching.capacity.catalogLengthCompatible,true);
+ assert.equal(matching.capacity.passes,true);
+ assert.ok(Math.abs(matching.capacity.totalRatedPowerKW-2.3994558808)<1e-8);
+ const unsupported=calculateVBeltDrive({...common,centerDistanceMm:500,catalogPart:"A52",catalogProfile:"B"});
+ assert.equal(unsupported.capacity.catalogRating.evaluable,false);
 });
