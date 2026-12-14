@@ -1,4 +1,4 @@
-import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace} from "./material-link.mjs";
+import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace,materialInputNumber} from "./material-link.mjs";
 import {analyzePlate,plateMaterials} from "./plates.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>{const n=Number(Number(v).toFixed(d));return(n===0?0:n).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});};
@@ -96,13 +96,13 @@ export function mountPlates(root,notify=()=>{}){
  if(linkedChoice){
    const m=linkedMaterial(linkedChoice);
    if(m&&[...$("#plMaterial").options].some(o=>o.value===linkedChoice)){
-     $("#plMaterial").value=linkedChoice;$("#plE").value=String(m.E);$("#plFy").value=String(m.Fy);$("#plNu").value=String(m.nu);
+     $("#plMaterial").value=linkedChoice;$("#plE").value=materialInputNumber(m.E);$("#plFy").value=materialInputNumber(m.Fy);$("#plNu").value=materialInputNumber(m.nu);
      const note=document.createElement("p");note.id="plLibraryNote";note.className="hint";note.textContent=linkedTrace(m);$("#plMaterial").closest("label").after(note);
    }
  }
  $("#plMaterial").addEventListener("change",()=>{
    const linked=linkedMaterial($("#plMaterial").value),m=linked||plateMaterials.find(e=>e.id===$("#plMaterial").value);
-   if(linked){setSharedMaterial(linked);$("#plE").value=linked.E;$("#plFy").value=linked.Fy;$("#plNu").value=linked.nu;}
+   if(linked){setSharedMaterial(linked);$("#plE").value=materialInputNumber(linked.E);$("#plFy").value=materialInputNumber(linked.Fy);$("#plNu").value=materialInputNumber(linked.nu);}
    else if(m&&m.id!=="custom"){$("#plE").value=m.EMPa;$("#plFy").value=m.FyMPa;$("#plNu").value=m.nu;}
    $("#plLibraryNote")?.remove();
    if(linked){const note=document.createElement("p");note.id="plLibraryNote";note.className="hint";note.textContent=linkedTrace(linked);$("#plMaterial").closest("label").after(note);}
