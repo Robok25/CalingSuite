@@ -12,30 +12,30 @@ function solveLinear(A,b){
 }
 function sectionProperties(s){
  const type=s.type||"rectangle",v=(k)=>Number(s[k]);
- let I,S,A,h,label;
+ let I,S,A,h,label,shearFactor=null,shearMethod="NO EVALUABLE";
  if(type==="rectangle"){
   const b=v("widthMm"),d=v("depthMm");
   if(!(b>0&&d>0))throw new Error("Introduce el ancho y peralte positivos de la sección.");
-  I=b*d**3/12;S=I/(d/2);A=b*d;h=d;label="Rectangular maciza";
+  I=b*d**3/12;S=I/(d/2);A=b*d;h=d;label="Rectangular maciza";shearFactor=1.5/A;shearMethod="Rectángulo · τmax = 3V/(2A)";
  }else if(type==="ibeam"){
   const d=v("depthMm"),b=v("flangeWidthMm"),tw=v("webThicknessMm"),tf=v("flangeThicknessMm");
   if(!(d>2*tf&&b>0&&tw>0&&tf>0&&b>=tw))throw new Error("Revisa la geometría de la sección I: el peralte debe superar dos espesores de ala.");
   const hw=d-2*tf;
   I=2*(b*tf**3/12+b*tf*(d/2-tf/2)**2)+tw*hw**3/12;
-  S=I/(d/2);A=2*b*tf+tw*hw;h=d;label="Sección I idealizada (sin radios)";
+  S=I/(d/2);A=2*b*tf+tw*hw;h=d;label="Sección I idealizada (sin radios)";shearFactor=(b*tf*(d/2-tf/2)+tw*hw**2/8)/(I*tw);shearMethod="I idealizada · τ en eje neutro = VQ/(I tw)";
  }else if(type==="circle"){
   const d=v("diameterMm");if(!(d>0))throw new Error("Introduce un diámetro positivo.");
-  I=Math.PI*d**4/64;S=I/(d/2);A=Math.PI*d*d/4;h=d;label="Circular maciza";
+  I=Math.PI*d**4/64;S=I/(d/2);A=Math.PI*d*d/4;h=d;label="Circular maciza";shearFactor=4/(3*A);shearMethod="Círculo macizo · τmax = 4V/(3A)";
  }else if(type==="tube"){
   const b=v("widthMm"),d=v("depthMm"),t=v("thicknessMm");
   if(!(b>2*t&&d>2*t&&t>0))throw new Error("El espesor del tubo debe ser positivo y menor que la mitad de cada dimensión.");
-  I=(b*d**3-(b-2*t)*(d-2*t)**3)/12;S=I/(d/2);A=b*d-(b-2*t)*(d-2*t);h=d;label="Tubo rectangular idealizado";
+  I=(b*d**3-(b-2*t)*(d-2*t)**3)/12;S=I/(d/2);A=b*d-(b-2*t)*(d-2*t);h=d;label="Tubo rectangular idealizado";shearFactor=(b*d*d-(b-2*t)*(d-2*t)**2)/(8*I*2*t);shearMethod="Tubo rectangular idealizado · τweb,neutro ≈ VQ/(I·2t); aproximación de paredes delgadas";
  }else if(type==="custom"){
   I=v("inertiaMm4");S=v("sectionModulusMm3");h=v("depthMm");A=Number.isFinite(v("areaMm2"))?v("areaMm2"):null;
   if(!(I>0&&S>0&&h>0))throw new Error("Para un perfil comercial introduce Ix, Sx y peralte positivos desde su ficha técnica.");
   label=s.customLabel?.trim()||"Perfil con propiedades introducidas";
  }else throw new Error("Tipo de sección no reconocido.");
- return {type,label,inertiaMm4:I,sectionModulusMm3:S,areaMm2:A,depthMm:h,source:s.source||"manual"};
+ return {type,label,inertiaMm4:I,sectionModulusMm3:S,areaMm2:A,depthMm:h,shearFactorPerN:shearFactor,shearMethod,source:s.source||"manual"};
 }
 export function analyzeBeam(input){
  const L=Number(input.lengthMm),E=Number(input.elasticModulusMPa),Sy=Number(input.yieldStrengthMPa),FS=Number(input.targetSafetyFactor),limit=Number(input.deflectionLimit);
@@ -102,17 +102,23 @@ export function analyzeBeam(input){
  const maxAbs=key=>diagram.reduce((best,p)=>Math.abs(p[key])>Math.abs(best[key])?p:best,diagram[0]);
  const maxMomentPoint=maxAbs("momentNmm"),maxShearPoint=maxAbs("shearN"),maxDeflectionPoint=deflection.reduce((best,p)=>Math.abs(p.deflectionMm)>Math.abs(best.deflectionMm)?p:best,deflection[0]);
  const maxMomentNmm=Math.abs(maxMomentPoint.momentNmm),maxDeflectionMm=Math.abs(maxDeflectionPoint.deflectionMm),bendingStressMPa=maxMomentNmm/section.sectionModulusMm3,allowableStressMPa=Sy/FS,allowableDeflectionMm=L/limit;
- const stressPass=bendingStressMPa<=allowableStressMPa+1e-9,deflectionPass=maxDeflectionMm<=allowableDeflectionMm+1e-9,overallPass=stressPass&&deflectionPass;
+ const shearStressMPa=section.shearFactorPerN===null?null:Math.abs(maxShearPoint.shearN)*section.shearFactorPerN;
+ const allowableShearMPa=Sy/(Math.sqrt(3)*FS); // criterio preliminar por fluencia de von Mises; NO AISC nominal.
+ const shearPass=shearStressMPa===null?null:shearStressMPa<=allowableShearMPa+1e-9;
+ const stressPass=bendingStressMPa<=allowableStressMPa+1e-9,deflectionPass=maxDeflectionMm<=allowableDeflectionMm+1e-9,overallPass=stressPass&&deflectionPass&&shearPass!==false;
  const totalApplied=pointLoads.reduce((s,p)=>s+p.forceN,0)+distributedLoads.reduce((s,q)=>s+q.intensity*(q.end-q.start),0);
  const totalReaction=reactions.reduce((s,r)=>s+r.verticalN,0);
- const warnings=["Verificación elástica de flexión y deflexión solamente. No equivale a diseño completo conforme a AISC, CISC, Eurocódigo u otra norma.","No se verifican resistencia a cortante, pandeo lateral-torsional, pandeo local, aplastamiento del alma, conexiones, vibración, fatiga ni cargas sísmicas."];
+ const warnings=["Verificación elástica de flexión y deflexión solamente. No equivale a diseño completo conforme a AISC, CISC, Eurocódigo u otra norma.","No se verifican pandeo lateral-torsional, pandeo local, aplastamiento del alma, conexiones, vibración, fatiga ni cargas sísmicas."];
+ if(shearPass===null)warnings.push("Cortante NO EVALUABLE: sección comercial manual sin geometría ni propiedades de cortante. Comprobar cortante con ficha técnica y norma antes de aceptar el diseño.");
+ if(shearPass===false)warnings.push("NO CUMPLE · Esfuerzo cortante transversal superior al límite preliminar Fy/(√3·FS).");
+ if(shearPass!==null)warnings.push("Cortante: "+section.shearMethod+". Resistencia admisible preliminar Fy/(√3·FS), no sustituta de AISC G ni revisión de pandeo/aplastamiento del alma.");
  if(section.type==="ibeam")warnings.push("La sección I idealizada no incluye radios de laminación ni detalles reales de laminado; para diseño de un perfil comercial utiliza sus propiedades tabuladas.");
  if(section.type==="tube")warnings.push("El tubo rectangular se modela con esquinas vivas; no incluye radios de conformado ni reducciones de espesor propias del perfil comercial.");
  if(section.type==="custom"&&section.source!=="AISC Shapes Database v16.0")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
  return {
   section,geometry:{lengthMm:L,elasticModulusMPa:E,yieldStrengthMPa:Sy,targetSafetyFactor:FS,deflectionLimit:limit,allowableDeflectionMm},
   reactions,diagram,deflection,loads:{pointCount:pointLoads.length,distributedCount:distributedLoads.length,totalAppliedN:totalApplied,totalReactionN:totalReaction,equilibriumErrorN:totalReaction-totalApplied},
-  performance:{maxMomentNmm,maxMomentKNm:maxMomentNmm/1e6,maxMomentPositionMm:maxMomentPoint.x,maxShearN:Math.abs(maxShearPoint.shearN),maxShearPositionMm:maxShearPoint.x,maxDeflectionMm,maxDeflectionPositionMm:maxDeflectionPoint.x,bendingStressMPa,allowableStressMPa,stressSafetyFactor:bendingStressMPa>0?Sy/bendingStressMPa:Infinity},
-  checks:{stressPass,deflectionPass,overallPass},warnings,status:overallPass?"CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL":"NO CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL"
+  performance:{maxMomentNmm,maxMomentKNm:maxMomentNmm/1e6,maxMomentPositionMm:maxMomentPoint.x,maxShearN:Math.abs(maxShearPoint.shearN),maxShearPositionMm:maxShearPoint.x,maxDeflectionMm,maxDeflectionPositionMm:maxDeflectionPoint.x,bendingStressMPa,allowableStressMPa,shearStressMPa,allowableShearMPa,shearUtilization:shearStressMPa===null?null:shearStressMPa/allowableShearMPa*100,stressSafetyFactor:bendingStressMPa>0?Sy/bendingStressMPa:Infinity},
+  checks:{stressPass,deflectionPass,shearPass,overallPass},warnings,status:overallPass?"CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL":"NO CUMPLE · VERIFICACIÓN ELÁSTICA PARCIAL"
  };
 }
