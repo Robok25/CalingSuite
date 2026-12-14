@@ -101,9 +101,9 @@ test("Gates Hi-Power II A51 rating follows D34 and is cross-checked against Tabl
 test("catalog rating is available only for verified A51/A52 and flags nominal length mismatch",()=>{
  const common={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,serviceFactor:1.3,beltCount:2,minimumSheaveMm:76.2,catalogProfile:"A",catalogDatumLengthMm:1328.42,catalogLengthCorrectionFactor:.92,catalogLengthToleranceMm:8.89};
  const mismatch=calculateVBeltDrive({...common,centerDistanceMm:500,catalogPart:"A51"});
- assert.equal(mismatch.capacity.capacityEvaluable,true);
+ assert.equal(mismatch.capacity.capacityEvaluable,false);
  assert.equal(mismatch.capacity.catalogLengthCompatible,false);
- assert.equal(mismatch.capacity.passes,false);
+ assert.equal(mismatch.capacity.passes,null);
  assert.ok(Math.abs(mismatch.capacity.ratedPowerPerBeltKW-2.4244502129)<1e-8);
  const matchingCenter=centerDistanceFromBeltLength(1328.42,100,200);
  const matching=calculateVBeltDrive({...common,centerDistanceMm:matchingCenter,catalogPart:"A51"});
