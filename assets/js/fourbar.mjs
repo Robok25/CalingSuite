@@ -34,12 +34,15 @@ function position({ground,input,coupler,output,branch},angle){
 function at(config,theta,omega,alpha){
  const p=position(config,theta);
  if(!p.valid)return {...p,angleDeg:theta};
- const b={x:config.input*Math.cos(theta*deg),y:config.input*Math.sin(theta*deg)};
+ const e=mul(p.cVec,1/config.coupler);
+ const pointRelative=add(mul(e,config.pointAlongMm),mul(J(e),config.pointOffsetMm));
+ const pointP=add(p.A,pointRelative);
+  const b={x:config.input*Math.cos(theta*deg),y:config.input*Math.sin(theta*deg)};
  const vA=mul(J(b),omega);
  const u=J(p.cVec),v=mul(J(p.dVec),-1);
  const scale=Math.max(config.ground,config.input,config.coupler,config.output);
  const velocities=solve(u,v,mul(vA,-1),scale);
- if(!velocities)return {...p,valid:true,kinematicsEvaluable:false,reason:"Posición de punto muerto o singularidad: velocidades y aceleraciones angulares no evaluables."};
+ if(!velocities)return {...p,pointP,pointRelative,valid:true,kinematicsEvaluable:false,reason:"Posición de punto muerto o singularidad: velocidades y aceleraciones angulares no evaluables."};
  const wc=velocities.first,wd=velocities.second;
  const aA=add(mul(J(b),alpha),mul(b,-omega*omega));
  const rhs=add(mul(aA,-1),add(mul(p.cVec,wc*wc),mul(p.dVec,-wd*wd)));
@@ -47,7 +50,9 @@ function at(config,theta,omega,alpha){
  const ac=accels.first,ad=accels.second;
  const vB=mul(J(p.dVec),wd);
  const aB=add(mul(J(p.dVec),ad),mul(p.dVec,-wd*wd));
- return {...p,kinematicsEvaluable:true,inputAngularVelocityRadPerS:omega,inputAngularAccelerationRadPerS2:alpha,
+ const pointVelocity=add(vA,mul(J(pointRelative),wc));
+ const pointAcceleration=add(aA,add(mul(J(pointRelative),ac),mul(pointRelative,-wc*wc)));
+ return {...p,pointP,pointRelative,pointVelocityMmPerS:pointVelocity,pointAccelerationMmPerS2:pointAcceleration,kinematicsEvaluable:true,inputAngularVelocityRadPerS:omega,inputAngularAccelerationRadPerS2:alpha,
   couplerAngularVelocityRadPerS:wc,outputAngularVelocityRadPerS:wd,couplerAngularAccelerationRadPerS2:ac,
   outputAngularAccelerationRadPerS2:ad,couplerPointVelocityMmPerS:vB,couplerPointAccelerationMmPerS2:aB,
   inputPointVelocityMmPerS:vA,inputPointAccelerationMmPerS2:aA};
@@ -70,7 +75,10 @@ export function analyzeFourBar(source){
  const tol=1e-9*Math.max(...lengths);
  const grashof=grashofDelta<-tol?"GRASHOF":grashofDelta>tol?"NO GRASHOF":"CASO LÍMITE";
  const theta=((angle%360)+360)%360,omega=rpm*2*Math.PI/60;
- const config={ground,input,coupler,output,branch};
+ const pointAlongMm=source.couplerPointAlongMm==null?coupler/2:valid(source.couplerPointAlongMm,"punto P: distancia sobre AB");
+ const pointOffsetMm=source.couplerPointOffsetMm==null?0:valid(source.couplerPointOffsetMm,"punto P: desplazamiento normal");
+ if(Math.max(Math.abs(pointAlongMm),Math.abs(pointOffsetMm))>1e9)throw Error("Coordenadas del punto P fuera del intervalo numérico seguro.");
+ const config={ground,input,coupler,output,branch,pointAlongMm,pointOffsetMm};
  const current=at(config,theta,omega,alpha);
  if(!current.valid)throw Error(current.reason);
  const diagram=Array.from({length:721},(_,i)=>at(config,i/2,omega,alpha));
@@ -78,6 +86,7 @@ export function analyzeFourBar(source){
  const singularCount=diagram.filter(p=>p.valid&&!p.kinematicsEvaluable).length;
  const fullRotation=closedCount===diagram.length;
  const warnings=[
+  "Incluye punto P rígidamente asociado al acoplador (coordenadas a lo largo y normal a AB); sus velocidades y aceleraciones se calculan por relaciones de cuerpo rígido. No es trayectoria con deformación.",
   "Cinemática de eslabones rígidos en plano, pasadores ideales y pivotes fijos O₂ y O₄. No se evalúan fuerzas, resistencia, torque, interferencias ni vida útil.",
   "Las ramas abierta y cruzada se distinguen por el lado de la línea A–O₄ donde está B. La gráfica conserva esa rama y no modela cambios de ensamblaje.",
   "Los gráficos recorren ángulos manteniendo RPM y α como parámetros instantáneos; con α distinto de cero NO representan una simulación temporal.",
@@ -86,7 +95,7 @@ export function analyzeFourBar(source){
  if(!fullRotation)warnings.unshift("La manivela de entrada NO puede completar 360° con estas longitudes y esta configuración. El diagrama omite posiciones sin cierre.");
  if(singularCount||!current.kinematicsEvaluable)warnings.unshift("Existen posiciones singulares: cerca del punto muerto las velocidades y aceleraciones pueden divergir o dejar de ser evaluables.");
  return {
-  input:{groundMm:ground,inputMm:input,couplerMm:coupler,outputMm:output,inputAngleDeg:theta,speedRPM:rpm,angularAccelerationRadS2:alpha,branch:source.branch},
+  input:{groundMm:ground,inputMm:input,couplerMm:coupler,outputMm:output,inputAngleDeg:theta,speedRPM:rpm,angularAccelerationRadS2:alpha,branch:source.branch,couplerPointAlongMm:pointAlongMm,couplerPointOffsetMm:pointOffsetMm},
   current,
   geometry:{grashof,grashofDeltaMm:grashofDelta,fullRotationGeometricallyPossible:fullRotation,validSamples:closedCount,totalSamples:diagram.length,singularSamples:singularCount,angularSpeedRadPerS:omega,periodS:rpm===0?null:60/Math.abs(rpm)},
   diagram,
