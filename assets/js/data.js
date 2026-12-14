@@ -21,7 +21,7 @@ export const mechanicalTools=[
  {id:'chains',category:'transmission',name:'Transmisión por cadenas',description:'Geometría, relación, velocidad, fuerzas y verificación preliminar de capacidad.',icon:'⛓',status:'DISPONIBLE'},
  {id:'belts',category:'transmission',name:'Transmisión por bandas y poleas',description:'Bandas trapezoidales: geometría, relación, velocidad, longitud y capacidad documentada.',icon:'↻',status:'DISPONIBLE'},
  {id:'mechanisms',category:'machine',name:'Mecanismos y cinemática',description:'Geometría, desplazamiento, velocidades y aceleraciones de mecanismos.',icon:'⟳',status:'PLANIFICADO'},
- {id:'springs',category:'elements',name:'Resortes',description:'Rigidez, fuerza, deformación, esfuerzo y selección preliminar.',icon:'≋',status:'PLANIFICADO'},
+ {id:'springs',category:'elements',name:'Resortes helicoidales de compresión',description:'Rigidez, fuerza, deformación, esfuerzo corregido, altura sólida y estabilidad.',icon:'≋',status:'DISPONIBLE'},
  {id:'beam',category:'structures',name:'Vigas y perfiles estructurales',description:'Reacciones, cortante, momento, esfuerzo y deflexión.',icon:'⌗',status:'PLANIFICADO'},
  {id:'columns',category:'structures',name:'Columnas y pandeo',description:'Esbeltez, carga crítica y revisión de estabilidad.',icon:'↕',status:'PLANIFICADO'},
  {id:'plates',category:'structures',name:'Placas y soportes',description:'Análisis de cargas, esfuerzos y deformación en placas y ménsulas.',icon:'▤',status:'PLANIFICADO'},

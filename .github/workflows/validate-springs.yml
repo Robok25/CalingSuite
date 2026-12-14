@@ -1,0 +1,31 @@
+name: Validación del módulo de resortes
+on:
+  push:
+    paths:
+      - "assets/js/springs.mjs"
+      - "assets/js/springs.js"
+      - "tests/springs.test.mjs"
+      - "docs/modulo-07-resortes.md"
+      - ".github/workflows/validate-springs.yml"
+  pull_request:
+    paths:
+      - "assets/js/springs.mjs"
+      - "assets/js/springs.js"
+      - "tests/springs.test.mjs"
+      - "docs/modulo-07-resortes.md"
+      - ".github/workflows/validate-springs.yml"
+  workflow_dispatch:
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Revisar sintaxis
+        run: |
+          node --check assets/js/springs.js
+          node --check assets/js/springs.mjs
+      - name: Ejecutar pruebas del motor
+        run: node --test tests/springs.test.mjs
