@@ -8,7 +8,7 @@ export function mountPlates(root,notify=()=>{}){
  let mode="guided",unit="mm",last=null;
  const exact={length:500,width:300,thickness:8,patchX1:125,patchX2:375,patchY1:75,patchY2:225};
  root.innerHTML=`
- <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ESTRUCTURAS</div><h1 class="view-title">Placas y soportes</h1><p class="view-copy">Placa rectangular delgada con cuatro bordes simplemente apoyados y presión uniforme perpendicular. Deflexión y esfuerzos de flexión en dos direcciones.</p></div><span class="banner-tag">MÓDULO 12</span></div>
+ <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / ESTRUCTURAS</div><h1 class="view-title">Placas y soportes</h1><p class="view-copy">Placa rectangular delgada con cuatro bordes simplemente apoyados y presión uniforme total o localizada en un rectángulo. Flecha y esfuerzos en dos direcciones.</p></div><span class="banner-tag">MÓDULO 12</span></div>
  <div class="mechanical-banner"><div><b>Primera calculadora · placa apoyada</b><p>Solución de Kirchhoff–Love por series de Navier para placas delgadas, isotrópicas y con pequeñas deflexiones. Las ménsulas, empotramientos y cargas concentradas requieren modelos independientes; NO se incluyen en este caso.</p></div><span class="banner-tag">VERIFICACIÓN PARCIAL</span></div>
  <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button type="button" class="unit-option active" id="plGuided">Guiado</button><button type="button" class="unit-option" id="plAdvanced">Avanzado</button></div><span>Unidades</span><div class="unit-switch"><button type="button" class="unit-option active" id="plMM">mm</button><button type="button" class="unit-option" id="plIN">in</button></div><small>Presión kPa · esfuerzos MPa · desplazamientos mm/in</small></div>
  <div class="beam-layout">
@@ -51,7 +51,7 @@ export function mountPlates(root,notify=()=>{}){
  </div>
  <section class="panel beam-results" id="plResults"><div class="section-head"><h2>05 · Resultados del análisis</h2><small>VERIFICACIÓN PARCIAL</small></div><div id="plResult"><div class="chain-result-empty">Introduce los datos y pulsa <b>Calcular y verificar</b>.</div></div></section>
  <section class="panel beam-method"><div class="section-head"><h2>06 · Método, hipótesis y bibliografía</h2><small>TRAZABILIDAD</small></div>
- <p><b>Rigidez:</b> D = Et³/[12(1−ν²)]. <b>Series:</b> w(x,y) = Σ Σ Wmn sen(mπx/a) sen(nπy/b), con m,n impares y Wmn = [16p/(π²mn)] / [D((mπ/a)²+(nπ/b)²)²].</p>
+ <p><b>Rigidez:</b> D = Et³/[12(1−ν²)]. <b>Solución Navier:</b> w(x,y) = Σ Σ Wmn sen(mπx/a) sen(nπy/b); Wmn = qmn / [D((mπ/a)²+(nπ/b)²)²]. <b>Presión uniforme sobre toda la placa:</b> qmn = 16p/(π²mn), únicamente para m,n impares (cero para los pares). <b>Presión uniforme sobre región rectangular x₁…x₂, y₁…y₂:</b> qmn = [4p/(ab·kx·ky)] [cos(kx·x₁)−cos(kx·x₂)] [cos(ky·y₁)−cos(ky·y₂)], donde kx=mπ/a, ky=nπ/b y m,n recorren todos los enteros positivos. El cálculo trunca ambas series según el armónico elegido.</p>
  <p><b>Momentos de placa:</b> Mx = −D(wxx + νwyy), My = −D(wyy + νwxx), Mxy = −D(1−ν)wxy. <b>Esfuerzos superficiales:</b> σx = 6Mx/t², σy = 6My/t², τxy = 6Mxy/t². Von Mises = √(σx²−σxσy+σy²+3τxy²).</p>
  <p><b>Fuentes metodológicas:</b> Timoshenko y Woinowsky-Krieger, <i>Theory of Plates and Shells</i>, solución de Navier para placas simplemente apoyadas; Young y Budynas, <i>Roark's Formulas for Stress and Strain</i>, flexión de placas rectangulares.</p>
  <p class="hint">El resultado solo corresponde a una placa isotrópica lineal con pequeña deformación. No verificar como soporte real sin revisar condiciones de borde, pandeo, tornillos, soldaduras, tensiones concentradas, cargas locales, cortante, fatiga y fabricación.</p></section>`;
@@ -104,7 +104,7 @@ export function mountPlates(root,notify=()=>{}){
   plNu:{title:"Poisson ν",body:"Coeficiente de Poisson para material isótropo. Debe estar entre 0 y 0.5, sin incluir 0.5."},
   plFS:{title:"Factor FS",body:"FS de esfuerzo de fluencia para evaluación preliminar, sin equivalencia automática a normativas."},
   plLimit:{title:"Límite de flecha",body:"Usa el lado menor dividido entre n, como criterio de servicio propuesto."},
-  plTerms:{title:"Armónicos",body:"Truncamiento de la serie doble sinusoidal: armónicos impares hasta el valor elegido. Aumentar y comparar para estudio de convergencia."}
+  plTerms:{title:"Armónicos",body:"Armónico máximo de la serie Navier: para presión sobre toda la placa intervienen solamente índices impares, mientras que una zona rectangular requiere también índices pares. Aumenta el valor para comprobar convergencia."}
  });
  drawing();
 }
