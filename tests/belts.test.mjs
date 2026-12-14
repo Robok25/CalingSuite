@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {openBeltLength,centerDistanceFromBeltLength,calculateVBeltDrive} from "../assets/js/belts.mjs";
-import {getVBeltProfile,getVBeltProfiles,getVBeltSeries} from "../assets/js/belts-catalog.mjs";
+import {getVBeltProfile,getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from "../assets/js/belts-catalog.mjs";
 const base={powerKW:2.2,inputRPM:1450,smallDatumMm:100,largeDatumMm:200,centerDistanceMm:500,serviceFactor:1.3,beltCount:2};
 test("open belt length matches independent geometry",()=>{
  const L=openBeltLength(500,100,200);
@@ -55,4 +55,24 @@ test("profile catalog distinguishes classical and narrow sections",()=>{
  assert.equal(getVBeltProfile("Y/6","optibelt","vb-sc").family,"classical");
  assert.deepEqual(getVBeltSeries("gates").series.map(x=>x.id),["hi-power-ii","super-hc","truflex"]);
  assert.ok(getVBeltProfiles("optibelt","narrow","sk-sc").some(x=>x.id==="SPB"));
+});
+
+test("documented minimum sheave diameters are applied only to matching product families",()=>{
+ assert.equal(getVBeltMinimumSheave("gates","hi-power-ii","A").diameterMm,76.2);
+ assert.equal(getVBeltMinimumSheave("gates","hi-power-ii","E").diameterMm,533.4);
+ assert.equal(getVBeltMinimumSheave("optibelt","vb-sc","Z/10").diameterMm,50);
+ assert.equal(getVBeltMinimumSheave("gates","truflex","3L"),null);
+});
+test("undersized small sheave is flagged as not compliant",()=>{
+ const r=calculateVBeltDrive({...base,smallDatumMm:60,largeDatumMm:120,minimumSheaveMm:76.2});
+ assert.equal(r.sheave.passes,false);
+ assert.equal(r.checks.minimumSheave,false);
+ assert.ok(r.warnings.some(x=>x.includes("NO CUMPLE")));
+});
+test("verified Gates A51 and A52 retain distinct length systems",()=>{
+ const p=getVerifiedVBeltProducts("gates","hi-power-ii","A");
+ assert.deepEqual(p.map(x=>x.part),["A51","A52"]);
+ assert.equal(p[0].effectiveLengthMm,1344);
+ assert.equal(p[0].insideLengthMm,1295);
+ assert.equal(getVerifiedVBeltProducts("gates","hi-power-ii","B").length,0);
 });
