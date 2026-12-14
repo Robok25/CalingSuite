@@ -208,27 +208,45 @@ export function mountBearings(root, notify = () => {}) {
       $(root,'#brX').value=fmt(appliedX,4); $(root,'#brY').value=fmt(appliedY,4);
     }
     const P0 = family === 'ball' ? Math.max(Fr, 0.6*Fr + 0.5*Fa) : Math.max(Fr, X0*Fr + Y0*Fa);
+    const dutyEnabled=experienceMode==='advanced'&&$(root,'#brDutyMode').value==='two';
+    const dutySource=$(root,'#brDutySource').value.trim();
+    let duty=null;
+    if(dutyEnabled){
+      try{
+        duty=calculateBearingDutyCycle({exponent:p,capacityN:C,segments:[
+          {dynamicEquivalentLoadN:Number($(root,'#brDutyP1').value)*1000,rpm:$(root,'#brDutyRPM1').value,timeFraction:$(root,'#brDutyTime1').value},
+          {dynamicEquivalentLoadN:Number($(root,'#brDutyP2').value)*1000,rpm:$(root,'#brDutyRPM2').value,timeFraction:$(root,'#brDutyTime2').value}
+        ]});
+        if(!(duty.equivalentLoadN>0))throw Error('El espectro debe tener carga dinámica positiva durante alguna etapa con rotación.');
+        P=duty.equivalentLoadN;
+        factorExplanation='Ciclo variable: P equivalente = [Σ(Pᵢᵖ·nᵢ·tᵢ)/Σ(nᵢ·tᵢ)]^(1/p). P₁='+fmt(duty.segments[0].dynamicEquivalentLoadN/1000,3)+' kN; P₂='+fmt(duty.segments[1].dynamicEquivalentLoadN/1000,3)+' kN; RPM media='+fmt(duty.meanRPM,2)+'. Fuente: '+(dutySource?esc(dutySource):'NO DOCUMENTADA')+'.';
+      }catch(error){
+        out.innerHTML='<section class="panel result-panel"><div class="result-title"><h2>Espectro de servicio inválido</h2><span class="result-status bad">NO EVALUABLE</span></div><p class="hint">'+esc(error.message)+'</p></section>';
+        return;
+      }
+    }
+    const effectiveRPM=duty?duty.meanRPM:rpm;
     if (!(P > 0) || !(P0 > 0)) {
       out.innerHTML = '<section class="panel result-panel"><div class="result-title"><h2>Factores de carga no válidos</h2><span class="result-status bad">REVISAR FACTORES</span></div><p class="hint">La carga equivalente calculada es cero. Revisa X, Y, X₀ y Y₀ conforme al catálogo del fabricante.</p></section>';
       return;
     }
-    const L10 = Math.pow(C/P,p), L10h = L10*1e6/(60*rpm);
-    const requiredRevsMillion = 60*rpm*targetHours/1e6;
+    const L10 = Math.pow(C/P,p), L10h = L10*1e6/(60*effectiveRPM);
+    const requiredRevsMillion = 60*effectiveRPM*targetHours/1e6;
     const requiredC = P*Math.pow(requiredRevsMillion,1/p);
     const s0 = C0/P0;
-    const lifeEvaluable = isGuidedBearingLifeEvaluable({radialLoad:Fr,axialLoad:Fa,mode:experienceMode,factorMode,manufacturer:selectedItem?.brand,family:selectedItem?.family,f0:Number($(root,'#brF0').value),factorSource});
-    const lifeOK = lifeEvaluable && L10h >= targetHours, staticOK = s0 >= s0req, speedOK = rpm <= nLimit;
+    const lifeEvaluable = duty ? dutySource.length>0 : isGuidedBearingLifeEvaluable({radialLoad:Fr,axialLoad:Fa,mode:experienceMode,factorMode,manufacturer:selectedItem?.brand,family:selectedItem?.family,f0:Number($(root,'#brF0').value),factorSource});
+    const lifeOK = lifeEvaluable && L10h >= targetHours, staticOK = s0 >= s0req, speedOK = (duty?Math.max(rpm,duty.maxRPM):rpm) <= nLimit;
     const allOK = lifeEvaluable && lifeOK && staticOK && speedOK, ratio = lifeEvaluable ? L10h/targetHours*100 : 0;
     const status = (ok,label) => '<span class="check-pill '+(ok?'pass':'fail')+'">'+(ok?'CUMPLE':'NO CUMPLE')+' · '+label+'</span>';
     const bearingLabel = designation ? esc(designation) : 'Rodamiento sin designación';
-    const warn = (Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y está en cero. Confirma los factores del fabricante.</div>' : '') + (family === 'ball' && Fr === 0 && Fa > 0.5*C0 ? '<div class="bearing-warning"><b>Revisar carga axial pura:</b> supera el límite de 0.5·C₀ indicado para rodamientos rígidos de bolas SKF. Se requiere revisar la aplicación y el catálogo.</div>' : '');
+    const warn = (duty ? '<div class="bearing-warning"><b>Espectro variable:</b> la vida L₁₀ se obtiene de cargas dinámicas equivalentes P₁/P₂ previamente determinadas y documentadas. La verificación estática se basa solo en Fr/Fa introducidas arriba; confirma que representen la condición estática más severa. No se comprueban automáticamente las condiciones de cada etapa.</div>' : '') + (Fa > 0 && factorMode === 'manual' && Y === 0 ? '<div class="bearing-warning"><b>Revisar factores axiales:</b> hay carga axial, pero Y está en cero. Confirma los factores del fabricante.</div>' : '') + (family === 'ball' && Fr === 0 && Fa > 0.5*C0 ? '<div class="bearing-warning"><b>Revisar carga axial pura:</b> supera el límite de 0.5·C₀ indicado para rodamientos rígidos de bolas SKF. Se requiere revisar la aplicación y el catálogo.</div>' : '');
     out.innerHTML = [
       '<section class="panel result-panel"><div class="result-title"><div><div class="eyebrow">04 · RESULTADOS DEL ANÁLISIS</div><h2>Resumen de verificación · '+bearingLabel+'</h2></div><span class="result-status '+(lifeEvaluable?(allOK?'ok':'bad'):'pending')+'">'+(!lifeEvaluable?'NO EVALUABLE':allOK?'CUMPLE':'NO CUMPLE')+'</span></div>',
       '<div class="result-metrics bearing-metrics"><div><small>Vida nominal básica L₁₀</small><b>'+(lifeEvaluable?fmt(L10,2)+' Mrev':'NO EVALUABLE')+'</b></div><div><small>Vida nominal L₁₀h</small><b>'+(lifeEvaluable?fmt(L10h,0)+' h':'—')+'</b></div><div><small>Carga dinámica equivalente P</small><b>'+(lifeEvaluable?fmt(P/1000,3)+' kN':'—')+'</b></div><div><small>Seguridad estática s₀</small><b>'+fmt(s0,2)+'</b></div></div>',
       '<h3>Verificaciones</h3><div class="bearing-checks">'+(lifeEvaluable?status(lifeOK,'Vida nominal'):'<span class="check-pill pending">NO EVALUABLE · Vida nominal (faltan factores X/Y del fabricante)</span>')+' '+status(staticOK,'Capacidad estática')+' '+status(speedOK,'Velocidad límite')+'</div>'+warn, 
       '<div class="bearing-life-track"'+(lifeEvaluable?'':' hidden')+'><div><span>Vida calculada respecto a la requerida</span><b>'+fmt(ratio,0)+'%</b></div><div class="track"><i style="width:'+ratio+'%"></i></div></div>',
-      '<h3 class="bearing-detail-heading">Desglose de cálculo</h3><div class="result-lines"><div>Carga radial Fr: <b>'+fmt(Fr/1000,3)+' kN</b></div><div>Carga axial Fa: <b>'+fmt(Fa/1000,3)+' kN</b></div><div>Carga estática equivalente P₀: <b>'+fmt(P0/1000,3)+' kN</b></div><div>Capacidad dinámica requerida Creq: <b>'+(lifeEvaluable?fmt(requiredC/1000,3)+' kN':'NO EVALUABLE')+'</b></div><div>Exponente de vida p: <b>'+fmt(p,4)+'</b></div><div>Velocidad límite catálogo: <b>'+fmt(nLimit,0)+' rpm</b></div></div>',
-      '<h3 class="bearing-detail-heading">Procedimiento y ecuaciones</h3><div class="bearing-formulas"><p><b>Carga dinámica equivalente:</b> '+esc(factorExplanation)+' P = '+(lifeEvaluable?fmt(P/1000,3)+' kN':'NO EVALUABLE')+'</p><p><b>Carga estática equivalente:</b> '+(family==='ball'?'P₀ = máx(Fr, 0.6·Fr + 0.5·Fa)':'P₀ = máx(Fr, X₀·Fr + Y₀·Fa)')+' = '+fmt(P0/1000,3)+' kN</p><p><b>Vida nominal:</b> '+(lifeEvaluable?'L₁₀ = (C / P)ᵖ = '+fmt(L10,2)+' millones de revoluciones':'NO EVALUABLE: faltan factores dinámicos documentados')+'</p><p><b>Vida en horas:</b> '+(lifeEvaluable?'L₁₀h = (10⁶ · L₁₀) / (60 · n) = '+fmt(L10h,0)+' h':'NO EVALUABLE')+'</p><p><b>Seguridad estática:</b> s₀ = C₀ / P₀ = '+fmt(s0,2)+' · Requerida: '+fmt(s0req,2)+'</p><p><b>Capacidad dinámica requerida:</b> '+(lifeEvaluable?'Creq = P · (60 · n · Lh / 10⁶)^(1/p) = '+fmt(requiredC/1000,3)+' kN':'NO EVALUABLE')+'</p></div>',
+      '<h3 class="bearing-detail-heading">Desglose de cálculo</h3><div class="result-lines"><div>Espectro de servicio: <b>'+(duty?'2 etapas · P equivalente por revoluciones':'Carga constante')+'</b></div><div>RPM promedio de vida: <b>'+fmt(effectiveRPM,2)+' rpm</b></div><div>RPM máxima del ciclo: <b>'+fmt(duty?duty.maxRPM:rpm,2)+' rpm</b></div><div>Carga radial Fr pico para comprobación estática: <b>'+fmt(Fr/1000,3)+' kN</b></div><div>Carga axial Fa: <b>'+fmt(Fa/1000,3)+' kN</b></div><div>Carga estática equivalente P₀: <b>'+fmt(P0/1000,3)+' kN</b></div><div>Capacidad dinámica requerida Creq: <b>'+(lifeEvaluable?fmt(requiredC/1000,3)+' kN':'NO EVALUABLE')+'</b></div><div>Exponente de vida p: <b>'+fmt(p,4)+'</b></div><div>Velocidad límite catálogo: <b>'+fmt(nLimit,0)+' rpm</b></div></div>',
+      '<h3 class="bearing-detail-heading">Procedimiento y ecuaciones</h3><div class="bearing-formulas"><p><b>Carga dinámica equivalente:</b> '+esc(factorExplanation)+' P = '+(lifeEvaluable?fmt(P/1000,3)+' kN':'NO EVALUABLE')+'</p><p><b>Carga estática equivalente:</b> '+(family==='ball'?'P₀ = máx(Fr, 0.6·Fr + 0.5·Fa)':'P₀ = máx(Fr, X₀·Fr + Y₀·Fa)')+' = '+fmt(P0/1000,3)+' kN</p><p><b>Vida nominal:</b> '+(lifeEvaluable?'L₁₀ = (C / P)ᵖ = '+fmt(L10,2)+' millones de revoluciones':'NO EVALUABLE: faltan factores dinámicos documentados')+'</p><p><b>Vida en horas:</b> '+(lifeEvaluable?'L₁₀h = (10⁶ · L₁₀) / (60 · nmedia) = '+fmt(L10h,0)+' h':'NO EVALUABLE')+'</p><p><b>Seguridad estática:</b> s₀ = C₀ / P₀ = '+fmt(s0,2)+' · Requerida: '+fmt(s0req,2)+'</p><p><b>Capacidad dinámica requerida:</b> '+(lifeEvaluable?'Creq = P · (60 · nmedia · Lh / 10⁶)^(1/p) = '+fmt(requiredC/1000,3)+' kN':'NO EVALUABLE')+'</p></div>',
       '<p class="bearing-conclusion">'+(!lifeEvaluable?'La vida nominal no se puede verificar porque faltan factores dinámicos X/Y aplicables y trazables para la carga axial introducida. En Avanzado, captura los factores y registra su fabricante, catálogo, tabla y página.':allOK?'El rodamiento cumple los criterios introducidos de vida nominal, capacidad estática y velocidad límite.':'El rodamiento no cumple uno o más criterios. Revisa las verificaciones marcadas y selecciona una referencia con capacidad suficiente.')+'</p>',
       '<p class="hint">Alcance: vida básica L₁₀ (confiabilidad nominal del 90 %) según el modelo ISO 281. No incluye vida modificada por confiabilidad, lubricación, contaminación, desalineación, precarga, temperatura, montaje, cargas variables ni validación de catálogo. La velocidad límite y los factores X/Y/X₀/Y₀ deben obtenerse del fabricante.</p></section>',
       '<button type="button" class="subtle-btn bearing-detail-toggle" id="bearingDetailToggle">Ver desarrollo técnico completo</button>',
