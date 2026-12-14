@@ -8,7 +8,7 @@
 
 Se inicia con bandas trapezoidales porque son una aplicación industrial general y permiten establecer una base geométrica y de selección clara. Las bandas síncronas/dentadas, Poly-V, planas, variadores y transmisiones con poleas tensoras se incorporarán como métodos separados; no se deben mezclar sus criterios de capacidad ni sus diámetros de referencia.
 
-El selector organiza perfiles clásicos Y, Z, A, B, C, D, E y estrechos SPZ, SPA, SPB, SPC. El fabricante y perfil se seleccionan en Guiado y Avanzado. La selección del perfil no equivale a seleccionar una referencia comercial completa: la designación final de la banda depende también de su longitud y construcción. Se conserva entrada manual para productos no incluidos.
+El selector distingue fabricante, línea comercial y sección. **Gates Hi-Power II se limita a A, B, C, D y E**, que son las secciones publicadas en el catálogo industrial vigente consultado; no se ofrece Z en esa línea dentro de este catálogo. Gates Super HC y Truflex tienen familias separadas. Optibelt VB S=C PLUS incluye Y/6, Z/10, A/13, B/17, C/22, D/32 y E/40. La sección no equivale a una referencia comercial completa: la designación final depende también de longitud, construcción y código de pedido. Se conserva entrada manual para productos no incluidos.
 
 ## 2. Entradas y procedencia
 
@@ -55,15 +55,17 @@ Si se especifica una longitud de banda, la ecuación aproximada se invierte para
 
 1. ISO, **ISO 4184:2025**, *Belt drives — Classical and narrow V-belts — Lengths in datum system*, 3.ª edición, octubre 2025. https://www.iso.org/standard/88704.html
 2. ISO, **ISO 4183:2026**, *Belt drives — Classical and narrow V-belts — Grooved pulleys (system based on datum width)*, 4.ª edición, enero 2026. https://www.iso.org/standard/88705.html
-3. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, septiembre 2010. Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf
-4. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
-5. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
+3. Gates, *Industrial Power Transmission Catalog*, sección **Hi-Power II & Hi-Power II PowerBand**, identifica las secciones clásicas A, B, C, D y E y sus designaciones comerciales. https://www.gates.com/content/dam/gates/home/knowledge-center/resource-library/catalogs/power-transmission-catalog.pdf
+4. Gates, ficha oficial **Hi-Power II Belts**, muestra el producto y referencias de compra por sección (ejemplo A51) y confirma las secciones A–E. https://www.gates.com/us/en/power-transmission/v-belts/banded-v-belt.p.9002-000000-000000.v.9002-02043.html
+5. Gates, *Heavy Duty V-Belt Drive Design Manual*, publicación 14995-A, septiembre 2010. Incluye selección, factores de servicio, secciones, longitudes, potencia por banda, correcciones de ángulo y longitud. https://www.gates.com/content/dam/documents-library/catalogs/heavy-duty-vbelt-drive-design-manual-en.pdf
+6. Gates, *Light Power & Precision Drive Design Manual*. Fuente de futura etapa síncrona; incluye GT3, HTD y bandas dentadas, tablas de longitud y potencia/torque. https://www.gates.com/content/dam/documents-library/catalogs/light-power-and-precision-manual.pdf
+7. Optibelt, *Technical Manual V-Belts*. Referencia técnica complementaria para selección, cálculo, tensado, carga de eje y mantenimiento. https://pdf.directindustry.com/pdf/optibelt/technical-manual-v-belts/14255-469045.html
 
 ## 7. Validación
 
 Caso base automatizado: P=2.2 kW, n₁=1450 rpm, d=100 mm, D=200 mm, C=500 mm, Ks=1.30, dos bandas. La longitud aproximada se calcula con la ecuación abierta y la velocidad de salida ideal es 725 rpm. La capacidad no se evalúa sin rating corregido y fuente.
 
-Las pruebas comparan longitud con cálculo independiente, invierten la longitud para recuperar centros, comprueban cierre potencia/fuerza, evalúan estados de capacidad y rechazan entradas no físicas.
+Las pruebas comparan longitud con cálculo independiente, invierten la longitud para recuperar centros, comprueban cierre potencia/fuerza, evalúan estados de capacidad, rechazan entradas no físicas y verifican que Gates Hi-Power II solo ofrezca A–E (no Z).
 
 ## 8. Estado
 
