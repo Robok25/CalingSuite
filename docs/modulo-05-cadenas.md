@@ -1,6 +1,6 @@
 # Módulo 05 · Cadenas de transmisión
 
-**Estado:** implementado en primera versión; pendiente validación funcional conjunta en la PWA.  
+**Estado:** implementado; motor validado mediante GitHub Actions (10 pruebas automatizadas); pendiente validación funcional conjunta en la PWA.  
 **Modelo:** `roller-chain-drive-v1`  
 **Alcance:** transmisión de potencia por cadena de rodillos de paso corto entre dos catarinas, ejes paralelos, operación continua y geometría idealizada.
 
