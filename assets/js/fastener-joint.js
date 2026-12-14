@@ -42,10 +42,10 @@ export function mountFastenerJoint(root,back){
  <label><span>Ángulo de expansión cónica (°) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jConeAngle" type="number" min="0" max="89.9" step="any" value="30"></label>
  <label><span>Espesor de placa 1 (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1Thickness" type="number" min="0.1" step="any" value="15"></label>
  <label><span>Módulo placa 1 (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer1E" type="number" min="1000" step="any" value="200000"></label>
- <label><span>Área efectiva a tensión placa 1 por tornillo (mm²) <small class="field-origin">REQUERIDA</small></span><input id="jLayer1TensileArea" type="number" min="0.1" step="any" value="" placeholder="Ingresa el área"></label>
+ <label class="joint-explicit-only"><span>Área efectiva a tensión placa 1 por tornillo (mm²) <small class="field-origin">REQUERIDA</small></span><input id="jLayer1TensileArea" type="number" min="0.1" step="any" value="" placeholder="Ingresa el área"></label>
  <label><span>Espesor de placa 2 (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer2Thickness" type="number" min="0.1" step="any" value="15"></label>
  <label><span>Módulo placa 2 (MPa) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLayer2E" type="number" min="1000" step="any" value="200000"></label>
- <label><span>Área efectiva a tensión placa 2 por tornillo (mm²) <small class="field-origin">REQUERIDA</small></span><input id="jLayer2TensileArea" type="number" min="0.1" step="any" value="" placeholder="Ingresa el área"></label>
+ <label class="joint-explicit-only"><span>Área efectiva a tensión placa 2 por tornillo (mm²) <small class="field-origin">REQUERIDA</small></span><input id="jLayer2TensileArea" type="number" min="0.1" step="any" value="" placeholder="Ingresa el área"></label>
  <label class="joint-explicit-only"><span>Plano de carga superior desde cara (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadStart" type="number" min="0" step="any" value="0"></label>
  <label class="joint-explicit-only"><span>Plano de carga inferior desde cara superior (mm) <small class="field-origin">PROPUESTO · CONFIRMAR</small></span><input id="jLoadEnd" type="number" min="0" step="any" value="30"></label>
  </div>
