@@ -25,10 +25,11 @@ export function mountPlates(root,notify=()=>{}){
    <div class="field-grid bearing-fields">
     <label>Presión superficial uniforme p <span>kPa · POSITIVA</span><input type="number" min="0" step="any" id="plPressure" value="3"></label>
     <label>Condición de bordes <span>MODELO DISPONIBLE</span><select id="plSupport"><option value="simple">Cuatro bordes simplemente apoyados</option></select></label>
+    <label>Distribución de presión <span>SELECCIONA TIPO DE CARGA</span><select id="plLoadRegion"><option value="full">Presión uniforme en toda la placa</option><option value="patch">Presión sobre zona rectangular · activa Avanzado</option></select></label>
    </div>
-   <p class="hint">En Guiado la presión cubre toda la placa. En Avanzado puedes delimitar una zona rectangular cargada. No se consideran cargas puntuales, apoyos empotrados ni bordes libres.</p>
+   <p class="hint">Selecciona el tipo de carga aquí. Si eliges una zona rectangular, se activa Avanzado automáticamente y aparecen sus coordenadas X1, X2, Y1, Y2. No se consideran cargas puntuales, apoyos empotrados ni bordes libres.</p>
    <div class="beam-advanced" id="plAdvancedFields" hidden><div class="section-head"><h2>03 · Propiedades y criterios</h2><small>AVANZADO</small></div>
-   <div class="field-grid bearing-fields"><label>Distribución de presión <span>TIPO DE CARGA</span><select id="plLoadRegion"><option value="full">Presión uniforme en toda la placa</option><option value="patch">Presión uniforme sobre zona rectangular</option></select></label></div>
+   
    <div id="plPatchFields" hidden><p class="hint">Coordenadas de los límites de la zona cargada desde la esquina de origen (X=0, Y=0). Debe quedar completamente dentro de la placa.</p><div class="field-grid bearing-fields">
     <label>Inicio zona X1 <span class="pl-unit">mm</span><input type="number" step="any" id="plPatchX1" value="125"></label>
     <label>Fin zona X2 <span class="pl-unit">mm</span><input type="number" step="any" id="plPatchX2" value="375"></label>
@@ -84,10 +85,10 @@ export function mountPlates(root,notify=()=>{}){
  function invalidate(){last=null;$("#plError").hidden=true;$("#plResult").innerHTML='<div class="chain-result-empty">RESULTADOS DESACTUALIZADOS. Los datos cambiaron; pulsa <b>Calcular y verificar</b>.</div>';}
  function calculate(){try{last=analyzePlate(input());$("#plError").hidden=true;render(last);notify("Cálculo de placa rectangular actualizado.");}catch(e){last=null;$("#plError").hidden=false;$("#plError").textContent=e.message;$("#plResult").innerHTML='<div class="chain-result-empty">Cálculo NO EVALUABLE. Revisa geometría, presión y propiedades.</div>';}}
  function changeUnit(next){if(next===unit)return;unit=next;pairs.forEach(([id,k])=>$("#"+id).value=display(k));root.querySelectorAll(".pl-unit").forEach(el=>el.textContent=unit);$("#plMM").classList.toggle("active",unit==="mm");$("#plIN").classList.toggle("active",unit==="in");drawing();if(last)render(last);}
- function changeMode(next){if(mode===next)return;mode=next;$("#plAdvancedFields").hidden=mode!=="advanced";$("#plGuided").classList.toggle("active",mode==="guided");$("#plAdvanced").classList.toggle("active",mode==="advanced");invalidate();drawing();}
+ function changeMode(next){if(mode===next)return;mode=next;if(mode==="guided"){$("#plLoadRegion").value="full";$("#plPatchFields").hidden=true;}$("#plAdvancedFields").hidden=mode!=="advanced";$("#plGuided").classList.toggle("active",mode==="guided");$("#plAdvanced").classList.toggle("active",mode==="advanced");invalidate();drawing();}
  pairs.forEach(([id,k])=>$("#"+id).addEventListener("input",()=>{read(k,id);invalidate();drawing();}));
  ["plPressure","plE","plFy","plNu","plFS"].forEach(id=>$("#"+id).addEventListener("input",()=>{invalidate();drawing();}));
- $("#plLoadRegion").addEventListener("change",()=>{$("#plPatchFields").hidden=$("#plLoadRegion").value!=="patch";invalidate();drawing();});
+ $("#plLoadRegion").addEventListener("change",()=>{if($("#plLoadRegion").value==="patch"&&mode!=="advanced")changeMode("advanced");$("#plPatchFields").hidden=$("#plLoadRegion").value!=="patch";invalidate();drawing();});
  ["plLimit","plTerms"].forEach(id=>$("#"+id).addEventListener("change",()=>invalidate()));
  $("#plMaterial").addEventListener("change",()=>{const m=plateMaterials.find(e=>e.id===$("#plMaterial").value);if(m.id!=="custom"){$("#plE").value=m.EMPa;$("#plFy").value=m.FyMPa;$("#plNu").value=m.nu;}invalidate();});
  $("#plMM").addEventListener("click",()=>changeUnit("mm"));$("#plIN").addEventListener("click",()=>changeUnit("in"));$("#plGuided").addEventListener("click",()=>changeMode("guided"));$("#plAdvanced").addEventListener("click",()=>changeMode("advanced"));$("#plCalculate").addEventListener("click",calculate);
