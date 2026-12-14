@@ -125,6 +125,8 @@ export function mountBelts(root,notify=()=>{}){
     <div><span>Fuerza tangencial ideal</span><b>${fmt(result.loads.tangentialForce,1)} N</b></div>
     <div><span>Par de entrada</span><b>${fmt(result.kinematics.torqueInput)} N·m</b></div>
     <div><span>Par de salida ideal</span><b>${fmt(result.kinematics.torqueOutput)} N·m</b></div>
+    <div><span>Potencia transmitida</span><b>${fmt(result.loads.powerKW,3)} kW</b></div>
+    <div><span>Factor de servicio Ks</span><b>${fmt(result.loads.serviceFactor,2)}</b></div>
     <div><span>Potencia de diseño</span><b>${fmt(result.loads.designPowerKW,3)} kW</b></div>
     <div><span>Número de bandas</span><b>${result.loads.beltCount}</b></div>
     <div><span>Capacidad total documentada</span><b>${result.capacity.totalRatedPowerKW===null?'NO EVALUABLE':fmt(result.capacity.totalRatedPowerKW,3)+' kW'}</b></div>
