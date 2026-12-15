@@ -1,6 +1,7 @@
 import {calculateVBeltDrive,centerDistanceFromBeltLength} from './belts.mjs';
 import {getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from './belts-catalog.mjs';
 import {publishEngineeringLink} from './engineering-links.mjs';
+import {selectedCommercialComponent} from './component-catalogs.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountBelts(root,notify=()=>{}){
  root._beltsController?.abort();const controller=new AbortController();root._beltsController=controller;const signal=controller.signal;
@@ -100,6 +101,9 @@ export function mountBelts(root,notify=()=>{}){
  $('#btSeries').addEventListener('change',fillProfiles,{signal});
  $('#btProfile').addEventListener('change',fillProducts,{signal});
  $('#btProduct').addEventListener('change',()=>{const p=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value).find(x=>x.part===$('#btProduct').value);if(!p){$('#btProductDetail').textContent='';return;}let html='<b>'+p.part+' · Gates Hi-Power II</b><br>Longitud datum: '+p.datumLengthMm.toFixed(2)+' mm · factor KL: '+p.lengthCorrectionFactor.toFixed(2);if(p.productNumber)html+='<br>Número de producto: '+p.productNumber;if(p.insideLengthMm!==null)html+='<br>Longitud interior: '+p.insideLengthMm+' mm · efectiva: '+p.effectiveLengthMm+' mm · exterior: '+p.outsideLengthMm+' mm';html+='<br><small>'+p.datumSource+'</small>';if(p.url)html+='<br><a href="'+p.url+'" target="_blank" rel="noopener">Ficha oficial del fabricante</a>';$('#btProductDetail').innerHTML=html;},{signal});
+ const commercialChoice=selectedCommercialComponent("belts");
+ const chosenPart=commercialChoice?.id.startsWith("belt-")?commercialChoice.id.slice(5):null;
+ if(chosenPart){$('#btManufacturer').value='gates';fillSeries();$('#btSeries').value='hi-power-ii';fillProfiles();$('#btProfile').value='A';fillProducts();if([...$('#btProduct').options].some(x=>x.value===chosenPart)){$('#btProduct').value=chosenPart;$('#btProduct').dispatchEvent(new Event('change'));}}
  function setMode(next){mode=next;$('#beltGuided').classList.toggle('active',mode==='guided');$('#beltAdvanced').classList.toggle('active',mode==='advanced');$('#beltAdvancedFields').hidden=mode!=='advanced';}
  $('#beltGuided').addEventListener('click',()=>setMode('guided'),{signal});
  $('#beltAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
