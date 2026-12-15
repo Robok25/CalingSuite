@@ -233,8 +233,10 @@ try{
  await check("05 → 01 · carga de cadena añadida como componente independiente",async()=>{
   await open("chains");await click("chSendShaft");await open("shaft");
   await click("shImportDrive");assert.equal(await page.locator('[data-load="1"][data-key="fy"]').count(),1);
+  assert.equal(await value("shRPM"),"1450");
   assert.ok(Number(await page.locator('[data-load="1"][data-key="fy"]').inputValue())<0);
   await click("runShaft");await has("shaftResults",/Reacciones en apoyos/);
+  await click("shaftSendBearings");await open("bearings");await click("brImportFromShaft");assert.equal(await value("brRpm"),"1450");
  });
  await check("06 → 01 · banda ideal con advertencia de reacción radial incompleta",async()=>{
   await open("belts");await click("beltCalculate");await click("btSendShaft");
