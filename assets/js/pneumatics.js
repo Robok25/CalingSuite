@@ -1,0 +1,52 @@
+import {calculatePneumaticCylinder,pneumaticBoresMm,suggestedRodMm,pneumaticReference} from "./pneumatic-cylinder.mjs";
+import {installFieldHelp} from "./field-help.js";
+const fmt=(n,d=2)=>Number.isFinite(n)?Number(n).toLocaleString("es-MX",{maximumFractionDigits:d,minimumFractionDigits:d}):"—";
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+export function mountPneumatics(root,notify=()=>{}){
+ root._pneumaticController?.abort();const controller=new AbortController();root._pneumaticController=controller;const signal=controller.signal;
+ const $=s=>root.querySelector(s);let mode="guided";
+ root.innerHTML=`
+ <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA NEUMÁTICA / ACTUADORES</div><h1 class="view-title">Cilindros neumáticos de doble efecto</h1><p class="view-copy">Predimensionamiento por fuerza de avance y retroceso, carrera y consumo teórico de aire libre.</p></div><span class="banner-tag">MÓDULO N01</span></div>
+ <div class="mechanical-banner"><div><b>Alcance preliminar · cálculo no certificado</b><p>Fuerzas estáticas ideales con eficiencia indicada por el usuario; el consumo supone expansión isotérmica. No se seleccionan válvula, regulador, conexiones, amortiguación ni se comprueba pandeo del vástago.</p></div><span class="banner-tag">MODELO PARCIAL</span></div>
+ <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button id="pnGuided" type="button" class="unit-option active">Guiado</button><button id="pnAdvanced" type="button" class="unit-option">Avanzado</button></div><small>Presión manométrica en bar · geometría en mm · fuerzas en N</small></div>
+ <section class="panel shaft-inputs"><div class="section-head"><h2>01 · Cilindro y geometría</h2><small>DIÁMETROS NOMINALES</small></div>
+ <div class="field-grid bearing-fields">
+ <label>Diámetro del pistón (D) <span>mm · REFERENCIA ISO 15552</span><select id="pnBore">${pneumaticBoresMm.map(x=>'<option value="'+x+'" '+(x===50?"selected":"")+'>'+x+' mm · Ø'+x+'</option>').join("")}</select></label>
+ <label>Diámetro de vástago (d) <span>mm · PROPUESTO / CONFIRMAR</span><input id="pnRod" type="number" min="1" step="any" value="20"></label>
+ <label>Carrera útil (S) <span>mm</span><input id="pnStroke" type="number" min=".01" step="any" value="300"></label>
+ <label>Presión de trabajo (p) <span>bar manométricos</span><input id="pnPressure" type="number" min=".01" step="any" value="6"></label>
+ </div><p class="hint">Las medidas del pistón son designaciones nominales, no un inventario de fabricante. El diámetro de vástago es solamente una propuesta y requiere verificación de estabilidad y ficha técnica.</p></section>
+ <section class="panel shaft-inputs"><div class="section-head"><h2>02 · Fuerza y operación</h2><small>DATOS DE CARGA</small></div>
+ <div class="field-grid bearing-fields">
+ <label>Carga externa de cálculo <span>N · MISMA CARGA EN AMBOS SENTIDOS</span><input id="pnLoad" type="number" min="0" step="any" value="500"></label>
+ <label>Ciclos completos por minuto <span>ciclos/min</span><input id="pnCycles" type="number" min="0" step="any" value="10"></label>
+ <label>Factor de seguridad requerido <span>FS · PROPUESTO</span><input id="pnFS" type="number" min="1" step="any" value="1.5"></label>
+ <label>Eficiencia mecánica estimada <span>% · PROPUESTA</span><input id="pnEfficiency" type="number" min="1" max="100" step="any" value="85"></label>
+ </div>
+ <div id="pnAdvancedFields" class="beam-advanced" hidden><div class="field-grid bearing-fields">
+ <label>Presión atmosférica absoluta <span>bar absolutos</span><input id="pnAmbient" type="number" min=".1" step="any" value="1.01325"></label>
+ <label>Caudal disponible en aire libre <span>NL/min · OPCIONAL</span><input id="pnFlowAvailable" type="number" min="0" step="any" placeholder="Ej. 120"></label>
+ </div><p class="hint">Caudal disponible: comparación promedio, no sustituye el dimensionamiento de válvula y manguera mediante las curvas de caudal reales.</p></div></section>
+ <section class="panel chain-visual-panel"><div class="section-head"><h2>03 · Esquema del actuador</h2><small>IDEALIZADO · NO A ESCALA</small></div><svg role="img" aria-label="Cilindro neumático horizontal de doble efecto, diámetro de pistón D, vástago d y carrera S" viewBox="0 0 640 185" style="width:100%;height:auto"><rect x="82" y="43" width="326" height="100" rx="8" fill="none" stroke="currentColor" stroke-width="3"/><rect x="316" y="46" width="18" height="94" fill="#f39855"/><rect x="333" y="80" width="222" height="25" rx="4" fill="#b6c5d3"/><line x1="60" y1="35" x2="60" y2="145" stroke="#f39855" stroke-width="2"/><path d="M55 49 L60 42 L65 49 M55 137 L60 144 L65 137" stroke="#f39855" fill="none"/><text x="45" y="93" text-anchor="end" font-size="16" fill="currentColor">D</text><line x1="330" y1="23" x2="552" y2="23" stroke="#f39855" stroke-width="2"/><path d="M338 18 L332 23 L338 28 M544 18 L550 23 L544 28" stroke="#f39855" fill="none"/><text x="440" y="16" text-anchor="middle" font-size="15" fill="currentColor">Carrera S</text><text x="478" y="77" text-anchor="middle" font-size="15" fill="currentColor">d</text><text x="240" y="168" text-anchor="middle" font-size="13" fill="currentColor">Cámara de avance / retroceso</text></svg></section>
+ <section class="panel beam-action"><div><b>Verificación y consumo estimado</b><p>Las fuerzas del cilindro se calculan en ambos sentidos con áreas diferentes. Revisa la carga y las pérdidas reales.</p></div><button class="primary-btn" id="pnCalculate" type="button">CALCULAR Y VERIFICAR ↗</button><div class="chain-error" id="pnError" hidden></div></section>
+ <section class="panel result-panel"><div class="section-head"><h2>04 · Resultados del análisis</h2><small>MODELO PARCIAL</small></div><div id="pnResult" aria-live="polite"><p class="hint">Introduce las condiciones y pulsa Calcular y verificar.</p></div></section>
+ <section class="panel"><div class="section-head"><h2>05 · Alcance y fuentes</h2><small>REFERENCIA DOCUMENTADA</small></div><p class="hint">Serie dimensional de cilindros ISO 15552; únicamente se utilizan diámetros nominales. No se predicen ciclos máximos, velocidad real, fatiga, impactos ni pandeo del vástago.</p><a href="${pneumaticReference.sourceUrl}" target="_blank" rel="noopener noreferrer">ISO 15552:2018 · alcance del estándar</a><p><a href="${pneumaticReference.catalogUrl}" target="_blank" rel="noopener noreferrer">Festo · cilindros normalizados DNC</a></p></section>`;
+ const fields=["pnBore","pnRod","pnStroke","pnPressure","pnLoad","pnCycles","pnFS","pnEfficiency","pnAmbient","pnFlowAvailable"];
+ const stale=()=>{$("#pnResult").innerHTML='<p class="hint">DATOS MODIFICADOS · Pulsa Calcular y verificar.</p>';$("#pnError").hidden=true;};
+ fields.forEach(id=>$("#"+id).addEventListener("input",stale,{signal}));
+ $("#pnBore").addEventListener("change",()=>{$("#pnRod").value=String(suggestedRodMm[Number($("#pnBore").value)]);stale();},{signal});
+ function run(){try{const r=calculatePneumaticCylinder({boreMm:$("#pnBore").value,rodMm:$("#pnRod").value,strokeMm:$("#pnStroke").value,gaugePressureBar:$("#pnPressure").value,loadN:$("#pnLoad").value,cyclesPerMinute:$("#pnCycles").value,requiredSafetyFactor:$("#pnFS").value,mechanicalEfficiency:Number($("#pnEfficiency").value)/100,ambientPressureBar:$("#pnAmbient").value,availableNormalFlowNLMin:$("#pnFlowAvailable").value});
+  const details=(title,rows)=>'<h3>'+title+'</h3><div class="beam-detail-grid">'+rows.map(([a,b])=>'<div><span>'+a+'</span><b>'+b+'</b></div>').join("")+'</div>';
+  const flag=r.status.startsWith("CUMPLE")?"pass":"warn";
+  $("#pnResult").innerHTML='<div class="result-title"><span class="eyebrow">COMPROBACIÓN ESTÁTICA / CONSUMO</span><h2 class="'+flag+'">'+esc(r.status)+'</h2></div><div class="result-metrics"><div><span>Avance efectivo</span><b>'+fmt(r.forces.effectiveExtensionN,1)+' N</b></div><div><span>Retroceso efectivo</span><b>'+fmt(r.forces.effectiveRetractionN,1)+' N</b></div><div><span>Consumo por ciclo</span><b>'+fmt(r.consumption.normalVolumePerCycleL,3)+' NL</b></div><div><span>Caudal promedio</span><b>'+fmt(r.consumption.normalFlowNLMin,2)+' NL/min</b></div></div>'+
+  details("Áreas y fuerza teórica",[["Área avance",fmt(r.areas.extensionMm2,2)+" mm²"],["Área retroceso",fmt(r.areas.retractionMm2,2)+" mm²"],["Fuerza ideal avance",fmt(r.forces.extensionN,1)+" N"],["Fuerza ideal retroceso",fmt(r.forces.retractionN,1)+" N"]])+
+  details("Verificaciones preliminares",[["FS avance",r.checks.extensionFS===null?"NO EVALUABLE":fmt(r.checks.extensionFS,2)],["FS retroceso",r.checks.retractionFS===null?"NO EVALUABLE":fmt(r.checks.retractionFS,2)],["Caudal disponible",r.input.availableNormalFlowNLMin===null?"NO EVALUABLE":fmt(r.input.availableNormalFlowNLMin,2)+" NL/min"],["Comparación de caudal",r.checks.flowPass===null?"NO EVALUABLE":r.checks.flowPass?"CUMPLE · PROMEDIO":"NO CUMPLE · PROMEDIO"]])+
+  '<div class="chain-warnings">'+r.warnings.map(w=>'<p>• '+esc(w)+'</p>').join("")+'</div>';
+  $("#pnError").hidden=true;notify("Cilindro calculado · verificación preliminar.");
+ }catch(e){$("#pnResult").innerHTML='<p class="hint">NO EVALUABLE · corrige los datos indicados.</p>';$("#pnError").textContent=e.message;$("#pnError").hidden=false;}}
+ $("#pnCalculate").addEventListener("click",run,{signal});
+ const setMode=next=>{mode=next;$("#pnGuided").classList.toggle("active",next==="guided");$("#pnAdvanced").classList.toggle("active",next==="advanced");$("#pnAdvancedFields").hidden=next!=="advanced";};
+ $("#pnGuided").addEventListener("click",()=>setMode("guided"),{signal});$("#pnAdvanced").addEventListener("click",()=>setMode("advanced"),{signal});
+ installFieldHelp(root,{pnBore:{title:"Diámetro del cilindro",body:"Diámetro nominal interior del pistón; se escoge de una serie ISO 15552. La dimensión real y el modelo deben confirmarse en el catálogo."},pnRod:{title:"Diámetro del vástago",body:"El vástago reduce el área útil en retroceso. La propuesta no incluye pandeo ni resistencia del vástago."},pnPressure:{title:"Presión manométrica",body:"Se utiliza la diferencia de presión respecto al ambiente para calcular la fuerza. 1 bar = 0.1 N/mm²."},pnEfficiency:{title:"Eficiencia",body:"Pérdidas mecánicas supuestas por el usuario. No sustituye fricción de sellos ni catálogo de fuerza efectiva."},pnFlowAvailable:{title:"Caudal disponible",body:"Valor de aire libre NL/min para comparación promedio; no verifica la velocidad ni caídas de presión."}});
+ run();
+}
