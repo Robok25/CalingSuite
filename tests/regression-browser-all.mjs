@@ -289,6 +289,41 @@ try{
   await select("shIncomingAxis","z");await click("shImportDrive");
   assert.ok(Number(await page.locator('[data-load="1"][data-key="fz"]').inputValue())<0);
  });
+ await check("Catálogos · formato uniforme y orden dimensional por familias",async()=>{
+  await open("beam");await select("bmSection","tube");
+  let labels=await page.locator("#bmMeasure option").allTextContents();
+  assert.ok(labels.every(x=>x.startsWith("PTR rectangular · ")&&x.includes(" · cal ")&&x.includes(" · t ")));
+  await select("bmSection","squaretube");
+  labels=await page.locator("#bmMeasure option").allTextContents();
+  assert.ok(labels.every(x=>x.startsWith("PTR cuadrado · ")));
+  await select("bmSection","channel");
+  labels=await page.locator("#bmMeasure option").allTextContents();
+  assert.ok(labels.every(x=>x.startsWith("Canal CPS / U · ")));
+  await select("bmSection","roundtube");
+  labels=await page.locator("#bmMeasure option").allTextContents();
+  assert.ok(labels.every(x=>x.startsWith("Tubo NPS ")));
+  await open("materials");await select("mtComponentCategory","profiles");await fill("mtComponentSearch","PTR");
+  labels=await page.locator("#mtComponentRef option").allTextContents();
+  assert.ok(labels.every(x=>x.startsWith("PTR ")));
+ });
+ await check("Neumática N01 · fuerza, consumo, Guiado/Avanzado y datos inválidos",async()=>{
+  moduleName="pneumatic-cylinder";
+  await page.locator('[data-nav="pneumatic"]').click();
+  await page.locator('#pnOpenCylinder').click();
+  await has("pnResult",/CUMPLE · MODELO PRELIMINAR/);
+  await has("pnResult",/Caudal promedio/);
+  await click("pnAdvanced");
+  await fill("pnFlowAvailable","1");await click("pnCalculate");
+  await has("pnResult",/NO CUMPLE/);
+  await fill("pnFlowAvailable","200");await click("pnCalculate");
+  await has("pnResult",/CUMPLE · MODELO PRELIMINAR/);
+  await fill("pnRod","50");await click("pnCalculate");
+  await has("pnError",/menor al pistón/);
+  await fill("pnRod","20");await click("pnCalculate");
+  await has("pnResult",/CUMPLE · MODELO PRELIMINAR/);
+  await click("pnGuided");
+  assert.equal(await page.locator("#pnAdvancedFields").isHidden(),true);
+ });
  assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
  console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
 }finally{await browser.close();}
