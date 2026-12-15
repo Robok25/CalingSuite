@@ -75,22 +75,15 @@ try{
     return{viewport:w,documentWidth:document.documentElement.scrollWidth,offenders};});
    if(result.documentWidth>result.viewport+3||result.offenders.length)failures.push({viewport:viewport.width,module:"pneumatic-storage",mode,...result});
   }
-  // Auditoría transversal: las seis calculadoras eléctricas en ambos niveles y cuatro tamaños.
-  await page.evaluate(()=>document.querySelector('[data-nav="electrical"]').click());
+  // Auditoría transversal: E01-E06 en 4 anchos y niveles Guiado/Avanzado.
   for(const id of ["electrical-motor","electrical-cables","electrical-protection","electrical-starting","electrical-transformer","electrical-loads"]){
    await page.evaluate(()=>document.querySelector('[data-nav="electrical"]').click());
    await page.locator('[data-electrical-tool="'+id+'"]').click();
    for(const mode of ["Guiado","Avanzado"]){
-    const modeButton=page.locator('#content button').filter({hasText:new RegExp('^'+mode+'
-  await page.close();
- }
-}finally{await browser.close();}
-if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos mecánicos, dos mecanismos y 4 neumáticos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
-)}).first();
+    const modeButton=page.locator('#content button').filter({hasText:new RegExp('^'+mode+'$')}).first();
     if(await modeButton.count())await modeButton.click();
     const check=await page.evaluate(()=>{
-     const root=document.querySelector("#content"),viewport=document.documentElement.clientWidth;
-     const offenders=[];
+     const root=document.querySelector("#content"),viewport=document.documentElement.clientWidth,offenders=[];
      for(const el of root.querySelectorAll("input,select,textarea,button")){
       if(!el.getClientRects().length||el.disabled)continue;
       const b=el.getBoundingClientRect(),container=(el.closest(".panel")||root).getBoundingClientRect();
@@ -105,4 +98,4 @@ if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitC
   await page.close();
  }
 }finally{await browser.close();}
-if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos mecánicos, dos mecanismos y 4 neumáticos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
+if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos mecánicos, mecanismos, 4 neumáticos y 6 eléctricos · 4 anchos y dos niveles de cálculo.");}
