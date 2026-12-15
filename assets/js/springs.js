@@ -1,4 +1,5 @@
 import {calculateCompressionSpring,springMaterialCatalog} from "./springs.mjs";
+import {sortCatalog} from "./catalog-presentation.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountSprings(root,notify=()=>{}){
@@ -89,7 +90,7 @@ export function mountSprings(root,notify=()=>{}){
  function fillMaterial(){
   const m=material();$("#spG").value=m.G;$("#spE").value=m.E;$("#spA").value=m.A;$("#spM").value=m.m;$("#spYieldRatio").value=m.shearYieldRatio;
  }
- $("#spMaterial").innerHTML=springMaterialCatalog.map(m=>'<option value="'+m.id+'">'+m.name+'</option>').join("");
+ $("#spMaterial").innerHTML=sortCatalog(springMaterialCatalog).map(m=>'<option value="'+m.id+'">'+m.name+'</option>').join("");
  $("#spMaterial").addEventListener("change",fillMaterial,{signal});fillMaterial();
  function setMode(next){
   if(mode!==next){lastResult=null;const results=$("#spResult");if(results)results.innerHTML='<div class="chain-result-empty">Cambió el modo de análisis. Pulsa <b>Calcular y verificar</b> para actualizar los resultados.</div>';}
