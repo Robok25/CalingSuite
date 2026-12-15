@@ -4,6 +4,36 @@ import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>v===null||!Number.isFinite(v)?"NO EVALUABLE":Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const commonPhase=[["three","Trifásico equilibrado"],["single","Monofásico"],["dc","Corriente continua"]];
+const metricNames={
+  resistivityOhmMm2M:["Resistividad estimada del conductor","Ω·mm²/m"],
+  resistanceOhmPerM:["Resistencia eléctrica por metro","Ω/m"],
+  resistiveDropV:["Componente resistiva de la caída","V"],
+  reactiveDropV:["Componente reactiva de la caída","V"],
+  voltageDropV:["Caída total de tensión","V"],
+  voltageDropPct:["Caída total respecto a la tensión nominal","%"],
+  resistiveDropPct:["Caída resistiva respecto a la tensión nominal","%"],
+  correctedAmpacityA:["Ampacidad corregida por factores","A"],
+  effectiveAmpacityA:["Ampacidad efectiva limitada por terminal","A"],
+  marginNominalA:["Margen nominal del dispositivo In − Ib","A"],
+  cableMarginA:["Margen de conducción Iz − In","A"],
+  faultBreakingMarginKa:["Margen de capacidad de corte","kA"],
+  estimatedLineStartA:["Corriente de arranque estimada","A"],
+  estimatedStartTorqueNm:["Par de arranque estático estimado","N·m"],
+  currentReductionFactor:["Factor de corriente respecto al arranque directo","×"],
+  ratio:["Relación de tensiones primario/secundario","×"],
+  ratedPrimaryA:["Corriente nominal primaria","A"],
+  ratedSecondaryA:["Corriente nominal secundaria","A"],
+  actualSecondaryA:["Corriente secundaria de la carga","A"],
+  loadPct:["Porcentaje de carga del transformador","%"],
+  outputKw:["Potencia activa entregada a la carga","kW"],
+  lossKw:["Pérdidas estimadas","kW"],
+  idealSecondaryFaultKa:["Cortocircuito secundario idealizado","kA"],
+  totalActiveKw:["Demanda total de potencia activa","kW"],
+  totalKva:["Demanda total aparente","kVA"],
+  designCurrentA:["Corriente de demanda calculada","A"],
+  reactiveKvar:["Potencia reactiva estimada","kvar"]
+};
+const detailMetric=([key,value])=>{const [label,unit]=metricNames[key]||[key,""];return [label,fmt(value,4)+(value!==null&&unit?" "+unit:"")];};
 const F=(title,unit,value,advanced=false,help="")=>({title,unit,value:String(value),advanced,help});
 const S=(title,options,value,advanced=false)=>({title,options,value,advanced});
 const config={
@@ -52,10 +82,9 @@ export function mountElectricalTool(root,notify=()=>{},id="cables"){
   },{signal});
  }
  function calculate(){try{const r=conf.engine(read());last=r;drafts[id]=read();
-  $("#elResult").innerHTML='<div class="result-title"><h2>'+esc(r.status)+'</h2></div><div class="result-metrics">'+conf.metrics.map(([label,key,unit])=>'<div><span>'+esc(label)+'</span><b>'+fmt(r.metrics[key])+' '+esc(unit)+'</b></div>').join("")+'</div><h3>Verificaciones independientes</h3>'+present(conf.checks.map(([label,key])=>[label,check(r.checks[key])]))+
-  '<h3>Desglose de ecuaciones y datos</h3>'+present(Object.entries(r.metrics).map(([key,value])=>[key,typeof value==="number"?fmt(value,4):"NO EVALUABLE"]))+
-  '<h3>Advertencias y alcance</h3><div class="chain-warnings">'+r.notes.map(w=>'<p>• '+esc(w)+'</p>').join("")+'</div>';
-  $("#elMethod").innerHTML=r.notes.map(w=>'<p>• '+esc(w)+'</p>').join("");
+  $("#elResult").innerHTML='<div class="result-title"><h2>'+esc(r.status)+'</h2></div><div class="result-metrics">'+conf.metrics.map(([label,key,unit])=>'<div><span>'+esc(label)+'</span><b>'+(r.metrics[key]===null?'NO EVALUABLE':fmt(r.metrics[key])+' '+esc(unit))+'</b></div>').join("")+'</div><h3>Verificaciones independientes</h3>'+present(conf.checks.map(([label,key])=>[label,check(r.checks[key])]))+
+  '<h3>Desglose de magnitudes calculadas</h3>'+present(Object.entries(r.metrics).map(detailMetric));
+  $("#elMethod").innerHTML='<h3>Advertencias, supuestos y alcance</h3>'+r.notes.map(w=>'<p>• '+esc(w)+'</p>').join("");
   $("#elNext").disabled=false;$("#elError").hidden=true;notify(conf.code+" · Cálculo completado.");}catch(e){last=null;$("#elNext").disabled=true;$("#elResult").innerHTML='<p class="hint">NO EVALUABLE · Corrige los datos de entrada.</p>';$("#elError").textContent=e.message;$("#elError").hidden=false;}}
  $("#elCalculate").addEventListener("click",calculate,{signal});
  $("#elNext").addEventListener("click",()=>{if(!last)return;if(conf.next)publishElectrical(conf.code,last);drafts[id]=read();window.dispatchEvent(new CustomEvent("calingsuite:open-tool",{detail:{id:"electrical-"+(conf.next||({protection:"starting",starting:"transformer"})[id])}}));},{signal});
