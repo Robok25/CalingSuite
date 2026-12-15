@@ -13,8 +13,9 @@ export function calculatePneumaticCircuit(data){
  const gauge=number(data.gaugePressureBar,"Presión de trabajo");
  const atm=number(data.atmosphericBar??1.01325,"Presión atmosférica");
  const loss=optional(data.networkLossBar,"Pérdida de red");
- const pressureAtActuator=loss===null?null:gauge-loss;
- if(pressureAtActuator!==null&&pressureAtActuator<=0)throw Error("La pérdida de red no puede consumir toda la presión de trabajo.");
+ // La presión ingresada es la requerida en el actuador, no la presión de cabecera.
+ // La presión realmente disponible requiere cotejar depósito/compresor y pérdidas.
+ const pressureAtActuator=loss===null?null:gauge;
  const availableFad=optional(data.effectiveFadNLMin,"FAD útil disponible");
  const ratedValve=optional(data.valveNominalFlowNLMin,"Caudal nominal declarado de válvula");
  const margin=number(data.flowReserveFactor??1.3,"Factor de margen de caudal");
@@ -43,7 +44,7 @@ export function calculatePneumaticCircuit(data){
   const delay=number(a.startDelayS??0,"Retardo inicial "+label,true);
   const start= i===0?delay:strategy==="sequential"?sequenceEnd+delay:delay;
   const end=start+tExt+tRet;
-  const pressure=pressureAtActuator??gauge;
+  const pressure=gauge;
   const c=calculatePneumaticCylinder({boreMm:a.boreMm,rodMm:a.rodMm,strokeMm:a.strokeMm,gaugePressureBar:pressure,ambientPressureBar:atm,mechanicalEfficiency:efficiency,loadN:a.loadN??0,requiredSafetyFactor:requestedFS,cyclesPerMinute:60/cyclePeriod});
   const flow=calculatePneumaticValve({boreMm:a.boreMm,rodMm:a.rodMm,strokeMm:a.strokeMm,gaugePressureBar:pressure,ambientPressureBar:atm,extendTimeS:tExt,retractTimeS:tRet,cyclesPerMin:60/cyclePeriod,reserveFactor:margin});
   actuators.push({label,cylinder:c,valve:flow,startS:start,endS:end,motionS:tExt+tRet});
@@ -91,21 +92,24 @@ export function calculatePneumaticCircuit(data){
   }
   reservoir={capacityNL:capacity,minimumNL:minStored,finalNL:stored,unservedNL:unserved,ventedNL:vented,firstFailureCycle:firstFailure,firstFailureTimeS,pass:firstFailure===null,trace,pressureAtLowBar:loss===null?null:low-loss};
  }
- const failed=forceEvaluable&&!forcePass||supplyAveragePass===false||reservoir?.pass===false||(reservoir&&loss!==null&&reservoir.pressureAtLowBar<=0);
+ const pressurePass=reservoir===null||loss===null?null:reservoir.pressureAtLowBar+EPS>=gauge;
+ const failed=forceEvaluable&&!forcePass||supplyAveragePass===false||reservoir?.pass===false||pressurePass===false;
  const warnings=[
   "Circuito de uno o dos cilindros de doble efecto, con válvula 5/2 ideal por actuador. La secuencia representa tiempos impuestos, no automatismos ni simulación física.",
-  "Las fuerzas usan N01 y la demanda por carrera usa N02; no consideran contrapresión, fricción variable, amortiguación, fugas, golpes ni efectos dinámicos.",
+  "Las fuerzas usan N01 y la demanda por carrera usa N02 a la presión requerida en el actuador, que es una hipótesis de cálculo hasta verificar suministro y pérdidas. No incluyen contrapresión, fricción variable, amortiguación, fugas, golpes ni efectos dinámicos.",
   "El pico es la suma temporal de flujos medios de movimientos superpuestos. No determina el caudal instantáneo máximo real ni verifica conductancia ISO 6358.",
   "El caudal nominal de válvula es una comparación documental únicamente; SIN curva de fabricante, selección de válvula NO EVALUABLE.",
   "El esquema es funcional y no constituye un plano ISO 1219 completo ni especificación de seguridad de maquinaria.",
   "No se evalúa la seguridad funcional, enclavamientos, paro de emergencia, sensores, PLC ni la certificación de depósito/compresor."
  ];
- if(loss===null)warnings.push("Pérdida de distribución desconocida: la presión útil en cilindros NO EVALUABLE; fuerza calculada con presión de entrada.");
+ if(loss===null)warnings.push("Pérdida de distribución desconocida: presión real en actuador NO EVALUABLE; las fuerzas usan la presión objetivo introducida.");
+ if(pressurePass===false)warnings.push("La presión disponible al corte bajo, descontada la pérdida de red, es inferior a la requerida en los actuadores.");
+ if(pressurePass===null)warnings.push("No se puede verificar la presión requerida durante todo el servicio con los datos de depósito y red disponibles.");
  if(ratedValve===null)warnings.push("Falta caudal nominal de válvula: comparación documental NO EVALUABLE.");
  if(!forceEvaluable)warnings.push("Una o más cargas son cero: fuerza frente a carga NO EVALUABLE, no declarar CUMPLE.");
  if(availableFad===null)warnings.push("FAD no especificado: suficiencia del suministro NO EVALUABLE.");
  if(!storageProvided)warnings.push("Sin datos de depósito, reserva en ciclos NO EVALUABLE.");
  if(reservoir&&!reservoir.pass)warnings.push("La reserva llega al corte bajo: no se garantiza presión durante todos los movimientos.");
  if(supplyAveragePass===false)warnings.push("El FAD es insuficiente para la demanda media: ningún depósito finito sostiene ciclos indefinidamente.");
- return {input:{actuatorCount:count,sequence:strategy,gaugePressureBar:gauge,atmosphericBar:atm,networkLossBar:loss,pressureAtActuatorBar:pressureAtActuator,cyclePeriodS:cyclePeriod,cycleCount:repeats,effectiveFadNLMin:availableFad,valveNominalFlowNLMin:ratedValve,flowReserveFactor:margin,mechanicalEfficiency:efficiency,requiredSafetyFactor:requestedFS},actuators,stages,intervals,flow:{peakNLMin:peakFlow,peakWithMarginNLMin:peakWithMargin,averageNLMin:meanFlow,cycleConsumptionNL:totalFreeNL,netAverageNLMin:netMean},reservoir,checks:{forcePass:forceEvaluable?forcePass:null,supplyAveragePass,supplyPeakComparison:supplyPeakPass,valveNominalComparison:comparison,valveVerified:false,pressureEvaluable:loss!==null,reservoirPass:reservoir?.pass??null,serviceVerified:false},status:failed?"NO CUMPLE · CRITERIO PRELIMINAR":"VERIFICACIÓN PARCIAL · CIRCUITO IDEALIZADO",warnings};
+ return {input:{actuatorCount:count,sequence:strategy,gaugePressureBar:gauge,atmosphericBar:atm,networkLossBar:loss,pressureAtActuatorBar:pressureAtActuator,cyclePeriodS:cyclePeriod,cycleCount:repeats,effectiveFadNLMin:availableFad,valveNominalFlowNLMin:ratedValve,flowReserveFactor:margin,mechanicalEfficiency:efficiency,requiredSafetyFactor:requestedFS},actuators,stages,intervals,flow:{peakNLMin:peakFlow,peakWithMarginNLMin:peakWithMargin,averageNLMin:meanFlow,cycleConsumptionNL:totalFreeNL,netAverageNLMin:netMean},reservoir,checks:{forcePass:forceEvaluable?forcePass:null,supplyAveragePass,supplyPeakComparison:supplyPeakPass,valveNominalComparison:comparison,valveVerified:false,pressureEvaluable:pressurePass!==null,pressurePass,reservoirPass:reservoir?.pass??null,serviceVerified:false},status:failed?"NO CUMPLE · CRITERIO PRELIMINAR":"VERIFICACIÓN PARCIAL · CIRCUITO IDEALIZADO",warnings};
 }
