@@ -275,9 +275,17 @@ export function mountBeams(root,notify=()=>{}){
   if(["bmE","bmFy","bmFS","bmLimit","bmSelfWeight"].includes(e.target.id)){invalidate();if(e.target.id==="bmSelfWeight")renderDiagram();}
  },{signal});
  const chosenProfile=selectedCommercialComponent("profiles");
- if(chosenProfile){const isW=aiscWProfiles.some(p=>p.id===chosenProfile.id),isPTR=ptrProfiles.some(p=>p.id===chosenProfile.id);
-  if(isW||isPTR){$("#bmSection").value=isW?"catalog":"tube";$("#bmSection").dispatchEvent(new Event("change"));
-   const select=$("#bmSectionFields").querySelector(isW?"#bmProfile":"#bmMeasure");if(select&&[...select.options].some(o=>o.value===chosenProfile.id)){select.value=chosenProfile.id;select.dispatchEvent(new Event("change",{bubbles:true}));}
+ if(chosenProfile){
+  const id=chosenProfile.id;
+  const sectionType=aiscWProfiles.some(p=>p.id===id)?"catalog":
+   ptrProfiles.some(p=>p.id===id)||extraPTRProfiles.some(p=>p.id===id&&p.family==="rectangular")?"tube":
+   extraPTRProfiles.some(p=>p.id===id&&p.family==="square")?"squaretube":
+   roundPipeProfiles.some(p=>p.id===id)?"roundtube":
+   angleProfiles.some(p=>p.id===id)?"angle":
+   channelProfiles.some(p=>p.id===id)?"channel":null;
+  if(sectionType){$("#bmSection").value=sectionType;$("#bmSection").dispatchEvent(new Event("change"));
+   const select=$("#bmSectionFields").querySelector(sectionType==="catalog"?"#bmProfile":"#bmMeasure");
+   if(select&&[...select.options].some(o=>o.value===id)){select.value=id;select.dispatchEvent(new Event("change",{bubbles:true}));}
   }
  }
  root.addEventListener("change",e=>{
