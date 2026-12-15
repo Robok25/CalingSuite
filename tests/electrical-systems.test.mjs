@@ -15,7 +15,7 @@ test("E02: Cu cable R, reactance, voltage drop, ampacity and corrections indepen
  close(r.metrics.effectiveAmpacityA,25);
  assert.equal(r.checks.ampacityPass,true);
  assert.equal(r.checks.voltageDropPass,true);
- assert.equal(r.checks.installationVerified,false);
+ assert.equal(r.checks.installationVerified,null);
 });
 test("E02: AC with no reactance does not approve full voltage drop; DC can evaluate",()=>{
  const a=cable({...c,reactanceOhmKm:""});
@@ -25,6 +25,12 @@ test("E02: AC with no reactance does not approve full voltage drop; DC can evalu
  const dc=cable({...c,phase:"dc",reactanceOhmKm:"",powerFactor:1});
  close(dc.metrics.voltageDropV,2*20*30*dc.metrics.resistanceOhmPerM);
 });
+test("E02: absent terminal rating cannot approve ampacity",()=>{
+ const r=cable({...c,terminalLimitA:""});
+ assert.equal(r.checks.ampacityPass,null);
+ assert.equal(r.metrics.correctedAmpacityA,28);
+ assert.equal(r.checks.installationVerified,null);
+});
 test("E02: long feeder and derating produce independently failing criteria",()=>{
  const r=cable({...c,lengthM:150,tempCorrection:.7,groupingCorrection:.7,tableAmpacityA:28});
  assert.equal(r.checks.voltageDropPass,false);
@@ -32,7 +38,7 @@ test("E02: long feeder and derating produce independently failing criteria",()=>
  assert.match(r.status,/NO CUMPLE/);
  const missing=cable({...c,tableAmpacityA:"",terminalLimitA:""});
  assert.equal(missing.checks.ampacityPass,null);
- assert.equal(missing.checks.installationVerified,false);
+ assert.equal(missing.checks.installationVerified,null);
 });
 test("E02: invalid lengths, missing mandatory fields, correction and power factor rejected",()=>{
  for(const d of [{phase:"other"},{material:"Steel"},{loadA:0},{voltageV:0},{lengthM:-1},{areaMm2:0},{powerFactor:1.3},{conductorTempC:200},{tempCorrection:1.6},{groupingCorrection:0}])
@@ -43,7 +49,7 @@ test("E03: Ib <= In <= Iz, voltage and short-circuit capacity independently pass
  const r=protect(p);
  assert.equal(r.checks.ibIn,true);assert.equal(r.checks.inIz,true);
  assert.equal(r.checks.breaking,true);assert.equal(r.checks.voltage,true);
- assert.equal(r.checks.protectionVerified,false);
+ assert.equal(r.checks.protectionVerified,null);
  close(r.metrics.faultBreakingMarginKa,4);
  assert.match(r.status,/VERIFICACIÓN PARCIAL/);
 });
@@ -62,7 +68,7 @@ test("E03: input validation rejects impossible device ratings",()=>{
 const m={starter:"direct",ratedCurrentA:18,ratedTorqueNm:30,startCurrentMultiplier:6,startTorqueFactor:1.8,loadStartingTorqueNm:20,voltageV:230,voltageDipPct:"",allowedDipPct:10,loadInertiaKgM2:""};
 test("E04: direct start computes declared current and static breakaway torque without acceleration claim",()=>{
  const r=start(m);close(r.metrics.estimatedLineStartA,108);close(r.metrics.estimatedStartTorqueNm,54);
- assert.equal(r.checks.loadTorquePass,true);assert.equal(r.checks.accelerationVerified,false);
+ assert.equal(r.checks.loadTorquePass,true);assert.equal(r.checks.accelerationVerified,null);
  assert.equal(r.checks.voltageDropPass,null);
 });
 test("E04: star-delta divides ideal starting line current and torque by three",()=>{
@@ -77,7 +83,7 @@ test("E04: VFD and soft-start are not guessed or approved",()=>{
  assert.equal(r.metrics.estimatedLineStartA,null);
  assert.equal(r.metrics.estimatedStartTorqueNm,null);
  assert.equal(r.checks.loadTorquePass,null);
- assert.equal(r.checks.accelerationVerified,false);}
+ assert.equal(r.checks.accelerationVerified,null);}
 });
 test("E04: invalid parameter and impossible voltage dip rejected",()=>{
  for(const d of [{ratedCurrentA:0},{startCurrentMultiplier:.3},{starter:"invalid"},{startTorqueFactor:0},{voltageDipPct:100},{loadStartingTorqueNm:-1}])
@@ -90,7 +96,7 @@ test("E05: transformer phase factor, currents, impedance and load status",()=>{
  close(r.metrics.ratedSecondaryA,75000/(Math.sqrt(3)*220));
  close(r.metrics.loadPct,100*50/75);
  close(r.metrics.idealSecondaryFaultKa,r.metrics.ratedSecondaryA/.05/1000);
- assert.equal(r.checks.loadPass,true);assert.equal(r.checks.protectionVerified,false);
+ assert.equal(r.checks.loadPass,true);assert.equal(r.checks.protectionVerified,null);
 });
 test("E05: overloaded transformer fails; no percent impedance means short-circuit NO EVALUABLE",()=>{
  const r=trans({...t,loadKva:80,impedancePct:""});
@@ -110,7 +116,7 @@ test("E06: load aggregation, simultaneity and source capacity",()=>{
  close(r.metrics.totalActiveKw,18);
  close(r.metrics.totalKva,20);
  close(r.metrics.designCurrentA,20000/(Math.sqrt(3)*230));
- assert.equal(r.checks.sourcePass,true);assert.equal(r.checks.balanceVerified,false);
+ assert.equal(r.checks.sourcePass,true);assert.equal(r.checks.balanceVerified,null);
 });
 test("E06: overload or unknown source remain distinct",()=>{
  assert.equal(loads({...l,sourceKva:15}).checks.sourcePass,false);
