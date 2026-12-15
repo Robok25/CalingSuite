@@ -51,10 +51,15 @@ test("N06 no catalog data remains partial not certified",()=>{
 test("N06 validates timing, geometry, pressures and input counts",()=>{
  for(const adjustment of [
   {actuatorCount:3},{actuatorCount:0},{sequence:"wrong"},{cyclePeriodS:2},{cycleCount:0},{cycleCount:1001},
-  {pressureHighBar:6,pressureLowBar:6.5},{networkLossBar:7},{flowReserveFactor:.9},{mechanicalEfficiency:1.1},
+  {pressureHighBar:6,pressureLowBar:6.5},{flowReserveFactor:.9},{mechanicalEfficiency:1.1},
   {actuators:[{...A,rodMm:45}]},{actuators:[{...A,extendTimeS:0}]},
   {actuatorCount:2,sequence:"sequential",cyclePeriodS:4}
  ])assert.throws(()=>calculatePneumaticCircuit({...base,...adjustment}),JSON.stringify(adjustment));
+});
+test("N06 reports pressure failure for excessive distribution losses",()=>{
+ const r=calculatePneumaticCircuit({...base,networkLossBar:7});
+ assert.equal(r.checks.pressurePass,false);
+ assert.match(r.status,/NO CUMPLE/);
 });
 test("N06 rejects an undersupplied pressure target even with sufficient force calculations",()=>{
  const r=calculatePneumaticCircuit({...base,pressureLowBar:5.5});
