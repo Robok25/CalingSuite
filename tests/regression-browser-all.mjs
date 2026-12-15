@@ -123,6 +123,21 @@ try{
   await fill("bmMeasureSearch","4x4");
   assert.ok((await page.locator("#bmMeasure option").count())>0);
  });
+ await check("08 y 13 · catálogos sin medidas PTR duplicadas, girar 90° sin perder sección",async()=>{
+  await open("beam");await select("bmSection","tube");
+  const options=await page.locator("#bmMeasure option").evaluateAll(list=>list.map(el=>({value:el.value,label:el.textContent})));
+  const key=o=>{const m=o.label.match(/(\\d+(?:\\.\\d+)?)\\s*[×x]\\s*(\\d+(?:\\.\\d+)?).*cal\\s*(\\d+)/i);if(!m)return o.value;return [Number(m[1]),Number(m[2])].sort((a,b)=>a-b).join("x")+"-cal"+m[3];};
+  assert.equal(new Set(options.map(key)).size,options.length,"No duplicar medidas por 2×3 / 3×2 o calibre equivalente");
+  await select("bmMeasure","R-300-2-14");
+  const b=Number(await value("bmSec_widthMm")),h=Number(await value("bmSec_depthMm"));
+  assert.notEqual(b,h,"Se comprueba con PTR rectangular");
+  await select("bmPTRRotation","rotated");
+  assert.equal(Number(await value("bmSec_widthMm")),h);assert.equal(Number(await value("bmSec_depthMm")),b);
+  await click("bmCalculate");await has("bmResult",/Inercia Ix/);
+  await open("materials");await select("mtComponentCategory","profiles");await fill("mtComponentSearch","PTR");
+  const labels=await page.locator("#mtComponentRef option").allTextContents();
+  assert.equal(new Set(labels).size,labels.length,"La biblioteca central no repite designaciones PTR");
+ });
  await check("08 Vigas · W ampliados y soleras seleccionables",async()=>{
   await open("beam");await select("bmSection","catalog");
   assert.ok((await page.locator("#bmProfile option").count())>30);
