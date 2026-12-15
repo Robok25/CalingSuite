@@ -1,3 +1,4 @@
+import {extraAiscWProfiles} from "./beams-profiles-extra.mjs";
 // AISC Shapes Database v16.0 (2023), W-shapes.
 // SI values transcribed from the AISC v16.0 property tables; verify against the current supplier/catalog.
 export const aiscWProfiles=[
@@ -16,3 +17,6 @@ export const ptrProfiles=[
  {id:"R-400-2-14",label:"PTR 4 × 2 in · 101.6 × 50.8 · cal 14 · 1.90 mm",widthMm:101.6,depthMm:50.8,thicknessMm:1.9,massKgPerM:4.61}
 ];
 export const ptrCatalogSource="https://www.acerosyperfiles.mx/perfiles-comerciales/ptr/";
+
+// Selector ampliado: conservar el subconjunto AISC inicial para las regresiones existentes.
+export const allAiscWProfiles=[...aiscWProfiles,...extraAiscWProfiles].sort((a,b)=>{const m=x=>x.id.match(/^W(\d+)X(\d+)$/).slice(1).map(Number);const [ha,wa]=m(a),[hb,wb]=m(b);return ha-hb||wa-wb;});
