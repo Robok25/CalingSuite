@@ -107,6 +107,22 @@ try{
   await showMode("Avanzado");await click("bmCalculate");
   await has("bmResult",/Esfuerzo cortante transversal/);
  });
+ await check("08 Vigas · PTR cuadrado, tubo redondo, ángulos y canales comerciales",async()=>{
+  await open("beam");
+  for(const [type,labelPattern] of [["squaretube",/PTR cuadrado/i],["tube",/PTR rectangular/i],["roundtube",/Tubo NPS/i],["angle",/Ángulo L/i],["channel",/Canal CPS/i]]){
+   await select("bmSection",type);
+   const selectNode=page.locator("#bmMeasure");assert.ok(await selectNode.count()>0,type+" debe tener selector");
+   assert.match((await selectNode.locator("option").first().textContent())||"",labelPattern,type+" presenta opción de fabricante");
+   await click("bmCalculate");await has("bmResult",/Inercia Ix/);
+   assert.ok(Number(await value("bmSelfWeight"))>0,type+" aporta masa lineal de catálogo");
+  }
+  await select("bmSection","angle");await click("bmCalculate");await has("bmResult",/CORTANTE NO EVALUABLE/);
+  await select("bmSection","roundtube");await click("bmCalculate");await has("bmResult",/CORTANTE NO EVALUABLE/);
+  await select("bmSection","squaretube");
+  assert.ok((await page.locator("#bmMeasure option").count())>15);
+  await fill("bmMeasureSearch","4x4");
+  assert.ok((await page.locator("#bmMeasure option").count())>0);
+ });
  await check("09 Soldaduras · esfuerzo con y sin Mz y representación",async()=>{
   await open("welds");await showMode("Avanzado");
   await fill("wdMoment",100);await fill("wdSpacing",50);
