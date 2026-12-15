@@ -1,5 +1,6 @@
 import {calculateVBeltDrive,centerDistanceFromBeltLength} from './belts.mjs';
 import {getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from './belts-catalog.mjs';
+import {publishEngineeringLink} from './engineering-links.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountBelts(root,notify=()=>{}){
  root._beltsController?.abort();const controller=new AbortController();root._beltsController=controller;const signal=controller.signal;
@@ -137,6 +138,8 @@ export function mountBelts(root,notify=()=>{}){
    </div>
    <div class="chain-warnings">${result.warnings.map(w=>'<p>'+w+'</p>').join('')}</div>
    <p class="chain-formula-note">La geometría y la cinemática son de predimensionamiento. La capacidad Gates se calcula automáticamente para tamaños A43–A83 de la sección A, dentro de los rangos y condiciones documentados. Para A85–A180 se calcula la potencia por banda, pero la capacidad final permanece NO EVALUABLE por falta de tolerancia de centro aplicable. Otros perfiles y fabricantes requieren rating corregido y fuente trazable.</p>`;
+   $('#beltResult').insertAdjacentHTML('beforeend','<div class="panel"><b>Transferencia a Ejes · fuerza tangencial ideal</b><p class="hint">En bandas Ft = T₁−T₂. NO representa la reacción radial real T₁+T₂; faltan tensiones de ramales, pretensión y ángulo.</p><button type="button" class="subtle-btn" id="btSendShaft">ENVIAR CARGA IDEAL A EJES</button></div>');
+   $('#btSendShaft').addEventListener('click',()=>{try{publishEngineeringLink({kind:'belt-load',forceN:result.loads.tangentialForce,torqueNm:result.kinematics.torqueInput,rpm:Number($('#btRPM').value),diameterMm:result.geometry.driverSheave==='small'?result.geometry.smallDatumMm:result.geometry.largeDatumMm});notify('Carga ideal de banda publicada. Abre Ejes y verifica el plano y la carga radial completa.');}catch(e){notify(e.message);}},{signal});
    $('#beltError').hidden=true;notify('Cálculo de bandas actualizado.');
   }catch(error){$('#beltError').textContent=error.message;$('#beltError').hidden=false;}
  },{signal});
