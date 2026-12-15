@@ -57,8 +57,17 @@ try{
   await page.locator("#pvZoomSymbol").click();
   const zoom=await page.locator("#pvSymbolArea").evaluate(el=>({ownScroll:el.scrollWidth>el.clientWidth,pageWidth:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   if((zoom.viewport<760&&!zoom.ownScroll)||zoom.pageWidth>zoom.viewport+3)failures.push({viewport:viewport.width,module:"pneumatic-valve-zoom",...zoom});
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenDistribution").click();
+  for(const mode of ["guided","advanced"]){
+   if(mode==="advanced")await page.locator("#pdAdvanced").click();
+   const result=await page.evaluate(()=>{const root=document.querySelector("#content"),w=document.documentElement.clientWidth,offenders=[];
+    for(const el of root.querySelectorAll("input,select,textarea")){if(el.getClientRects().length===0||el.disabled)continue;const b=el.getBoundingClientRect(),c=(el.closest(".panel")||root).getBoundingClientRect();if((!["checkbox","radio"].includes(el.type)&&b.width<35)||b.left<c.left-3||b.right>c.right+3)offenders.push({id:el.id,width:b.width,right:b.right});}
+    return{viewport:w,documentWidth:document.documentElement.scrollWidth,offenders};});
+   if(result.documentWidth>result.viewport+3||result.offenders.length)failures.push({viewport:viewport.width,module:"pneumatic-distribution",mode,...result});
+  }
   if(runtimeErrors.length)failures.push({viewport:viewport.width,errors:runtimeErrors});
   await page.close();
  }
 }finally{await browser.close();}
-if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos mecánicos, dos mecanismos y 2 neumáticos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
+if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos mecánicos, dos mecanismos y 3 neumáticos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
