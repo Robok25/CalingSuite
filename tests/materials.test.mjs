@@ -4,7 +4,7 @@ import {materialCatalog,materialMetrics,compareMaterials,validateMaterial,materi
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps*Math.max(1,Math.abs(b)),`Esperado ${b}; recibido ${a}`);
 const find=id=>materialCatalog.find(m=>m.id===id);
 test("structural references and polymer technical datasheets have complete SI comparison properties",()=>{
- assert.equal(materialCatalog.length,12);
+ assert.equal(materialCatalog.length,14);
  for(const m of materialCatalog){assert.ok(m.sourceUrl.startsWith("https://"));assert.ok(m.sourceName);assert.ok(m.kind);assert.ok(m.condition);assert.ok(validateMaterial(m));}
  assert.equal(new Set(materialCatalog.map(m=>m.id)).size,materialCatalog.length);
 });
