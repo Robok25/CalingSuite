@@ -18,6 +18,7 @@ test("N06 single cylinder reuses N01 force and N02 volume exactly",()=>{
  assert.equal(r.checks.serviceVerified,false);
  assert.equal(r.reservoir.pass,true);
  assert.equal(r.checks.pressurePass,true);
+ assert.equal(r.checks.servicePressurePass,true);
  assert.match(r.status,/VERIFICACIÓN PARCIAL/);
 });
 test("N06 simultaneous cylinders sum overlapping flows and raise peak",()=>{
@@ -34,6 +35,8 @@ test("N06 catches insufficient reserve and required force",()=>{
  const storage=calculatePneumaticCircuit({...base,receiverVolumeL:1,effectiveFadNLMin:0});
  assert.equal(storage.reservoir.firstFailureCycle,1);
  assert.equal(storage.reservoir.pass,false);
+ assert.equal(storage.checks.pressurePass,true);
+ assert.equal(storage.checks.servicePressurePass,false);
  assert.match(storage.status,/NO CUMPLE/);
  const force=calculatePneumaticCircuit({...base,actuators:[{...A,loadN:10000}]});
  assert.equal(force.checks.forcePass,false);
@@ -45,6 +48,7 @@ test("N06 no catalog data remains partial not certified",()=>{
  assert.equal(r.checks.supplyAveragePass,null);
  assert.equal(r.checks.pressureEvaluable,false);
  assert.equal(r.checks.pressurePass,null);
+ assert.equal(r.checks.servicePressurePass,null);
  assert.equal(r.reservoir,null);
  assert.equal(r.checks.serviceVerified,false);
  assert.ok(r.warnings.some(x=>x.includes("NO EVALUABLE")));
