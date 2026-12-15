@@ -308,7 +308,7 @@ try{
  });
  await check("Neumática N01 · fuerza, consumo, Guiado/Avanzado y datos inválidos",async()=>{
   moduleName="pneumatic-cylinder";
-  await page.locator('[data-nav="pneumatic"]').click();
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
   await page.locator('#pnOpenCylinder').click();
   await has("pnResult",/CUMPLE · MODELO PRELIMINAR/);
   await has("pnResult",/Caudal promedio/);
