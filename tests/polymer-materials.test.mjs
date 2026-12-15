@@ -5,7 +5,7 @@ import {materialCatalog,materialFamilies,validateMaterial,compareMaterials,expor
 import {linkableOptions,linkedMaterial,setSharedMaterial,sharedSelectionFor,materialCompatibility,isTransferableMaterial} from "../assets/js/material-link.mjs";
 test("polymer family is shown with nylon Nylamid-type, acetal, PET and PEEK catalog references",()=>{
  assert.ok(materialFamilies.includes("Polímeros de ingeniería"));
- const ids=["pa6","pa6cast","pa6mos2","pomc","pet","peek"];
+ const ids=["pa6","pa6cast","pa6mos2","pomc","pet","peek","pc","abs"];
  assert.deepEqual(polymerCatalog.map(m=>m.id),ids);
  for(const m of polymerCatalog){assert.equal(materialCatalog.find(x=>x.id===m.id),m);assert.equal(validateMaterial(m).E,m.E);assert.equal(polymerEligibleForSimplifiedComparison(m),true);assert.ok(m.sourceUrl.startsWith("https://"));assert.match(m.kind,/estimado|orientativo|comparable|referencia|ficha/i);const rec=exportMaterialRecord(m);assert.equal(rec.EMPa,m.E);}
  assert.ok(polymerCatalog.some(m=>/nylamid/i.test(m.name)));
@@ -25,8 +25,8 @@ test("polymer comparison is dimensional, not proof of strength nor transfer appr
  assert.equal(linkedMaterial("lib:pa6cast"),null);
 });
 test("UHMW and PTFE show explicit missing technical data without fake tensile modulus or ultimate",()=>{
- assert.deepEqual(polymerSupplemental.map(x=>x.id),["uhmw","ptfe"]);
- const u=polymerSupplemental[0],p=polymerSupplemental[1];
+ assert.deepEqual(polymerSupplemental.map(x=>x.id),["uhmw","pp","hdpe","ptfe"]);
+ const u=polymerSupplemental[0],p=polymerSupplemental[3];
  assert.equal(u.Fu,null);assert.equal(u.nu,null);
  assert.equal(p.E,null);assert.equal(p.Fy,null);
  assert.equal(polymerEligibleForSimplifiedComparison(u),false);
