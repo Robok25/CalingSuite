@@ -14,6 +14,7 @@ test("N05 balanced cyclic load maintains reserve and pressure",()=>{
  close(r.reserve.finalNL,r.reserve.capacityNL);
  assert.equal(r.checks.cyclicBalancePass,true);
  assert.equal(r.checks.reservePass,true);
+ assert.equal(r.checks.servicePressurePass,true);
  assert.equal(r.checks.pressurePass,true);
  assert.equal(r.checks.certificationVerified,false);
  assert.equal(r.status,"VERIFICACIÓN PARCIAL · CICLOS SIMULADOS");
@@ -23,6 +24,10 @@ test("N05 detects insufficient receiver during first pulse",()=>{
  assert.equal(r.reserve.firstFailedCycle,1);
  assert.ok(r.reserve.firstFailedTimeS>0&&r.reserve.firstFailedTimeS<30);
  assert.equal(r.checks.reservePass,false);
+ assert.equal(r.checks.pressurePass,true); // Comparación estática favorable, pero insuficiente para el ciclo.
+ assert.equal(r.checks.servicePressurePass,false);
+ close(r.reserve.overdrawNL,20*(59.01-r.reserve.capacityNL));
+ assert.match(r.warnings.join(" "),/no puede garantizarse/);
  assert.match(r.status,/NO CUMPLE/);
 });
 test("N05 detects unsustainable average demand",()=>{
@@ -38,6 +43,7 @@ test("N05 handles no recharge and initially depleted receiver",()=>{
 test("N05 refuses to invent pressure loss",()=>{
  const r=calculatePneumaticCycles({...base,networkLossBar:""});
  assert.equal(r.checks.pressurePass,null);
+ assert.equal(r.checks.servicePressurePass,null);
  assert.equal(r.checks.pressureAtLowBar,null);
  assert.match(r.warnings.join(" "),/NO EVALUABLE/);
 });
