@@ -349,7 +349,7 @@ try{
   await has("pvTransfer",/DATOS DISPONIBLES · N01/);
   await click("pvImport");
   assert.equal(await value("pvBore"),"50");assert.equal(await value("pvRod"),"20");
-  await has("pvResult",/VERIFICACIÓN PARCIAL/);
+  await click("pvCalculate");await has("pvResult",/VERIFICACIÓN PARCIAL/);
   await fill("pvExtendTime","4");await fill("pvRetractTime","4");await fill("pvCycles","10");await click("pvCalculate");
   await has("pvResult",/NO CUMPLE · TIEMPOS/);
   await fill("pvExtendTime","1");await fill("pvRetractTime","1");await click("pvCalculate");
