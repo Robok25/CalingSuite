@@ -26,6 +26,32 @@ try{
  for(const [i,id] of ["electrical-motor","electrical-cables","electrical-protection","electrical-starting","electrical-transformer","electrical-loads"].entries()){
   await open("electrical","E"+String(i+1).padStart(2,"0"),'[data-electrical-tool="'+id+'"]');
  }
+ for(const [i,id] of ["sequence","io","sensors","analog","pid","interlocks"].entries()){
+  await open("control","C"+String(i+1).padStart(2,"0"),'[data-control-tool="control-'+id+'"]');
+ }
+ // Cadena C01→C02: transferir cilindros a señales.
+ await nav("control");
+ await page.locator('[data-control-tool="control-sequence"]').click();
+ await page.locator("#ctCalculate").click();
+ await page.locator("#ctNext").click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/C02/);
+ await page.locator("#ctImport").click();
+ assert.equal(await page.locator("#ct_digitalInputs").inputValue(),"4");
+ assert.equal(await page.locator("#ct_digitalOutputs").inputValue(),"4");
+ await page.locator("#ctCalculate").click();
+ await page.locator("#ctNext").click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/C03/);
+ await page.locator("#ctNext").click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/C04/);
+ await page.locator("#ctNext").click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/C05/);
+ await page.locator("#ctImport").click();
+ assert.equal(await page.locator("#ct_processValue").inputValue(),"5");
+ await page.locator("#ctCalculate").click();
+ await page.locator("#ctNext").click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/C06/);
+ await page.locator("#ctNext").click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/C01/);
  // Transferencia E02 → E03 con cálculo real y navegación interna.
  await nav("electrical");
  await page.locator('[data-electrical-tool="electrical-cables"]').click();
@@ -51,5 +77,5 @@ try{
  await page.locator("#elAlternateImport").click();
  assert.ok(Number(await page.locator("#el_loadA").inputValue())>0);
  assert.deepEqual(errors,[],"Sin excepciones de JavaScript");
- console.log("PASS: 25 calculadoras M/N/E, retorno a biblioteca, E02→E03→E04→E05→E06→E02 y transferencias.");
+ console.log("PASS: 31 calculadoras M/N/E/C, retorno a biblioteca y cadenas de transferencias eléctricas y de control.");
 }finally{await browser.close();}
