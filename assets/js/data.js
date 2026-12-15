@@ -2,7 +2,7 @@ export const specialties=[
  {id:'mechanical',name:'Ingeniería mecánica',icon:'⚙',description:'Diseño, dimensionamiento y verificación de máquinas y componentes.',active:true},
  {id:'pneumatic',name:'Ingeniería neumática',icon:'◉',description:'Actuadores, circuitos, fuerza y consumo de aire comprimido.',active:true},
  {id:'electrical',name:'Ingeniería eléctrica',icon:'ϟ',description:'Motores, instalaciones, conductores y protecciones.',active:true},
- {id:'control',name:'Control y automatización',icon:'⌁',description:'Sensores, PLC, instrumentación y control de movimiento.'}
+ {id:'control',name:'Control y automatización',icon:'⌁',description:'Secuencias, PLC, instrumentación, PID y permisivos operativos.',active:true}
 ];
 export const mechanicalCategories=[
  {id:'all',label:'Todas'},
