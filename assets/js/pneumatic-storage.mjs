@@ -63,7 +63,7 @@ export function calculatePneumaticStorage(d){
  if(compressorRated===null)warnings.push("Falta presión de servicio máxima documentada del compresor: capacidad a presión NO EVALUABLE.");
  const operationalFail=!sustainable||!storagePass||pressurePass===false||receiverRated===false||compressorRated===false;
  return {input:{peakNLMin:peak,averageNLMin:avg,compressorFadNLMin:fad,availableFraction:availability,pulseDurationS:pulse,receiverVolumeL:volume,pressureHighBar:pressureHigh,pressureLowBar:pressureLow,atmosphericBar:ambient,requiredGaugePressureBar:pressureRequired,networkLossBar:networkLoss,storageFactor:factor,receiverMaxWorkingPressureBar:maxReceiverRating,compressorMaxWorkingPressureBar:maxCompPressure},
- supply:{effectiveFadNLMin:effective,averageMarginNLMin:effective-avg,peakDeficitNLMin},
+ supply:{effectiveFadNLMin:effective,averageMarginNLMin:effective-avg,peakDeficitNLMin:peakDeficitNLmin},
  reserve:{pressureBandBar:deltaPressure,freeAirAvailableNL:reserveNL,freeAirNeededNL:pulseDeficitNL,receiverVolumeRequiredL:requiredVolumeL,freeAirMarginNL:capacityMarginNL,rechargeTimeS},
  checks:{sustainable,storagePass,pressurePass,receiverRated,compressorRated,vesselSafetyVerified:false,compressorSelectionVerified:false},
  status:operationalFail?"NO CUMPLE · CONDICIONES OPERATIVAS":"VERIFICACIÓN PARCIAL · RESERVA PRELIMINAR",warnings};
