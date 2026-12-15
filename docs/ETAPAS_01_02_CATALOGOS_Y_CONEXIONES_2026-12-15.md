@@ -19,11 +19,11 @@
 ### 05 Cadenas → 01 Ejes
 1. Calcular transmisión y pulsar «Enviar carga a Ejes».
 2. En Ejes, elegir posición X (mm) y plano Y/Z y pulsar «Importar carga de transmisión».
-3. Se agrega una carga independiente al modelo, con Ft nominal y torque de entrada. No reemplaza cargas originales.
+3. Se agrega una carga independiente al modelo, con Ft nominal, torque de entrada y RPM del eje motriz como dato operativo editable. No reemplaza cargas originales.
 4. **Advertencia:** la tensión del ramal flojo, transitorios, lubricación, desalineación y fuerza radial completa no se han calculado. El torque requiere otras cargas para representar correctamente el diagrama torsional.
 
 ### 06 Bandas → 01 Ejes
-La transferencia utiliza la **fuerza tangencial ideal** Ft=T₁−T₂ y torque nominal de entrada. **No es la reacción radial T₁+T₂ en el eje de la polea**; sin tensiones de cada ramal y pretensado no puede declararse capacidad integral del eje o de sus rodamientos.
+La transferencia utiliza la **fuerza tangencial ideal** Ft=T₁−T₂, torque nominal y RPM del eje motriz. **No es la reacción radial T₁+T₂ en el eje de la polea**; sin tensiones de cada ramal y pretensado no puede declararse capacidad integral del eje o de sus rodamientos.
 
 ### 01 Ejes → 02 Rodamientos
 1. En Ejes, introducir apoyos, fuerzas Fy/Fz y calcular.
@@ -31,7 +31,7 @@ La transferencia utiliza la **fuerza tangencial ideal** Ft=T₁−T₂ y torque 
 3. Abrir Rodamientos; seleccionar un apoyo **simple** y «Importar reacción radial».
 4. Fr=√(Ry²+Rz²) en N, conservando signo solo en componentes de origen. Los **apoyos empotrados** no se consideran rodamientos simples; se bloquea su conversión.
 5. Se traslada también el diámetro de eje en mm: se propone una referencia del catálogo con diámetro interior coincidente; una referencia incompatible produce NO EVALUABLE.
-6. Se prellena Fa=0 solo como dato **provisional**, NO como afirmación de ausencia de carga axial. La RPM no se inventa ni se deriva de reacciones; se conserva el dato local cuando falta en la transferencia. Se exige confirmar explícitamente Fa, RPM, montaje y equivalencia del apoyo antes de calcular vida L10.
+6. Se prellena Fa=0 solo como dato **provisional**, NO como afirmación de ausencia de carga axial. La RPM no se inventa ni se deriva de reacciones: el campo opcional «Velocidad de giro del eje» permite publicar una velocidad operativa en Ejes; si no existe, se conserva el dato local de Rodamientos y se exige confirmación. Se exige confirmar explícitamente Fa, RPM, montaje y equivalencia del apoyo antes de calcular vida L10.
 
 ## Contrato de unidades, seguridad y persistencia
 
