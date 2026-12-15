@@ -40,7 +40,7 @@ test("Pipe annulus uses true hollow circular Ix and reports shear non-evaluable"
  assert.throws(()=>evaluate("roundtube",{diameterMm:20,thicknessMm:11}),/diámetro exterior/);
 });
 test("Angle L is referenced to centroid and uses smaller elastic section modulus",()=>{
- const p=angleProfiles.find(x=>x.widthMm===50.8&&x.thicknessMm===3.18);
+ const p=angleProfiles.find(x=>x.widthMm===50.8&&x.thicknessMm<3.3);
  const r=evaluate("angle",p);
  const t=p.thicknessMm,b=p.widthMm,h=p.depthMm;
  const a1=t*h,a2=b*t,a3=t*t,yc=(a1*h/2+a2*t/2-a3*t/2)/(a1+a2-a3);
