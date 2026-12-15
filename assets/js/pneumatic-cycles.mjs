@@ -1,6 +1,6 @@
 // N05 · Ciclos neumáticos: balance idealizado de aire libre por intervalos.
 // Todo el caudal se expresa en NL/min a una referencia común; presiones manométricas.
-let supplied=null;
+let supplied=null,cyclePublication=null;
 const copy=x=>x==null?null:JSON.parse(JSON.stringify(x));
 const num=(x,label,zero=false)=>{if(x===""||x==null||!Number.isFinite(Number(x))||(zero?Number(x)<0:Number(x)<=0))throw Error(label+" debe ser "+(zero?"no negativo":"mayor que cero")+".");return Number(x);};
 export function publishN04CycleData(result){
@@ -9,6 +9,13 @@ export function publishN04CycleData(result){
  return copy(supplied);
 }
 export function importedN04CycleData(){return copy(supplied);}
+export function publishN05CircuitData(result){
+ if(!result?.input||!result?.demand||!result?.reserve)throw Error("Calcula N05 antes de enviar sus datos.");
+ const i=result.input;
+ cyclePublication=copy({source:"N05 · Ciclos de consumo",cyclePeriodS:i.cyclePeriodS,cycleCount:i.cycleCount,effectiveFadNLMin:i.effectiveFadNLMin,receiverVolumeL:i.receiverVolumeL,pressureHighBar:i.pressureHighBar,pressureLowBar:i.pressureLowBar,atmosphericBar:i.atmosphericBar,initialFillFraction:i.initialFillFraction,requiredGaugePressureBar:i.requiredGaugePressureBar,networkLossBar:i.networkLossBar,note:"Los caudales de consumo N05 no se transfieren: el nuevo circuito recalcula sus propios movimientos."});
+ return copy(cyclePublication);
+}
+export function importedN05CircuitData(){return copy(cyclePublication);}
 export function calculatePneumaticCycles(data){
  const peak=num(data.peakNLMin,"Caudal pico");
  const background=num(data.backgroundNLMin,"Caudal entre pulsos",true);
