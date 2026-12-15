@@ -54,12 +54,12 @@ export function mountMaterials(root,notify=()=>{}){
  <p><b>Aplicabilidad:</b> valores de referencia a temperatura ambiente, material idealizado isótropo y lineal hasta fluencia. No se evalúan fatiga, corrosión, soldabilidad, tratamientos, concentraciones de esfuerzo, costo, propiedades a temperatura elevada ni modos de falla de una pieza real.</p>
  <p class="hint">Fuentes individuales y condición de referencia se muestran dentro de la ficha del material. Los mínimos normativos dependen de especificación y espesor. Los valores típicos no son propiedades garantizadas. Verifica siempre certificado y edición del documento de fabricación.</p>
   <details class="hint"><summary><b>Compatibilidad con las 13 calculadoras</b> · ver transferencias permitidas</summary><div class="beam-detail-grid">${materialModuleCoverage.map(entry=>'<div><span>'+esc(entry.id+' · '+entry.module)+'</span><b>'+esc(entry.status==='linked'?'VINCULADO · '+entry.properties.join(', '):entry.status==='structural-only'?'SOLO A36 / A572 / A992 · '+entry.properties.join(', '):entry.status==='source'?'BIBLIOTECA CENTRAL':entry.status==='not-applicable'?'NO APLICA AL CÁLCULO ACTUAL':'CATÁLOGO ESPECIALIZADO · NO VINCULADO')+'</b></div>').join('')}</div><p>Una transferencia de propiedades no constituye aprobación normativa ni verificación integral. Los módulos especializados conservan sus propios datos y fuentes.</p></details>
-
+ </section>
  <section class="panel beam-method"><div class="section-head"><h2>06 · Catálogos especializados</h2><small>RESORTES · TORNILLOS · ENGRANES</small></div>
  <p class="hint">Consulta las mismas referencias empleadas por los motores especializados. No se transfieren como una fluencia genérica ni se consideran certificados de lote.</p>
  <div class="field-grid bearing-fields"><label>Familia de elemento <span>CATÁLOGO ESPECIALIZADO</span><select id="mtSpecialFamily"><option value="spring">Alambre para resortes</option><option value="bolt">Tornillo ISO 898-1</option><option value="gear">Acero para engranes</option></select></label><label>Grado o condición <span>REFERENCIA</span><select id="mtSpecialGrade"></select></label></div>
  <div id="mtSpecialInfo" class="beam-detail-grid" aria-live="polite"></div><p class="hint" id="mtSpecialWarning">La verificación final depende de geometría, condición, norma y fuente del fabricante.</p>
- </section> </section>`;
+ </section>`;
  const $=id=>root.querySelector(id);
  const specialGroups={spring:springMaterialCatalog.map(m=>({id:m.id,label:m.name})),bolt:Object.keys(boltPropertyClasses).map(id=>({id,label:"Clase "+id})),gear:Object.values(GEAR_MATERIALS).map(m=>({id:m.id,label:m.label}))};
  function renderSpecialGrade(){const family=$("#mtSpecialFamily").value,options=specialGroups[family];$("#mtSpecialGrade").innerHTML=options.map(o=>'<option value="'+esc(o.id)+'">'+esc(o.label)+'</option>').join("");renderSpecialInfo();}
