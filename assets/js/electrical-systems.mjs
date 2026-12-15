@@ -42,7 +42,16 @@ export function calculateElectricalCable(d){
  const effectiveAmpacityA=correctedAmpacityA===null?null:Math.min(correctedAmpacityA,terminalLimitA??Infinity);
  const ampacityPass=effectiveAmpacityA===null||terminalLimitA===null?null:effectiveAmpacityA>=loadA;
  const voltageDropPass=dropPct===null?null:dropPct<=maxDropPct;
- const notes=["La longitud es DE IDA; el coeficiente 2 monofásico/DC incluye regreso y √3 trifásico representa sistema equilibrado.","La resistencia se corrige por temperatura estimada. No se conoce la temperatura real en régimen ni se incluyen armónicos, contactos o calentamiento transitorio.","Sin reactancia por km documentada, la caída de tensión AC completa es NO EVALUABLE. Solo se presenta componente resistiva y no se declara que la caída cumple.","La ampacidad debe obtenerse de una tabla aplicable a instalación, aislamiento, canalización, temperatura, número de conductores y terminales. Sin límite térmico de terminal documentado, el cumplimiento de ampacidad queda NO EVALUABLE.","E02 no verifica sección mínima reglamentaria, conductor de protección, capacidad de cortocircuito, aislamiento o seguridad de instalación."];
+ const notes=[
+  "La longitud indicada es DE IDA; el coeficiente 2 monofásico/DC incluye regreso y √3 trifásico representa un sistema equilibrado.",
+  "La resistencia se corrige por temperatura estimada. No se conocen las temperaturas reales de operación ni se incluyen armónicos, contactos o transitorios.",
+  ...(phase!=="dc"&&xOhmKm===null?["Falta reactancia por km: la caída de tensión AC completa NO EVALUABLE; solo se informa la parte resistiva."]:[]),
+  ...(phase!=="dc"&&xOhmKm!==null?["La reactancia ingresada se utiliza como dato aportado para estimar la caída AC completa; confirma que corresponde a la instalación."]:[]),
+  ...(correctedBase===null?["Sin ampacidad tabulada aplicable, la comprobación de capacidad de conducción queda NO EVALUABLE."]:[]),
+  ...(correctedBase!==null&&terminalLimitA===null?["Falta el límite térmico de terminal documentado: la verificación de ampacidad queda NO EVALUABLE."]:[]),
+  ...(correctedBase!==null&&terminalLimitA!==null?["La ampacidad efectiva combina la ampacidad tabulada, los factores aportados y el límite de terminal. Es una comparación preliminar, no una certificación."]:[]),
+  "E02 no verifica sección mínima reglamentaria, conductor de protección, capacidad de cortocircuito, aislamiento o seguridad de instalación."
+ ];
  return {input:{phase,material,loadA,voltageV,lengthM,areaMm2,conductorTempC:tempC,powerFactor:cosPhi,reactanceOhmKm:xOhmKm,maxDropPct,tableAmpacityA:correctedBase,tempCorrection:tempFactor,groupingCorrection:grouping,terminalLimitA},metrics:{resistivityOhmMm2M:rPerM*areaMm2,resistanceOhmPerM:rPerM,resistiveDropV:resistanceV,reactiveDropV:reactanceV,voltageDropV:dropV,voltageDropPct:dropPct,resistiveDropPct:resistiveOnlyPct,correctedAmpacityA,effectiveAmpacityA},checks:{voltageDropPass,ampacityPass,installationVerified:null},handoff:{loadA,voltageV,phase,correctedAmpacityA:ampacityPass===null?null:effectiveAmpacityA},status:status({voltageDropPass,ampacityPass}),notes};
 }
 export function calculateElectricalProtection(d){
