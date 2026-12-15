@@ -338,6 +338,31 @@ try{
   await click("pnGuided");
   assert.equal(await page.locator("#pnAdvancedFields").isHidden(),true);
  });
+ await check("Neumática N01 → N02 · dimensiones, tiempo y cribado de vástago",async()=>{
+  moduleName="pneumatic-flow";
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenCylinder").click();
+  await click("pnSendToFlow");
+  await has("pnResult",/DATOS ENVIADOS · ABRE N02/);
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenFlow").click();
+  await has("pvTransfer",/DATOS DISPONIBLES · N01/);
+  await click("pvImport");
+  assert.equal(await value("pvBore"),"50");assert.equal(await value("pvRod"),"20");
+  await has("pvResult",/VERIFICACIÓN PARCIAL/);
+  await fill("pvExtendTime","4");await fill("pvRetractTime","4");await fill("pvCycles","10");await click("pvCalculate");
+  await has("pvResult",/NO CUMPLE · TIEMPOS/);
+  await fill("pvExtendTime","1");await fill("pvRetractTime","1");await click("pvCalculate");
+  await has("pvResult",/VERIFICACIÓN PARCIAL/);
+  await click("pvAdvanced");
+  assert.equal(await page.locator("#pvRodSection").isVisible(),true);
+  await click("pvCalculateRod");
+  await has("pvRodResult",/PANDEO EULER/);
+  await fill("pvRodLength","100");await click("pvCalculateRod");
+  await has("pvRodResult",/NO EVALUABLE/);
+  await fill("pvRod","50");await click("pvCalculate");
+  await has("pvError",/menor al pistón/);
+ });
  assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
  console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
 }finally{await browser.close();}
