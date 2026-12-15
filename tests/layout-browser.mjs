@@ -51,7 +51,12 @@ try{
     for(const el of root.querySelectorAll("input,select,textarea")){if(el.getClientRects().length===0||el.disabled)continue;const b=el.getBoundingClientRect(),c=(el.closest(".panel")||root).getBoundingClientRect();if((!["checkbox","radio"].includes(el.type)&&b.width<35)||b.left<c.left-3||b.right>c.right+3)offenders.push({id:el.id,width:b.width,right:b.right});}
     return{viewport:w,documentWidth:document.documentElement.scrollWidth,offenders};});
    if(result.documentWidth>result.viewport+3||result.offenders.length)failures.push({viewport:viewport.width,module:"pneumatic-flow",mode,...result});
+   const schematic=await page.locator("#pvSymbolArea").evaluate(el=>{const b=el.getBoundingClientRect(),root=document.documentElement;return{right:b.right,areaWidth:b.width,bodyWidth:root.scrollWidth,viewport:root.clientWidth,svg:!!el.querySelector("svg[role='img']")};});
+   if(!schematic.svg||schematic.right>schematic.viewport+3||schematic.bodyWidth>schematic.viewport+3)failures.push({viewport:viewport.width,module:"pneumatic-valve-symbol",mode,...schematic});
   }
+  await page.locator("#pvZoomSymbol").click();
+  const zoom=await page.locator("#pvSymbolArea").evaluate(el=>({ownScroll:el.scrollWidth>el.clientWidth,pageWidth:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
+  if(!zoom.ownScroll||zoom.pageWidth>zoom.viewport+3)failures.push({viewport:viewport.width,module:"pneumatic-valve-zoom",...zoom});
   if(runtimeErrors.length)failures.push({viewport:viewport.width,errors:runtimeErrors});
   await page.close();
  }
