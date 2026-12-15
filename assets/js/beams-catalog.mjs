@@ -1,4 +1,5 @@
-import {extraAiscWProfiles} from "./beams-profiles-extra.mjs";
+import {extraAiscWProfiles,extraPTRProfiles} from "./beams-profiles-extra.mjs";
+import {uniqueCatalog,profileGeometryKey} from "./catalog-unique.mjs";
 // AISC Shapes Database v16.0 (2023), W-shapes.
 // SI values transcribed from the AISC v16.0 property tables; verify against the current supplier/catalog.
 export const aiscWProfiles=[
@@ -20,3 +21,11 @@ export const ptrCatalogSource="https://www.acerosyperfiles.mx/perfiles-comercial
 
 // Selector ampliado: conservar el subconjunto AISC inicial para las regresiones existentes.
 export const allAiscWProfiles=[...aiscWProfiles,...extraAiscWProfiles].sort((a,b)=>{const m=x=>x.id.match(/^W(\d+)X(\d+)$/).slice(1).map(Number);const [ha,wa]=m(a),[hb,wb]=m(b);return ha-hb||wa-wb;});
+
+// Un solo SKU dimensional por combinación B×H y calibre, aunque dos fuentes
+// lo nombren 2×3 / 3×2 o redondeen el cal 11 a 3.04 / 3.05 mm.
+// Se conserva primero la referencia ya validada por pruebas anteriores.
+export const ptrCatalogAudit=uniqueCatalog([...ptrProfiles,...extraPTRProfiles],p=>profileGeometryKey(p,"ptr"));
+export const allPTRProfiles=ptrCatalogAudit.unique;
+export const rectangularPTRProfiles=allPTRProfiles.filter(p=>p.family!=="square");
+export const squarePTRProfiles=allPTRProfiles.filter(p=>p.family==="square");
