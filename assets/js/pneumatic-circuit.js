@@ -9,14 +9,19 @@ const defs={actuatorCount:"1",sequence:"sequential",gaugePressureBar:"6",atmosph
  aBore:"40",aRod:"16",aStroke:"200",aLoad:"200",aExtend:"1.5",aRetract:"1.5",aDelay:"0",
  bBore:"32",bRod:"12",bStroke:"150",bLoad:"120",bExtend:"1.2",bRetract:"1.2",bDelay:"0"};
 const label={gaugePressureBar:["Presión requerida en actuador","bar man. · valor objetivo"],atmosphericBar:["Presión atmosférica absoluta","bar abs."],networkLossBar:["Caída de presión en distribución","bar · vacío = no evaluable"],effectiveFadNLMin:["FAD útil del compresor","NL/min · vacío = no evaluable"],valveNominalFlowNLMin:["Caudal nominal declarado por válvula","NL/min · comparación orientativa"],flowReserveFactor:["Margen de caudal","factor ≥ 1"],cyclePeriodS:["Periodo total de un ciclo","s"],cycleCount:["Número de ciclos simulados","entero"],receiverVolumeL:["Volumen interior de depósito","L · vacío = no evaluable"],pressureHighBar:["Presión alta de depósito","bar man."],pressureLowBar:["Presión baja de depósito","bar man."],initialFillFraction:["Fracción inicial de reserva","0 a 1"],requiredSafetyFactor:["FS requerido","sin unidades"],mechanicalEfficiency:["Eficiencia mecánica propuesta","0 a 1"]};
-const svg=()=>`<svg viewBox="0 0 710 245" role="img" aria-label="Esquema funcional preliminar de una red de aire, depósito, dos válvulas direccionales 5/2 y cilindros de doble efecto" style="display:block;width:100%;height:auto">
-<g fill="none" stroke="#93acbd" stroke-width="2"><rect x="14" y="85" width="94" height="67" rx="7"/><rect x="157" y="91" width="111" height="55" rx="26"/><path d="M108 118 H157 M268 118 H301 V48 H347 M301 118 V196 H347"/></g>
+const svg=()=>`<svg viewBox="0 0 710 245" role="img" aria-label="Esquema funcional conceptual de suministro neumático con válvulas 5/2 y cilindros de doble efecto" style="display:block;width:100%;height:auto">
+<g fill="none" stroke="#93acbd" stroke-width="2"><rect x="14" y="85" width="94" height="67" rx="7"/><rect x="157" y="91" width="111" height="55" rx="26"/><path d="M108 118 H157 M268 118 H301 V48 H347"/></g>
 <g fill="currentColor" font-size="13" text-anchor="middle"><text x="61" y="108">FRL</text><text x="61" y="128" font-size="10">Red de aire</text><text x="212" y="115">Depósito</text><text x="212" y="132" font-size="10">Reserva</text></g>
-<g fill="none" stroke="#f19a59" stroke-width="2.4"><rect x="348" y="17" width="106" height="62"/><path d="M401 17 V79 M360 62 L390 29 M393 62 L440 29 M454 34 H490 V18 H545 M454 65 H490 V80 H545"/><rect x="348" y="164" width="106" height="62"/><path d="M401 164 V226 M360 209 L390 176 M393 209 L440 176 M454 180 H490 V164 H545 M454 215 H490 V226 H545"/></g>
-<g fill="none" stroke="#93acbd" stroke-width="2"><rect x="546" y="20" width="105" height="65" rx="3"/><rect x="546" y="165" width="105" height="65" rx="3"/><path d="M605 20 V85 M605 165 V230 M605 52 H696 M605 196 H696"/></g>
-<g fill="currentColor" text-anchor="middle" font-size="11"><text x="399" y="10">1V1 · 5/2</text><text x="399" y="159">2V1 · 5/2</text><text x="597" y="13">1A1 · Cil. A</text><text x="597" y="159">2A1 · Cil. B</text></g>
-<g fill="#f19a59"><path d="M347 44 l-8 -5 v10z"/><path d="M347 196 l-8 -5 v10z"/></g>
-</svg>`;
+<g fill="none" stroke="#f19a59" stroke-width="2.4"><rect x="348" y="17" width="106" height="62"/><path d="M401 17 V79 M360 62 L390 29 M393 62 L440 29 M454 34 H490 V18 H545 M454 65 H490 V80 H545"/></g>
+<g fill="none" stroke="#93acbd" stroke-width="2"><rect x="546" y="20" width="105" height="65" rx="3"/><path d="M605 20 V85 M605 52 H696"/></g>
+<g fill="currentColor" text-anchor="middle" font-size="11"><text x="399" y="10">1V1 · 5/2</text><text x="597" y="13">1A1 · Cil. A</text></g>
+<g fill="#f19a59"><path d="M347 44 l-8 -5 v10z"/></g>
+<g class="n06-only-two">
+<path d="M301 118 V196 H347" fill="none" stroke="#93acbd" stroke-width="2"/>
+<g fill="none" stroke="#f19a59" stroke-width="2.4"><rect x="348" y="164" width="106" height="62"/><path d="M401 164 V226 M360 209 L390 176 M393 209 L440 176 M454 180 H490 V164 H545 M454 215 H490 V226 H545"/></g>
+<g fill="none" stroke="#93acbd" stroke-width="2"><rect x="546" y="165" width="105" height="65" rx="3"/><path d="M605 165 V230 M605 196 H696"/></g>
+<g fill="currentColor" text-anchor="middle" font-size="11"><text x="399" y="159">2V1 · 5/2</text><text x="597" y="159">2A1 · Cil. B</text></g><path d="M347 196 l-8 -5 v10z" fill="#f19a59"/>
+</g></svg>`;
 const escap=x=>String(x).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
 let draft=null,modeAdvanced=false;
 export function mountPneumaticCircuit(root,notify=()=>{}){
@@ -47,7 +52,7 @@ export function mountPneumaticCircuit(root,notify=()=>{}){
  ${numberField("effectiveFadNLMin")}${numberField("receiverVolumeL")}${numberField("pressureHighBar")}${numberField("pressureLowBar")}
  ${numberField("valveNominalFlowNLMin",true)}${numberField("flowReserveFactor",true)}${numberField("requiredSafetyFactor",true)}${numberField("mechanicalEfficiency",true)}${numberField("initialFillFraction",true)}${numberField("atmosphericBar",true)}
  </div><p class="hint">El FAD y el caudal nominal de válvula no son equivalentes. Sin curvas reales, la selección de válvulas y del compresor permanece NO EVALUABLE.</p></section>
- <section class="panel pneumatic-diagram-panel"><div class="section-head"><h2>06 · Esquema funcional</h2><small>CONCEPTUAL · NO A ESCALA</small></div>${svg()}<p class="hint">Símbolos simplificados con identificadores de componentes; NO es un esquema normativo ISO 1219 ejecutable. Para un cilindro, ignora la rama B.</p></section>
+ <section class="panel pneumatic-diagram-panel"><div class="section-head"><h2>06 · Esquema funcional</h2><small>CONCEPTUAL · NO A ESCALA</small></div>${svg()}<p class="hint">Símbolos simplificados con identificadores de componentes; NO es un esquema normativo ISO 1219 ejecutable. Solo se muestran los componentes correspondientes a la cantidad de cilindros seleccionada.</p></section>
  <section class="panel beam-action"><div><b>Evaluación de circuito</b><p>Verifica fuerzas, compatibilidad de tiempos, demanda coincidente, suministro y reserva por intervalos.</p></div><button class="primary-btn" id="n06Calculate" type="button">CALCULAR Y VERIFICAR ↗</button><div class="chain-error" id="n06Error" role="alert" hidden></div></section>
  <section class="panel result-panel"><div class="section-head"><h2>07 · Resultados del análisis</h2><small>VERIFICACIÓN PARCIAL</small></div><div id="n06Result" aria-live="polite"></div></section>
  <section class="panel"><div class="section-head"><h2>08 · Método, trazabilidad y fuentes</h2><small>REFERENCIAS DOCUMENTADAS</small></div><p class="hint">N01: F = área × presión útil × eficiencia y FS = fuerza/carga; N02: aire libre por carrera = volumen geométrico × (presión absoluta/presión atmosférica). Para cada intervalo, Qtotal es la suma de las demandas de los movimientos activos. Consumo del ciclo = Σ(Qtotal × duración/60). Reserva: V × Δp/patm, actualizada con (FAD − Qtotal) × duración/60 y limitada a 0–capacidad. El agotamiento señala pérdida de garantía de presión mínima, no calcula presión submínima. Caudales medios por carrera, no transitorios reales.</p>
@@ -56,7 +61,7 @@ export function mountPneumaticCircuit(root,notify=()=>{}){
  function buildInput(){const v=read(),a=p=>({boreMm:v[p+"Bore"],rodMm:v[p+"Rod"],strokeMm:v[p+"Stroke"],loadN:v[p+"Load"],extendTimeS:v[p+"Extend"],retractTimeS:v[p+"Retract"],startDelayS:v[p+"Delay"]});return {...v,actuators:[a("a"),a("b")]};}
  if(draft)for(const [k,v] of Object.entries(draft))if(field(k))field(k).value=v;
  function setMode(advanced){modeAdvanced=advanced;root.querySelectorAll(".n06-advanced").forEach(el=>el.hidden=!advanced);$("#n06Guided").classList.toggle("active",!advanced);$("#n06Advanced").classList.toggle("active",advanced);$("#n06Guided").setAttribute("aria-pressed",String(!advanced));$("#n06Advanced").setAttribute("aria-pressed",String(advanced));}
- function syncCount(){const two=field("actuatorCount").value==="2";$("#n06Groupb").hidden=!two;field("sequence").disabled=!two;root.querySelectorAll("#n06Groupb .n06-advanced").forEach(el=>el.hidden=!modeAdvanced);}
+ function syncCount(){const two=field("actuatorCount").value==="2";$("#n06Groupb").hidden=!two;field("sequence").disabled=!two;root.querySelectorAll("#n06Groupb .n06-advanced").forEach(el=>el.hidden=!modeAdvanced);root.querySelectorAll(".n06-only-two").forEach(el=>el.style.display=two?"":"none");}
  function rows(items){return '<div class="beam-detail-grid">'+items.map(([a,b])=>'<div><span>'+escap(a)+'</span><b>'+escap(b)+'</b></div>').join("")+'</div>';}
  function state(v){return v===null?"NO EVALUABLE":v?"CUMPLE · CRITERIO PRELIMINAR":"NO CUMPLE";}
  function stale(){draft=read();$("#n06Error").hidden=true;$("#n06Result").innerHTML='<p class="hint">DATOS MODIFICADOS · Pulsa Calcular y verificar.</p>';}
