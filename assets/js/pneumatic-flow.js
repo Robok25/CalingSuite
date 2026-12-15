@@ -34,7 +34,7 @@ export function mountPneumaticFlow(root,notify=()=>{}){
  <div class="section-head"><h2>03 · Esquema neumático del circuito</h2><small>SIMBOLOGÍA ISO 1219-1 · NO A ESCALA</small></div>
  <p class="hint">La <b>válvula distribuidora 5/2</b> se representa con <b>dos cuadros (dos posiciones)</b> y cinco vías. Cambiar su accionamiento aquí solo cambia la simbología: <b>no altera el cálculo de caudal ni selecciona una válvula comercial</b>.</p>
  <div class="field-grid bearing-fields"><label>Tipo de accionamiento <span>SÍMBOLO REPRESENTATIVO · NO SELECCIÓN DE FABRICANTE</span><select id="pvActuation">${PNEUMATIC_ACTUATIONS.map(a=>'<option value="'+a.id+'">'+a.label+'</option>').join("")}</select></label></div>
- <div class="pneumatic-symbol-area" id="pvSymbolArea">${pneumaticSchematicSvg("monostable")}</div>
+ <div class="pneumatic-symbol-toolbar"><span>Esquema técnico · cinco vías y dos posiciones</span><button id="pvZoomSymbol" type="button" class="subtle-btn" aria-pressed="false">AMPLIAR ESQUEMA</button></div><div class="pneumatic-symbol-area" id="pvSymbolArea">${pneumaticSchematicSvg("monostable")}</div>
  <div class="pneumatic-symbol-state" id="pvSymbolState"><b>Monoestable · retorno por resorte</b><span>En reposo: 1(P) → 4(B) y 2(A) → 3(R). Al energizar Y1: 1(P) → 2(A) y 4(B) → 5(S).</span></div>
  <div class="pneumatic-symbol-port-list" aria-label="Leyenda de los puertos del distribuidor">
  ${PNEUMATIC_PORTS.map(p=>'<div><b>'+p.label+'</b><span>'+p.meaning+'</span></div>').join("")}
@@ -54,6 +54,7 @@ export function mountPneumaticFlow(root,notify=()=>{}){
  <section class="panel"><div class="section-head"><h2>06 · Método y referencias</h2><small>TRAZABILIDAD</small></div><p class="hint">Se emplea QN = volumen de cámara × razón de presiones absolutas × 60 / tiempo. La comparación de caudal nominal no valida una válvula real: ISO 6358 exige características de flujo y condiciones de ensayo.</p><a target="_blank" rel="noopener noreferrer" href="https://www.iso.org/standard/56612.html">ISO 6358-1 · ensayo de características de flujo de componentes</a></section>`;
  const setActuation=()=>{const value=$("#pvActuation").value;$("#pvSymbolArea").innerHTML=pneumaticSchematicSvg(value);$("#pvSymbolState").innerHTML=value==="monostable"?'<b>Monoestable · retorno por resorte</b><span>En reposo: 1(P) → 4(B) y 2(A) → 3(R). Al energizar Y1: 1(P) → 2(A) y 4(B) → 5(S).</span>':'<b>Biestable · doble solenoide</b><span>Y1 conmuta a 1(P) → 2(A), 4(B) → 5(S); Y2 conmuta a 1(P) → 4(B), 2(A) → 3(R). Sin orden no se presupone posición de reposo.</span>';};
  $("#pvActuation").addEventListener("change",setActuation,{signal});
+ $("#pvZoomSymbol").addEventListener("click",()=>{const expanded=$("#pvSymbolArea").classList.toggle("is-expanded");$("#pvZoomSymbol").setAttribute("aria-pressed",String(expanded));$("#pvZoomSymbol").textContent=expanded?"VOLVER A VISTA COMPLETA":"AMPLIAR ESQUEMA";},{signal});
  const vals=id=>$("#"+id).value;
  const ids=["pvBore","pvRod","pvStroke","pvPressure","pvExtendTime","pvRetractTime","pvCycles","pvReserve","pvAmbient","pvRatedFlow"];
  const imported=importedPneumaticCylinder();
