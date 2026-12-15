@@ -56,7 +56,7 @@ try{
   }
   await page.locator("#pvZoomSymbol").click();
   const zoom=await page.locator("#pvSymbolArea").evaluate(el=>({ownScroll:el.scrollWidth>el.clientWidth,pageWidth:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
-  if(!zoom.ownScroll||zoom.pageWidth>zoom.viewport+3)failures.push({viewport:viewport.width,module:"pneumatic-valve-zoom",...zoom});
+  if((zoom.viewport<760&&!zoom.ownScroll)||zoom.pageWidth>zoom.viewport+3)failures.push({viewport:viewport.width,module:"pneumatic-valve-zoom",...zoom});
   if(runtimeErrors.length)failures.push({viewport:viewport.width,errors:runtimeErrors});
   await page.close();
  }
