@@ -1,5 +1,6 @@
 import {calculateVBeltDrive,centerDistanceFromBeltLength} from './belts.mjs';
 import {getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from './belts-catalog.mjs';
+import {sortCatalog} from './catalog-presentation.mjs';
 import {publishEngineeringLink,invalidateEngineeringLink} from './engineering-links.mjs';
 import {selectedCommercialComponent} from './component-catalogs.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -90,7 +91,7 @@ export function mountBelts(root,notify=()=>{}){
   $('#btSeries').innerHTML=list.map(x=>'<option value="'+x.id+'">'+x.label+'</option>').join('');
   fillProfiles();
  }
- function fillProducts(){const ps=getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value);$('#btProduct').innerHTML='<option value="">Sin seleccionar</option>'+ps.map(p=>'<option value="'+p.part+'">'+p.part+' · '+p.datumLengthMm.toFixed(2)+' mm datum</option>').join('');$('#btProductDetail').textContent='';}
+ function fillProducts(){const ps=sortCatalog(getVerifiedVBeltProducts($('#btManufacturer').value,$('#btSeries').value,$('#btProfile').value),'belt');$('#btProduct').innerHTML='<option value="">Sin seleccionar</option>'+ps.map(p=>'<option value="'+p.part+'">'+p.part+' · datum '+p.datumLengthMm.toFixed(2)+' mm</option>').join('');$('#btProductDetail').textContent='';}
  function fillProfiles(){
   const series=getVBeltSeries($('#btManufacturer').value).series.find(x=>x.id===$('#btSeries').value);
   const list=getVBeltProfiles($('#btManufacturer').value,series?.family??'all',$('#btSeries').value);
