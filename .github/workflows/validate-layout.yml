@@ -6,6 +6,7 @@ on:
       - "assets/js/**"
       - "index.html"
       - "tests/layout-browser.mjs"
+      - "tests/navigation-browser.mjs"
       - "tests/interaction-browser.mjs"
       - "tests/regression-browser-all.mjs"
       - ".github/workflows/validate-layout.yml"
@@ -15,6 +16,7 @@ on:
       - "assets/js/**"
       - "index.html"
       - "tests/layout-browser.mjs"
+      - "tests/navigation-browser.mjs"
       - ".github/workflows/validate-layout.yml"
   workflow_dispatch:
 jobs:
@@ -35,5 +37,6 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/calingsuite-http.log 2>&1 &
           sleep 2
           node tests/layout-browser.mjs
+          node tests/navigation-browser.mjs
           node tests/interaction-browser.mjs
           node tests/regression-browser-all.mjs
