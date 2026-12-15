@@ -23,6 +23,7 @@ export function getEngineeringLink(){return copy(snapshot);}
 export function prepareBearingFromShaft(source,index=0){
  if(source?.kind!=="shaft-reactions")throw Error("No existe un análisis de Ejes para rodamientos.");
  const row=source.reactions[index];if(!row)throw Error("El apoyo seleccionado no existe.");
+ if(row.type!=="simple")throw Error("El apoyo es un empotramiento idealizado, no un rodamiento simple. Modela el apoyo real antes de transferirlo.");
  return {frN:row.frN,faN:0,rpm:source.rpm??null,diameterMm:null,support:row.index,scope:"Fa = 0 es solo un dato provisional: confirma carga axial, sentido, ajuste, velocidad y tipo de rodamiento."};
 }
 export function prepareShaftFromTransmission(source,{xMm=500,axis="y"}={}){
