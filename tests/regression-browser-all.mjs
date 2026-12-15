@@ -392,6 +392,35 @@ try{
   await fill("pvRod","50");await click("pvCalculate");
   await has("pvError",/menor al pistón/);
  });
+ await check("Neumática N02 → N03 · demanda conjunta, importación y condiciones del tubo",async()=>{
+  moduleName="pneumatic-distribution";
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenFlow").click();
+  await click("pvCalculate");
+  await click("pvSendN03");
+  await has("pvSendN03Status",/DATOS ENVIADOS A N03/);
+  await click("pvGoN03");
+  await has("pdTransfer",/DATOS DISPONIBLES · N02/);
+  await click("pdImport");
+  await has("pdTransfer",/DATOS IMPORTADOS · N02/);
+  await has("pdImportedNotice",/Importados desde N02/);
+  assert.equal(await value("pdCount"),"2");assert.equal(await value("pdSim"),"1");
+  await click("pdCalculate");
+  await has("pdResult",/Caudal pico conjunto/);
+  await has("pdResult",/Validación FRL/);
+  await fill("pdSim","3");await click("pdCalculate");
+  await has("pdError",/no pueden superar el total/);
+  await fill("pdSim","1");
+  await click("pdAdvanced");
+  assert.equal(await page.locator("#pdAdvancedFields").isVisible(),true);
+  await fill("pdFRL","1000");await click("pdCalculate");
+  await has("pdResult",/NO EVALUABLE · REQUIERE CURVA DE FABRICANTE/);
+  await click("pdGoN02");
+  await has("pvResult",/Demanda por carrera/);
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenDistribution").click();
+  await has("pdTransfer",/DATOS IMPORTADOS · N02/);
+ });
  assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
  console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
 }finally{await browser.close();}
