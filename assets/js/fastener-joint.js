@@ -1,9 +1,10 @@
 import {installFieldHelp} from './field-help.js';
 import {boltPropertyClasses} from './specialized-materials.mjs';
+import {metricBoltSizes} from './bolt-sizes.mjs';
 import {analyzePreloadedJoint} from './fastener-stiffness.mjs';
 import {installTechnicalVisual} from './technical-visuals.js';
 const fmt=(value,digits=2)=>Number(value).toLocaleString('es-MX',{minimumFractionDigits:digits,maximumFractionDigits:digits});
-const boltSizes=[['M3',5.03],['M4',8.78],['M5',14.2],['M6',20.1],['M8',36.6],['M10',58],['M12',84.3],['M14',115],['M16',157],['M18',192],['M20',245],['M22',303],['M24',353],['M27',459],['M30',561],['M33',694],['M36',817]];
+const boltSizes=metricBoltSizes;
 const boltGrades=Object.fromEntries(Object.entries(boltPropertyClasses).map(([id,g])=>[id,{yield:g.ry,proof:g.proof}]));
 export function mountFastenerJoint(root,back){
  const $=selector=>root.querySelector(selector);
