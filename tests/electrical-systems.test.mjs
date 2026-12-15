@@ -25,6 +25,13 @@ test("E02: AC with no reactance does not approve full voltage drop; DC can evalu
  const dc=cable({...c,phase:"dc",reactanceOhmKm:"",powerFactor:1});
  close(dc.metrics.voltageDropV,2*20*30*dc.metrics.resistanceOhmPerM);
 });
+test("E02→E03 cannot transfer unconfirmed terminal ampacity as verified",()=>{
+ const r=cable({...c,terminalLimitA:""});
+ assert.equal(r.checks.ampacityPass,null);
+ assert.equal(r.handoff.correctedAmpacityA,null);
+ const sent=publishElectrical("E02",r);
+ assert.equal(sent.correctedAmpacityA,null);
+});
 test("E02: absent terminal rating cannot approve ampacity",()=>{
  const r=cable({...c,terminalLimitA:""});
  assert.equal(r.checks.ampacityPass,null);
