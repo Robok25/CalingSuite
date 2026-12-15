@@ -148,7 +148,7 @@ export function mountShaft(root,notify){
  const refreshIncoming=()=>{
   const link=getEngineeringLink(),el=root.querySelector('#shIncomingTransfer'),button=root.querySelector('#shImportDrive');
   const available=link&&['chain-load','belt-load'].includes(link.kind);
-  el.innerHTML=available?'<b>DATOS RECIBIDOS · '+link.source+'</b><span>Ft = '+inputNum(link.forceN,2)+' N · T = '+inputNum(link.torqueNm,3)+' N·m · '+inputNum(link.rpm,1)+' rpm</span><small>Origen: '+(link.kind==='chain-load'?'cálculo de cadena':'cálculo de banda')+' de esta sesión. Confirma el alcance antes de importar.</small>':'<b>SIN DATOS RECIBIDOS</b><span>Abre Cadenas o Bandas, calcula y pulsa «Enviar carga a Ejes». Luego regresa a este módulo.</span>';
+  el.innerHTML=available?'<b>DATOS RECIBIDOS · '+link.source+'</b><span>Ft = '+inputNum(link.forceN,2)+' N · T = '+inputNum(link.torqueNm,3)+' N·m · '+inputNum(link.rpm,1)+' rpm</span><small>Origen: '+(link.kind==='chain-load'?'cálculo de cadena':'cálculo de banda')+' de esta sesión. Confirma el alcance antes de importar. '+link.note+'</small>':'<b>SIN DATOS RECIBIDOS</b><span>Abre Cadenas o Bandas, calcula y pulsa «Enviar carga a Ejes». Luego regresa a este módulo.</span>';
   button.disabled=!available;
  };
  refreshIncoming();
