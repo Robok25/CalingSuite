@@ -1,6 +1,7 @@
 import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace,materialInputNumber} from "./material-link.mjs";
 import {analyzeBeam} from "./beams.mjs";
 import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
+import {selectedCommercialComponent} from "./component-catalogs.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 // Los input[type=number] requieren punto decimal y nunca separadores de miles.
@@ -246,6 +247,12 @@ export function mountBeams(root,notify=()=>{}){
     if(e.target.id.startsWith("bmSec_")){const key=e.target.id.slice(6),type=$("#bmSection").value;sectionState[type][key]=key==="customLabel"?e.target.value:key.endsWith("Mm")?toMM(e.target.value):Number(e.target.value);invalidate();}
   if(["bmE","bmFy","bmFS","bmLimit","bmSelfWeight"].includes(e.target.id)){invalidate();if(e.target.id==="bmSelfWeight")renderDiagram();}
  },{signal});
+ const chosenProfile=selectedCommercialComponent("profiles");
+ if(chosenProfile){const isW=aiscWProfiles.some(p=>p.id===chosenProfile.id),isPTR=ptrProfiles.some(p=>p.id===chosenProfile.id);
+  if(isW||isPTR){$("#bmSection").value=isW?"catalog":"tube";$("#bmSection").dispatchEvent(new Event("change"));
+   const select=$("#bmSectionFields").querySelector(isW?"#bmProfile":"#bmMeasure");if(select&&[...select.options].some(o=>o.value===chosenProfile.id)){select.value=chosenProfile.id;select.dispatchEvent(new Event("change",{bubbles:true}));}
+  }
+ }
  root.addEventListener("change",e=>{
   if(e.target.matches("[data-bmstype]")){syncRows();invalidate();renderDiagram();}
   if(e.target.id==="bmMaterial")invalidate();
