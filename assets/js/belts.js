@@ -1,6 +1,6 @@
 import {calculateVBeltDrive,centerDistanceFromBeltLength} from './belts.mjs';
 import {getVBeltProfiles,getVBeltSeries,getVBeltMinimumSheave,getVerifiedVBeltProducts} from './belts-catalog.mjs';
-import {publishEngineeringLink} from './engineering-links.mjs';
+import {publishEngineeringLink,invalidateEngineeringLink} from './engineering-links.mjs';
 import {selectedCommercialComponent} from './component-catalogs.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountBelts(root,notify=()=>{}){
@@ -107,6 +107,10 @@ export function mountBelts(root,notify=()=>{}){
  function setMode(next){mode=next;$('#beltGuided').classList.toggle('active',mode==='guided');$('#beltAdvanced').classList.toggle('active',mode==='advanced');$('#beltAdvancedFields').hidden=mode!=='advanced';}
  $('#beltGuided').addEventListener('click',()=>setMode('guided'),{signal});
  $('#beltAdvanced').addEventListener('click',()=>setMode('advanced'),{signal});
+ // No reutilizar un resultado de transmisión después de cambiar sus entradas.
+ const invalidateTransferOnChange=e=>{if(e.target.matches('input,select')){invalidateEngineeringLink('belt-load');$('#btSendShaft')?.remove();}};
+ root.addEventListener('input',invalidateTransferOnChange,{signal});
+ root.addEventListener('change',invalidateTransferOnChange,{signal});
  $('#beltCalculate').addEventListener('click',()=>{
   try{
    const serviceFactor=mode==='guided'?Number($('#btDuty').value):Number($('#btService').value);
