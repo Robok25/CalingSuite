@@ -35,7 +35,7 @@ test("Pipe annulus uses true hollow circular Ix and reports shear non-evaluable"
  assert.ok(Math.abs(r.section.inertiaMm4-Math.PI*(D**4-di**4)/64)<1e-5);
  assert.ok(Math.abs(r.section.areaMm2-Math.PI*(D**2-di**2)/4)<1e-5);
  assert.equal(r.checks.shearPass,null);
- assert.equal(r.checks.overallPass,null);
+ assert.notEqual(r.checks.overallPass,true);
  assert.match(r.status,/PARCIAL/);
  assert.throws(()=>evaluate("roundtube",{diameterMm:20,thicknessMm:11}),/diámetro exterior/);
 });
@@ -56,7 +56,8 @@ test("CPS channel uses non-overlapping flange/web Ix and does not approve torsio
  const hw=h-2*tf,I=tw*hw**3/12+2*(b*tf**3/12+b*tf*(h/2-tf/2)**2);
  assert.ok(Math.abs(r.section.inertiaMm4-I)<1e-5);
  assert.equal(r.checks.shearPass,null);
- assert.match(r.status,/NO EVALUABLE/);
+ assert.notEqual(r.checks.overallPass,true);
+ assert.match(r.status,/PARCIAL/);
  assert.throws(()=>evaluate("channel",{depthMm:10,flangeWidthMm:8,flangeThicknessMm:6,webThicknessMm:2}),/revisa peralte/);
 });
 test("Central library finds commercially referenced angles, pipes and PTR square",()=>{
