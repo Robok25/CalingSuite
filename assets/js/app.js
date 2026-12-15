@@ -103,3 +103,4 @@ document.addEventListener('pointerup',selectNumericValue);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')sidebar.classList.remove('open')});
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 dashboard();
+window.__calingsuiteReady=true;
