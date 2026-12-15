@@ -213,7 +213,14 @@ try{
   await open("materials");await select("mtComponentCategory","bearings");await fill("mtComponentSearch","6205");
   await has("mtComponentDetail",/6205/);await has("mtComponentSource",/SKF|FAG|NTN/);
   await click("mtComponentOpen");assert.equal(await page.locator("#brCatalog").count(),1);
+  assert.equal(await value("brCatalog"),"SKF-6205");
   await select("brBoreFilter","25");assert.ok((await page.locator("#brCatalog option").allTextContents()).every((text,i)=>i===0||text.includes("25×")));
+ });
+ await check("Catálogo central → referencia preseleccionada en la calculadora",async()=>{
+  for(const [category,query,field,expected] of [["chains","RS08B","chModel","RS08B"],["belts","A51","btProduct","A51"],["profiles","W12X26","bmProfile","W12X26"],["welds","E70XX","wdElectrode","e70"]]){
+   await open("materials");await select("mtComponentCategory",category);await fill("mtComponentSearch",query);await click("mtComponentOpen");
+   assert.equal(await value(field),expected,category+" transfiere selección sin cambiar geometría o capacidades admisibles");
+  }
  });
  await check("01 → 02 · reacción calculada, confirmación necesaria y unidades",async()=>{
   await open("shaft");await click("runShaft");await click("shaftSendBearings");
