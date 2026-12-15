@@ -25,3 +25,14 @@ export function findCommercialComponents({category="",query=""}={}){
  const q=String(query).trim().toLocaleLowerCase("es");
  return commercialComponentCatalog.filter(m=>(!category||m.category===category)&&(!q||[m.label,m.description,m.sourceName].join(" ").toLocaleLowerCase("es").includes(q)));
 }
+
+let selectedCommercialId=null;
+export function chooseCommercialComponent(id){
+ const item=commercialComponentCatalog.find(m=>m.id===id);
+ if(!item)throw Error("Referencia comercial no registrada.");
+ selectedCommercialId=id;return {...item};
+}
+export function selectedCommercialComponent(category){
+ const item=commercialComponentCatalog.find(m=>m.id===selectedCommercialId);
+ return item&&(!category||item.category===category)?{...item}:null;
+}
