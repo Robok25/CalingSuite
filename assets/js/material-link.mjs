@@ -42,6 +42,29 @@ export function sharedSelectionFor(onlyStructural=false){
  if(onlyStructural&&!isStructuralCatalogMaterial(active))return null;
  return linkedPrefix+active.id;
 }
+// Contrato explícito: no transferir propiedades genéricas a modelos que requieren
+// datos de tratamiento, fatiga, aporte o catálogos de fabricante.
+export const materialModuleCoverage=Object.freeze([
+ {id:"01",module:"Ejes",status:"linked",properties:["E","Fy"]},
+ {id:"02",module:"Rodamientos",status:"specialized",reason:"Capacidades dinámicas y estáticas, factores y vida de catálogo ISO 281."},
+ {id:"03",module:"Tornillería y uniones",status:"specialized",reason:"Clase resistente, Sp, Rp0.2, precarga y propiedades de la unión."},
+ {id:"04",module:"Engranes",status:"specialized",reason:"Resistencia a flexión/contacto, tratamiento y factores AGMA."},
+ {id:"05",module:"Cadenas",status:"specialized",reason:"Potencia admisible y condiciones de servicio del fabricante."},
+ {id:"06",module:"Bandas y poleas",status:"specialized",reason:"Potencia admisible, factores y geometría de catálogo."},
+ {id:"07",module:"Resortes",status:"specialized",reason:"Resistencia del alambre por diámetro, fatiga, temperatura y tratamiento."},
+ {id:"08",module:"Vigas",status:"linked",properties:["E","Fy"]},
+ {id:"09",module:"Soldaduras",status:"specialized",reason:"Clasificación del aporte, proceso, metal base y detalle de unión."},
+ {id:"10",module:"Mecanismos",status:"not-applicable",reason:"La cinemática actual no requiere propiedades mecánicas de material."},
+ {id:"11",module:"Columnas",status:"structural-only",properties:["E","Fy"],reason:"AISC E3: solo A36, A572 Gr.50 y A992."},
+ {id:"12",module:"Placas",status:"linked",properties:["E","Fy","nu"]},
+ {id:"13",module:"Materiales",status:"source",properties:["E","Fy","Fu","nu","rho","alpha"]}
+]);
+export function materialCompatibility(id,item){
+ const entry=materialModuleCoverage.find(x=>x.id===String(id).padStart(2,"0"));
+ if(!entry)return {status:"unknown",allowed:false,properties:[],reason:"Módulo no registrado."};
+ const allowed=entry.status==="linked"||(entry.status==="structural-only"&&isStructuralCatalogMaterial(item));
+ return {status:entry.status,allowed,properties:allowed?[...entry.properties]:[],reason:allowed?"Transferencia de referencia; confirmar ficha, condición y estados límite.":entry.reason||"No se publica automáticamente."};
+}
 export function linkedTrace(m){
  if(!m)return "";
  return "Biblioteca central · "+m.name+" · "+(m.kind||"Referencia")+" · "+(m.sourceName||"Fuente por confirmar")+". Verifica ficha, condición y dimensiones reales.";
