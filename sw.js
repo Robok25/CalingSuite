@@ -1,1 +1,49 @@
-const CACHE='calingsuite-v156';const CORE=['./','./index.html','./manifest.webmanifest','./assets/icon.svg','./assets/css/styles.css','./assets/css/chains.css','./assets/css/belts.css','./assets/css/springs.css','./assets/css/beams.css','./assets/js/app.js','./assets/js/data.js','./assets/js/shaft.js','./assets/js/bearings.js','./assets/js/bearing-guided.mjs','./assets/js/bearing-duty.mjs','./assets/js/fasteners.js','./assets/js/bolt-group.mjs','./assets/js/fastener-joint.js','./assets/js/fastener-stiffness.mjs','./assets/js/bearing-catalog.js','./assets/js/gears.js','./assets/js/chains.js','./assets/js/chains.mjs','./assets/js/chains-catalog.mjs','./assets/js/belts.js','./assets/js/belts.mjs','./assets/js/belts-catalog.mjs','./assets/js/springs.js','./assets/js/springs.mjs','./assets/js/beams.js','./assets/js/beams.mjs','./assets/js/beams-catalog.mjs','./assets/js/welds.js','./assets/js/welds.mjs','./assets/js/mechanisms.js','./assets/js/mechanisms.mjs','./assets/js/mechanisms-hub.js','./assets/js/fourbar.js','./assets/js/fourbar.mjs','./assets/js/columns.js','./assets/js/columns.mjs','./assets/js/plates.js','./assets/js/plates.mjs','./assets/js/materials.js','./assets/js/materials.mjs','./assets/js/material-link.mjs','./assets/js/gear-guided.mjs','./assets/js/gears.mjs','./assets/js/gear-materials.js','./assets/js/field-help.js','./assets/js/technical-visuals.js'];self.addEventListener('install',event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));self.addEventListener('activate',event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;event.respondWith(caches.match(event.request).then(cached=>cached||fetch(event.request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(event.request,copy))}return response}).catch(()=>caches.match('./index.html'))))});
+// CalingSuite PWA · v157
+// La navegación y los módulos JS usan red primero para evitar mezclas de versiones.
+// El modo offline usa únicamente copias válidas del recurso solicitado, nunca HTML como JS.
+const CACHE="calingsuite-v157";
+const CORE=["./","./index.html","./manifest.webmanifest","./assets/icon.svg","./assets/css/styles.css","./assets/css/chains.css","./assets/css/belts.css","./assets/css/springs.css","./assets/css/beams.css","./assets/js/app.js","./assets/js/data.js","./assets/js/shaft.js","./assets/js/bearings.js","./assets/js/bearing-guided.mjs","./assets/js/bearing-duty.mjs","./assets/js/fasteners.js","./assets/js/bolt-group.mjs","./assets/js/fastener-joint.js","./assets/js/fastener-stiffness.mjs","./assets/js/bearing-catalog.js","./assets/js/gears.js","./assets/js/chains.js","./assets/js/chains.mjs","./assets/js/chains-catalog.mjs","./assets/js/belts.js","./assets/js/belts.mjs","./assets/js/belts-catalog.mjs","./assets/js/springs.js","./assets/js/springs.mjs","./assets/js/beams.js","./assets/js/beams.mjs","./assets/js/beams-catalog.mjs","./assets/js/welds.js","./assets/js/welds.mjs","./assets/js/mechanisms.js","./assets/js/mechanisms.mjs","./assets/js/mechanisms-hub.js","./assets/js/fourbar.js","./assets/js/fourbar.mjs","./assets/js/columns.js","./assets/js/columns.mjs","./assets/js/plates.js","./assets/js/plates.mjs","./assets/js/materials.js","./assets/js/materials.mjs","./assets/js/material-link.mjs","./assets/js/gear-guided.mjs","./assets/js/gears.mjs","./assets/js/gear-materials.js","./assets/js/field-help.js","./assets/js/technical-visuals.js"];
+self.addEventListener("install",event=>event.waitUntil((async()=>{
+ const cache=await caches.open(CACHE);
+ // Un recurso temporalmente inaccesible no debe impedir instalar una nueva versión.
+ await Promise.allSettled(CORE.map(async path=>{
+  const response=await fetch(new Request(path,{cache:"reload"}));
+  if(response.ok&&response.type!=="opaque")await cache.put(path,response);
+ }));
+ await self.skipWaiting();
+})()));
+self.addEventListener("activate",event=>event.waitUntil((async()=>{
+ const keys=await caches.keys();
+ await Promise.all(keys.filter(k=>k.startsWith("calingsuite-v")&&k!==CACHE).map(k=>caches.delete(k)));
+ await self.clients.claim();
+})()));
+self.addEventListener("message",event=>{
+ if(event.data?.type==="SKIP_WAITING")self.skipWaiting();
+});
+self.addEventListener("fetch",event=>{
+ const request=event.request;
+ if(request.method!=="GET"||new URL(request.url).origin!==self.location.origin)return;
+ event.respondWith((async()=>{
+  const cache=await caches.open(CACHE);
+  const isNavigate=request.mode==="navigate";
+  const cached=await cache.match(request);
+  try{
+   const response=await fetch(request);
+   if(response.ok){
+    // Cachea solo respuestas válidas; GitHub Pages usa rutas sin query para los assets.
+    event.waitUntil(cache.put(request,response.clone()).catch(()=>{}));
+    return response;
+   }
+   if(cached)return cached;
+   return response;
+  }catch{
+   if(cached)return cached;
+   if(isNavigate){
+    const fallback=await cache.match("./index.html")||await cache.match("./");
+    if(fallback)return fallback;
+   }
+   // Un módulo JS offline sin caché debe fallar explícitamente.
+   return new Response("Recurso no disponible sin conexión.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});
+  }
+ })());
+});
