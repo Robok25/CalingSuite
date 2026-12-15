@@ -43,3 +43,13 @@ export function componentSortKey(item){
  return [3,kind,item.label];
 }
 export function sortedCommercialEntries(items){return [...items].sort((a,b)=>{const x=componentSortKey(a),y=componentSortKey(b);return x[0]-y[0]||(Number.isFinite(x[1])&&Number.isFinite(y[1])?x[1]-y[1]:0)||catalogNaturalCompare(String(x[2]),String(y[2]));});}
+
+export const normalizeCatalogSearch=value=>String(value??"").toLocaleLowerCase("es").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/\s*[×x]\s*/g,"x").replace(/½/g,"1/2").replace(/¼/g,"1/4").replace(/¾/g,"3/4").replace(/\s+/g," ").trim();
+export function organizedSelectOptions(select,{firstValues=[]}={}){
+ if(!select)return;
+ const current=select.value;
+ const options=[...select.options],keep=options.filter(o=>firstValues.includes(o.value)),remaining=options.filter(o=>!firstValues.includes(o.value));
+ remaining.sort((a,b)=>catalogNaturalCompare(a.textContent,b.textContent));
+ for(const option of [...keep,...remaining])select.append(option);
+ if(options.some(o=>o.value===current))select.value=current;
+}
