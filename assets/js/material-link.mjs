@@ -6,6 +6,7 @@ export const linkedPrefix="lib:";
 export const materialInputNumber=(value,places=6)=>Number.isFinite(Number(value))?String(Number(Number(value).toFixed(places))):"";
 const structuralIds=new Set(["a36","a572","a992"]);
 export function isStructuralCatalogMaterial(m){return !!m&&structuralIds.has(m.id);}
+export function isTransferableMaterial(m){return !!m && m.family!=="Polímeros de ingeniería" && !m.polymer;}
 export function getSharedMaterial(){return active?{...active}:null;}
 export function setSharedMaterial(item){
  const m=validateMaterial(item);
@@ -17,10 +18,10 @@ export function linkedMaterial(value){
  if(!String(value).startsWith(linkedPrefix))return null;
  const id=String(value).slice(linkedPrefix.length);
  if(id==="custom")return active?.id==="custom"?getSharedMaterial():null;
- return materialCatalog.find(m=>m.id===id)||null;
+ return materialCatalog.find(m=>m.id===id && isTransferableMaterial(m))||null;
 }
 export function linkableOptions(onlyStructural=false){
- const items=onlyStructural?materialCatalog.filter(isStructuralCatalogMaterial):materialCatalog;
+ const items=onlyStructural?materialCatalog.filter(isStructuralCatalogMaterial):materialCatalog.filter(isTransferableMaterial);
  const names=items.map(m=>({value:linkedPrefix+m.id,name:m.name,source:m.sourceName}));
  if(!onlyStructural&&active?.id==="custom")names.push({value:linkedPrefix+"custom",name:active.name,source:active.sourceName});
  return names;
@@ -38,7 +39,7 @@ export function addLibraryOptions(select,{onlyStructural=false}={}){
  select.append(group);
 }
 export function sharedSelectionFor(onlyStructural=false){
- if(!active)return null;
+ if(!active||!isTransferableMaterial(active))return null;
  if(onlyStructural&&!isStructuralCatalogMaterial(active))return null;
  return linkedPrefix+active.id;
 }
@@ -62,8 +63,8 @@ export const materialModuleCoverage=Object.freeze([
 export function materialCompatibility(id,item){
  const entry=materialModuleCoverage.find(x=>x.id===String(id).padStart(2,"0"));
  if(!entry)return {status:"unknown",allowed:false,properties:[],reason:"Módulo no registrado."};
- const allowed=entry.status==="linked"||(entry.status==="structural-only"&&isStructuralCatalogMaterial(item));
- return {status:entry.status,allowed,properties:allowed?[...entry.properties]:[],reason:allowed?"Transferencia de referencia; confirmar ficha, condición y estados límite.":entry.reason||"No se publica automáticamente."};
+ const allowed=(entry.status==="linked"&&isTransferableMaterial(item))||(entry.status==="structural-only"&&isStructuralCatalogMaterial(item));
+ return {status:entry.status,allowed,properties:allowed?[...entry.properties]:[],reason:allowed?"Transferencia de referencia; confirmar ficha, condición y estados límite.":item?.polymer?"Los polímeros requieren verificaciones viscoelásticas, fluencia lenta, humedad y temperatura; no están habilitados en los modelos metálicos.":entry.reason||"No se publica automáticamente."};
 }
 export function linkedTrace(m){
  if(!m)return "";
