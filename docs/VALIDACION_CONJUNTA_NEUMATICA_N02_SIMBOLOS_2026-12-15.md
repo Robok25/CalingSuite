@@ -1,6 +1,6 @@
 # CalingSuite · N02 · Símbolo neumático 5/2 y validación conjunta
 
-**15 de diciembre de 2026 · Pendiente de aceptación del usuario.**
+**15 de diciembre de 2026 · Pruebas de simbología y cálculos N02 aceptadas por el usuario.**
 
 ## Cambio visual
 
@@ -85,4 +85,10 @@ Entrar a **Avanzado**. La herramienta de **Estabilidad del vástago** se muestra
 - `tests/pneumatic-valve.test.mjs`: regresiones numéricas originales.
 - PWA caché: **v167**.
 
-**Estado de aceptación:** pendiente de resultados reales y confirmación del usuario.
+**Estado de aceptación:** el usuario confirmó expresamente que las pruebas de simbología y los resultados de N02 son correctos. La nueva mejora de navegación directa y permanencia visible de los datos importados requiere una comprobación de interfaz por separado, sin alterar la aceptación de los cálculos previamente contrastados.
+
+## Mejora posterior · datos visibles y navegación cruzada
+- En N01, junto a **Enviar datos a N02**, se ofrece **Ir a N02 · Caudal y válvulas**. Tras enviar, permanecen visibles D, d, carrera, presión y confirmación del destino.
+- En N02, junto a **Importar cilindro desde N01**, se ofrece **Ir a N01 · Cilindros**. El resumen de valores importados se mantiene, indicando origen y unidades; el mensaje de confirmación aparece junto al botón en vez de reemplazar los valores.
+- Ambos módulos conservan sus entradas al navegar de uno a otro durante la sesión actual. Los resultados se recalculan al reabrir, y la transferencia sigue siendo opcional y explícita.
+- La nueva interfaz debe comprobarse en navegador, pero no cambia las ecuaciones neumáticas.
