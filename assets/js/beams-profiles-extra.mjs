@@ -50,6 +50,17 @@ export const angleProfiles=[
  label:"Ángulo L "+size+" × "+size+" × "+t+" in · "+inch(a)+" × "+inch(a)+" × "+inch(t)+" mm",
  widthMm:inch(a),depthMm:inch(a),thicknessMm:inch(t),massKgPerM:mass,
  sourceUrl:extendedSource.anglesChannels,sourceLabel:"Metric · ángulo comercial · lados iguales",family:"equal-angle"
+ })),
+ ...[
+ ["3x2",3,2,4.76,4.57],["3x2",3,2,6.35,6.70],
+ ["4x3",4,3,6.35,8.63],["4x3",4,3,7.90,10.70],
+ ["6x4",6,4,9.53,18.30],["6x4",6,4,12.70,24.11]
+ ].map(([size,h,b,t,mass])=>({
+ id:"MX-L-UNEQUAL-"+size+"-T"+Math.round(t*100),
+ label:"Ángulo L desigual · "+size+" in · "+inch(h)+" × "+inch(b)+" × "+t+" mm",
+ widthMm:inch(b),depthMm:inch(h),thicknessMm:t,massKgPerM:mass,
+ sourceUrl:"https://aceromex.com/productos/angulo/angulos-lados-desiguales/",
+ sourceLabel:"Aceromex · ángulo lados desiguales",family:"unequal-angle"
  }))
 ];
 export const channelProfiles=[
