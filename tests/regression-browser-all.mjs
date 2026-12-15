@@ -407,6 +407,8 @@ try{
   assert.equal(await value("pdCount"),"2");assert.equal(await value("pdSim"),"1");
   await click("pdCalculate");
   await has("pdResult",/Caudal pico conjunto/);
+  await has("pdResult",/Consumo promedio total/);
+  await has("pdResult",/Caída de presión calculada/);
   await has("pdResult",/Validación FRL/);
   await fill("pdSim","3");await click("pdCalculate");
   await has("pdError",/no pueden superar el total/);
