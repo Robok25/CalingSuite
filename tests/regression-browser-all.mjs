@@ -267,6 +267,19 @@ try{
    assert.equal(await value(field),expected,category+" transfiere selección sin cambiar geometría o capacidades admisibles");
   }
  });
+ await check("Transferencias · origen y destino visibles sin datos",async()=>{
+  await open("shaft");
+  await has("shEngineeringTransfer",/05 · Cadenas \/ 06 · Bandas/);
+  await has("shEngineeringTransfer",/01 · Ejes/);
+  await has("shEngineeringTransfer",/SIN DATOS RECIBIDOS/);
+  assert.equal(await page.locator("#shImportDrive").isDisabled(),true);
+  const fullWidth=await page.evaluate(()=>{const node=document.querySelector("#shEngineeringTransfer"),grid=node.parentElement;const a=node.getBoundingClientRect(),b=grid.getBoundingClientRect();return{left:a.left,right:a.right,parentLeft:b.left,parentRight:b.right};});
+  assert.ok(fullWidth.left<=fullWidth.parentLeft+3&&fullWidth.right>=fullWidth.parentRight-3,"La transferencia ocupa el ancho completo del grid de Ejes");
+  await open("bearings");
+  await has("brEngineeringTransfer",/01 · Ejes/);
+  await has("brEngineeringTransfer",/SIN DATOS RECIBIDOS/);
+  assert.equal(await page.locator("#brImportFromShaft").isDisabled(),true);
+ });
  await check("01 → 02 · reacción calculada, confirmación necesaria y unidades",async()=>{
   await open("shaft");await click("runShaft");await click("shaftSendBearings");
   await open("bearings");assert.ok(await page.locator("#brImportSupport option").count()>=2);
@@ -286,6 +299,7 @@ try{
  await check("06 → 01 · banda ideal con advertencia de reacción radial incompleta",async()=>{
   await open("belts");await click("beltCalculate");await click("btSendShaft");
   await open("shaft");await has("shIncomingTransfer",/NO equivale a carga radial total/);
+  await has("shEngineeringTransfer",/DATOS RECIBIDOS · 06 · Bandas/);
   await select("shIncomingAxis","z");await click("shImportDrive");
   assert.ok(Number(await page.locator('[data-load="1"][data-key="fz"]').inputValue())<0);
  });
