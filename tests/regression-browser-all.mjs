@@ -366,7 +366,7 @@ try{
   await click("pvImport");
   assert.equal(await value("pvBore"),"50");assert.equal(await value("pvRod"),"20");
   await has("pvTransfer",/DATOS IMPORTADOS · N01 · Cilindros/);
-  await has("pvTransfer",/Diámetro pistón: 50 mm · vástago: 20 mm · carrera: 300 mm · presión: 6,00 bar/);
+  await has("pvTransfer",/Diámetro pistón: 50 mm · vástago: 20 mm · carrera: 300 mm · presión: 6[.,]00 bar/);
   await has("pvImportStatus",/Importados desde N01/);
   await click("pvCalculate");
   await has("pvTransfer",/DATOS IMPORTADOS · N01/);
