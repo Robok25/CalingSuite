@@ -141,7 +141,8 @@ export function analyzeBeam(input){
  if(["roundtube","angle","channel"].includes(section.type))warnings.push("Geometría idealizada sin radios ni tolerancias: área, Ix y Sx no son valores certificados por fabricante.");
  if(["angle","channel"].includes(section.type))warnings.push("En perfiles abiertos el modelo de flexión en un solo plano no considera excentricidad del centro de cortante, torsión, acoplamiento flexión-torsión ni pandeo lateral; se requiere verificación de la orientación real.");
  if(section.type==="roundtube")warnings.push("Tubería por cédula con diámetro y espesor nominal: confirmar espesor mínimo, tolerancias, especificación del material y condiciones de suministro.");
- if(section.type==="custom"&&section.source!=="AISC Shapes Database v16.0")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
+ if(section.type==="custom"&&String(section.source).includes("Beamchart"))warnings.push("Perfil W de tabla secundaria de referencia: confirmar Ix, Sx, área, masa y límites de aplicación con AISC v16.0 o ficha oficial; el área derivada de la masa es estimada.");
+ else if(section.type==="custom"&&section.source!=="AISC Shapes Database v16.0")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
  return {
   section,geometry:{lengthMm:L,elasticModulusMPa:E,yieldStrengthMPa:Sy,targetSafetyFactor:FS,deflectionLimit:limit,allowableDeflectionMm},
   reactions,diagram,deflection,loads:{pointCount:pointLoads.length,distributedCount:distributedLoads.length,totalAppliedN:totalApplied,totalReactionN:totalReaction,equilibriumErrorN:totalReaction-totalApplied},
