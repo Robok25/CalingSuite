@@ -441,6 +441,49 @@ try{
   await page.locator("#pnOpenDistribution").click();
   await has("pdTransfer",/DATOS IMPORTADOS · N02/);
  });
+ await check("Neumática N03 → N04 · demanda, depósito y seguridad preliminar",async()=>{
+  moduleName="pneumatic-storage";
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenDistribution").click();
+  await fill("pdPeak","318.02");await fill("pdAverage","75.02");
+  await fill("pdCount","2");await fill("pdSim","1");
+  await fill("pdTube","10");await fill("pdPressure","6");
+  await click("pdCalculate");
+  await has("pdResult",/VERIFICACIÓN PARCIAL · TUBERÍA PRELIMINAR/);
+  await click("pdSendN04");
+  await has("pdSendN04Status",/DATOS ENVIADOS A N04/);
+  await click("pdGoN04");
+  await has("psTransfer",/DATOS DISPONIBLES · N03/);
+  await click("psImport");
+  await has("psTransfer",/DATOS IMPORTADOS · N03/);
+  await has("psImportStatus",/Importados desde N03/);
+  for(const id of ["psPeak","psAverage","psRequired","psAtmos","psLoss"]){
+    const value=await page.locator("#"+id).inputValue();
+    assert.match(value,/^-?\d+(?:\.\d{1,4})?$/,"Máximo 4 decimales en "+id);
+  }
+  await click("psCalculate");
+  await has("psResult",/VERIFICACIÓN PARCIAL · RESERVA PRELIMINAR/);
+  await has("psResult",/NO EVALUABLE · REQUIERE EQUIPO CERTIFICADO/);
+  await fill("psVolume","20");await click("psCalculate");
+  await has("psResult",/NO CUMPLE · CONDICIONES OPERATIVAS/);
+  await fill("psVolume","100");
+  await fill("psLow","8");await click("psCalculate");
+  await has("psError",/alta debe superar a la baja/);
+  await fill("psLow","6.5");await click("psCalculate");
+  await has("psResult",/VERIFICACIÓN PARCIAL/);
+  await click("psAdvanced");
+  assert.equal(await page.locator("#psAdvancedReceiver").isVisible(),true);
+  await fill("psReceiverRating","7");await click("psCalculate");
+  await has("psResult",/NO CUMPLE · CONDICIONES OPERATIVAS/);
+  await fill("psReceiverRating","10");await click("psCalculate");
+  await has("psResult",/NO EVALUABLE · REQUIERE EQUIPO CERTIFICADO/);
+  await click("psGoN03");
+  await has("pdResult",/Caudal pico conjunto/);
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenStorage").click();
+  await has("psTransfer",/DATOS IMPORTADOS · N03/);
+  assert.equal(await page.locator("#psVolume").inputValue(),"100");
+ });
  assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
  console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
 }finally{await browser.close();}
