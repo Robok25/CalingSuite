@@ -80,7 +80,7 @@ test("E04: VFD and soft-start are not guessed or approved",()=>{
  assert.equal(r.checks.accelerationVerified,false);}
 });
 test("E04: invalid parameter and impossible voltage dip rejected",()=>{
- for(const d of [{ratedCurrentA:0},{startCurrentMultiplier:.3},{starter:"invalid"},{startingTorqueFactor:0},{voltageDipPct:100},{loadStartingTorqueNm:-1}])
+ for(const d of [{ratedCurrentA:0},{startCurrentMultiplier:.3},{starter:"invalid"},{startTorqueFactor:0},{voltageDipPct:100},{loadStartingTorqueNm:-1}])
  assert.throws(()=>start({...m,...d}),JSON.stringify(d));
 });
 const t={phase:"three",ratedKva:75,primaryV:13200,secondaryV:220,loadKva:50,efficiencyPct:97,powerFactor:.9,impedancePct:5};
