@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {publishEngineeringLink,getEngineeringLink,prepareBearingFromShaft,prepareShaftFromTransmission} from "../assets/js/engineering-links.mjs";
+import {publishEngineeringLink,getEngineeringLink,invalidateEngineeringLink,prepareBearingFromShaft,prepareShaftFromTransmission} from "../assets/js/engineering-links.mjs";
 test("shaft to bearing uses vector magnitude of signed plane reactions, never negative radial load",()=>{
  const out=publishEngineeringLink({kind:"shaft-reactions",reactions:[{xMm:0,fyN:-300,fzN:400,type:"simple"},{xMm:1000,fyN:300,fzN:-400,type:"simple"}]});
  assert.equal(out.kind,"shaft-reactions");assert.equal(out.reactions[0].frN,500);assert.equal(prepareBearingFromShaft(out,0).frN,500);
@@ -26,4 +26,15 @@ test("belt tangential load is never misrepresented as whole shaft bearing load",
  assert.throws(()=>publishEngineeringLink({...r,forceN:0}),/mayor que cero/);
  assert.throws(()=>publishEngineeringLink({...r,rpm:""}),/número finito/);
  assert.throws(()=>publishEngineeringLink({kind:"unknown"}),/incompatible/);
+});
+
+test("shaft bearing transfer preserves bore dimension and refuses ideal fixed supports",()=>{
+ const r=publishEngineeringLink({kind:"shaft-reactions",diameterMm:30,reactions:[{xMm:0,fyN:250,fzN:0,type:"simple"},{xMm:1000,fyN:0,fzN:250,type:"fixed"}]});
+ assert.equal(prepareBearingFromShaft(r,0).diameterMm,30);
+ assert.throws(()=>prepareBearingFromShaft(r,1),/empotramiento/);
+ assert.equal(invalidateEngineeringLink("belt-load"),false);
+ assert.ok(getEngineeringLink());
+ assert.equal(invalidateEngineeringLink("shaft-reactions"),true);
+ assert.equal(getEngineeringLink(),null);
+ assert.throws(()=>publishEngineeringLink({kind:"shaft-reactions",diameterMm:-1,reactions:[{xMm:0,fyN:250,fzN:0}]}),/mayor que cero/);
 });
