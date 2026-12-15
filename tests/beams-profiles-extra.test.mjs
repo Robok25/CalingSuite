@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {analyzeBeam} from "../assets/js/beams.mjs";
-import {extraPTRProfiles,angleProfiles,channelProfiles,roundPipeProfiles,extendedSource} from "../assets/js/beams-profiles-extra.mjs";
+import {extraPTRProfiles,angleProfiles,channelProfiles,roundPipeProfiles,flatBarProfiles,extraAiscWProfiles,extendedSource} from "../assets/js/beams-profiles-extra.mjs";
+import {allAiscWProfiles,aiscWProfiles} from "../assets/js/beams-catalog.mjs";
 import {commercialComponentCatalog,findCommercialComponents} from "../assets/js/component-catalogs.mjs";
 const base={lengthMm:3000,elasticModulusMPa:200000,yieldStrengthMPa:250,targetSafetyFactor:1.5,deflectionLimit:360,supports:[{x:0,type:"simple"},{x:3000,type:"simple"}],pointLoads:[{x:1500,forceKN:5}],distributedLoads:[]};
 const evaluate=(type,p)=>analyzeBeam({...base,section:{type,...p}});
@@ -67,4 +68,17 @@ test("Central library finds commercially referenced angles, pipes and PTR square
   assert.ok(results.every(x=>x.moduleId==="beam"));
  }
  assert.ok(commercialComponentCatalog.filter(x=>x.category==="profiles").length>80);
+});
+
+test("curated expanded W list preserves original validated AISC profiles and traceable SI quantities",()=>{
+ assert.equal(aiscWProfiles.length,3);
+ assert.ok(extraAiscWProfiles.length>=30);
+ assert.equal(allAiscWProfiles.length,aiscWProfiles.length+extraAiscWProfiles.length);
+ assert.equal(new Set(allAiscWProfiles.map(x=>x.id)).size,allAiscWProfiles.length);
+ for(const p of allAiscWProfiles){assert.ok(p.depthMm>0&&p.inertiaXmm4>0&&p.sectionModulusXmm3>0&&p.massKgPerM>0&&p.areaMm2>0);assert.ok(p.sourceUrl.startsWith("https://"));}
+ for(const p of extraAiscWProfiles){assert.equal(p.areaEstimated,true);assert.ok(p.sourceLabel.includes("verificar"));}
+ assert.ok(flatBarProfiles.length>=12);
+ for(const p of flatBarProfiles){assert.ok(p.widthMm>0&&p.depthMm>p.widthMm);assert.ok(findCommercialComponents({category:"profiles",query:p.id}).length>=0);}
+ assert.ok(findCommercialComponents({category:"profiles",query:"W18X35"}).length>0);
+ assert.ok(findCommercialComponents({category:"profiles",query:"Solera"}).length>=12);
 });
