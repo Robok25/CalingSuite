@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import {materialCatalog,materialMetrics,compareMaterials,validateMaterial,materialUnits,exportMaterialRecord} from "../assets/js/materials.mjs";
 const near=(a,b,eps=1e-9)=>assert.ok(Math.abs(a-b)<=eps*Math.max(1,Math.abs(b)),`Esperado ${b}; recibido ${a}`);
 const find=id=>materialCatalog.find(m=>m.id===id);
-test("six distinct traceable catalog records and complete canonical SI properties",()=>{
- assert.equal(materialCatalog.length,6);
+test("structural references and polymer technical datasheets have complete SI comparison properties",()=>{
+ assert.equal(materialCatalog.length,12);
  for(const m of materialCatalog){assert.ok(m.sourceUrl.startsWith("https://"));assert.ok(m.sourceName);assert.ok(m.kind);assert.ok(m.condition);assert.ok(validateMaterial(m));}
- assert.equal(new Set(materialCatalog.map(m=>m.id)).size,6);
+ assert.equal(new Set(materialCatalog.map(m=>m.id)).size,materialCatalog.length);
 });
 test("A36 bulk and shear moduli, 1 litre mass and 30 C thermal growth",()=>{
  const r=materialMetrics(find("a36"));
