@@ -1,0 +1,63 @@
+// Prueba E2E: proyectos offline, dos especialidades, duplicado, respaldo JSON y borrado explícito.
+import {chromium} from "playwright";
+import assert from "node:assert/strict";
+const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
+const page=await browser.newPage({viewport:{width:390,height:844},acceptDownloads:true});
+const errors=[];page.on("pageerror",e=>errors.push(e.message));
+const nav=id=>page.evaluate(id=>document.querySelector('[data-nav="'+id+'"]').click(),id);
+try{
+ await page.goto("http://127.0.0.1:8765/",{waitUntil:"domcontentloaded"});
+ await nav("projects");
+ assert.match(await page.locator("#content").innerText(),/Crear un proyecto/);
+ await page.locator("#csProjectName").fill("CBM-001 · Transportador modular");
+ await page.locator("#csProjectDescription").fill("Pruebas de dimensionamiento");
+ await page.locator("#csCreateProject button[type=submit]").click();
+ assert.equal(await page.locator(".cs-project-card").count(),1);
+ assert.match(await page.locator(".cs-project-card.selected").innerText(),/CBM-001/);
+ await nav("control");
+ await page.locator('[data-control-tool="control-sequence"]').click();
+ assert.equal(await page.locator("#csProjectBar").count(),1);
+ await page.locator("#ct_sequence").fill("A+, A+, B+, B-, A-");
+ await page.locator("#ctCalculate").click();
+ assert.match(await page.locator("#ctResult").innerText(),/NO CUMPLE/);
+ await page.locator("#csSaveCalculation").click();
+ await nav("projects");
+ assert.equal(await page.locator("[data-open-record]").count(),1);
+ await page.locator("[data-open-record]").click();
+ assert.equal(await page.locator("#ct_sequence").inputValue(),"A+, A+, B+, B-, A-");
+ assert.match(await page.locator("#ctResult").innerText(),/NO CUMPLE/);
+ await nav("electrical");
+ await page.locator('[data-electrical-tool="electrical-loads"]').click();
+ await page.locator("#el_sourceKva").fill("15");
+ await page.locator("#elCalculate").click();
+ await page.locator("#csSaveCalculation").click();
+ await nav("projects");
+ assert.equal(await page.locator("[data-open-record]").count(),2);
+ const first=page.locator("[data-open-record]").first();
+ await first.click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/C01/);
+ await nav("projects");
+ await page.locator("#csDuplicateProject").click();
+ assert.equal(await page.locator(".cs-project-card").count(),2);
+ assert.equal(await page.locator("[data-open-record]").count(),2);
+ const downloadPromise=page.waitForEvent("download");
+ await page.locator("#csExportProjects").click();
+ const download=await downloadPromise;
+ assert.match(download.suggestedFilename(),/Calingsuite-proyectos.*\.json/);
+ const source=await page.evaluate(()=>JSON.parse(localStorage.getItem("calingsuite.projects.v1")));
+ assert.equal(source.projects.length,2);
+ page.once("dialog",dialog=>dialog.accept());
+ await page.locator("#csDeleteProject").click();
+ assert.equal(await page.locator(".cs-project-card").count(),1);
+ // Una recarga no debe borrar la base local.
+ await page.reload({waitUntil:"domcontentloaded"});
+ await nav("projects");
+ assert.equal(await page.locator(".cs-project-card").count(),1);
+ // Importar archivo nuevo con ID diferente desde memoria.
+ const backup=structuredClone(source);backup.projects[0].id="project_imported";backup.projects[0].name="CBM importado";
+ page.once("dialog",dialog=>dialog.accept());
+ await page.locator("#csImportProjects").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(backup))});
+ assert.equal(await page.locator(".cs-project-card").count(),3);
+ assert.deepEqual(errors,[]);
+ console.log("PASS: proyectos locales, restauración calculada C01, guardado E06, duplicación y respaldo JSON.");
+}finally{await browser.close();}
