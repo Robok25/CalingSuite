@@ -75,6 +75,32 @@ try{
     return{viewport:w,documentWidth:document.documentElement.scrollWidth,offenders};});
    if(result.documentWidth>result.viewport+3||result.offenders.length)failures.push({viewport:viewport.width,module:"pneumatic-storage",mode,...result});
   }
+  // Auditoría transversal: las seis calculadoras eléctricas en ambos niveles y cuatro tamaños.
+  await page.evaluate(()=>document.querySelector('[data-nav="electrical"]').click());
+  for(const id of ["electrical-motor","electrical-cables","electrical-protection","electrical-starting","electrical-transformer","electrical-loads"]){
+   await page.evaluate(()=>document.querySelector('[data-nav="electrical"]').click());
+   await page.locator('[data-electrical-tool="'+id+'"]').click();
+   for(const mode of ["Guiado","Avanzado"]){
+    const modeButton=page.locator('#content button').filter({hasText:new RegExp('^'+mode+'
+  await page.close();
+ }
+}finally{await browser.close();}
+if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos mecánicos, dos mecanismos y 4 neumáticos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
+)}).first();
+    if(await modeButton.count())await modeButton.click();
+    const check=await page.evaluate(()=>{
+     const root=document.querySelector("#content"),viewport=document.documentElement.clientWidth;
+     const offenders=[];
+     for(const el of root.querySelectorAll("input,select,textarea,button")){
+      if(!el.getClientRects().length||el.disabled)continue;
+      const b=el.getBoundingClientRect(),container=(el.closest(".panel")||root).getBoundingClientRect();
+      if(b.right>viewport+3||b.left<-3||(el.matches("input,select,textarea")&&(b.width<35||b.left<container.left-3||b.right>container.right+3)))offenders.push({id:el.id||el.textContent.slice(0,35),right:Math.round(b.right),left:Math.round(b.left)});
+     }
+     return {viewport,documentWidth:document.documentElement.scrollWidth,offenders};
+    });
+    if(check.documentWidth>check.viewport+3||check.offenders.length)failures.push({viewport:viewport.width,module:id,mode,...check});
+   }
+  }
   if(runtimeErrors.length)failures.push({viewport:viewport.width,errors:runtimeErrors});
   await page.close();
  }
