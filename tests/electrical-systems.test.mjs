@@ -142,4 +142,8 @@ test("E02-E06: explicit transfer is deep-cloned and preserves source IDs",()=>{
  assert.throws(()=>publishElectrical("E02",{}),/Calcula/);
  const e05=publishElectrical("E05",trans(t));
  assert.equal(e05.ratedKva,75);
+ assert.equal(e05.powerFactor,.9);
+ const e06=publishElectrical("E06",loads(l));
+ assert.equal(e06.powerFactor,.9);
+ assert.equal(e06.loadA,loads(l).metrics.designCurrentA);
 });
