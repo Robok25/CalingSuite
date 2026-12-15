@@ -116,8 +116,8 @@ try{
    await click("bmCalculate");await has("bmResult",/Inercia Ix/);
    assert.ok(Number(await value("bmSelfWeight"))>0,type+" aporta masa lineal de catálogo");
   }
-  await select("bmSection","angle");await click("bmCalculate");await has("bmResult",/CORTANTE NO EVALUABLE/);
-  await select("bmSection","roundtube");await click("bmCalculate");await has("bmResult",/CORTANTE NO EVALUABLE/);
+  await select("bmSection","angle");await click("bmCalculate");await has("bmResult",/Criterio de cortante\s+NO EVALUABLE/);
+  await select("bmSection","roundtube");await click("bmCalculate");await has("bmResult",/Criterio de cortante\s+NO EVALUABLE/);
   await select("bmSection","squaretube");
   assert.ok((await page.locator("#bmMeasure option").count())>15);
   await fill("bmMeasureSearch","4x4");
