@@ -30,6 +30,30 @@ function sectionProperties(s){
   const b=v("widthMm"),d=v("depthMm"),t=v("thicknessMm");
   if(!(b>2*t&&d>2*t&&t>0))throw new Error("El espesor del tubo debe ser positivo y menor que la mitad de cada dimensión.");
   I=(b*d**3-(b-2*t)*(d-2*t)**3)/12;S=I/(d/2);A=b*d-(b-2*t)*(d-2*t);h=d;label="Tubo rectangular idealizado";shearFactor=(b*d*d-(b-2*t)*(d-2*t)**2)/(8*I*2*t);shearMethod="Tubo rectangular idealizado · τweb,neutro ≈ VQ/(I·2t); aproximación de paredes delgadas";
+ }else if(type==="roundtube"){
+  const d=v("diameterMm"),t=v("thicknessMm");
+  if(!(d>2*t&&t>0))throw new Error("En tubo redondo el diámetro exterior debe superar dos veces el espesor.");
+  const di=d-2*t;
+  A=Math.PI*(d*d-di*di)/4;I=Math.PI*(d**4-di**4)/64;S=I/(d/2);h=d;
+  label="Tubo circular hueco · sección anular idealizada";
+  shearMethod="NO EVALUABLE · distribución transversal en tubo redondo";
+ }else if(type==="angle"){
+  const b=v("widthMm"),d=v("depthMm"),t=v("thicknessMm");
+  if(!(b>t&&d>t&&t>0))throw new Error("En ángulo L ambos lados deben superar el espesor.");
+  const a1=t*d,a2=b*t,a3=t*t,y1=d/2,y2=t/2,y3=t/2;
+  A=a1+a2-a3;
+  const yc=(a1*y1+a2*y2-a3*y3)/A;
+  I=t*d**3/12+a1*(y1-yc)**2+b*t**3/12+a2*(y2-yc)**2-t**4/12-a3*(y3-yc)**2;
+  S=I/Math.max(yc,d-yc);h=d;
+  label="Ángulo L idealizado · eje horizontal centroidal";
+  shearMethod="NO EVALUABLE · sección abierta no simétrica";
+ }else if(type==="channel"){
+  const d=v("depthMm"),b=v("flangeWidthMm"),tw=v("webThicknessMm"),tf=v("flangeThicknessMm");
+  if(!(d>2*tf&&b>tw&&tw>0&&tf>0))throw new Error("En canal U revisa peralte, alas y espesores positivos.");
+  const hw=d-2*tf;
+  A=tw*hw+2*b*tf;I=tw*hw**3/12+2*(b*tf**3/12+b*tf*(d/2-tf/2)**2);
+  S=I/(d/2);h=d;label="Canal U / CPS idealizado · sin radios ni inclinación de patines";
+  shearMethod="NO EVALUABLE · sección abierta con centro de cortante desplazado";
  }else if(type==="custom"){
   I=v("inertiaMm4");S=v("sectionModulusMm3");h=v("depthMm");A=Number.isFinite(v("areaMm2"))?v("areaMm2"):null;
   if(!(I>0&&S>0&&h>0))throw new Error("Para un perfil comercial introduce Ix, Sx y peralte positivos desde su ficha técnica.");
@@ -114,6 +138,9 @@ export function analyzeBeam(input){
  if(shearPass!==null)warnings.push("Cortante: "+section.shearMethod+". Resistencia admisible preliminar Fy/(√3·FS), no sustituta de AISC G ni revisión de pandeo/aplastamiento del alma.");
  if(section.type==="ibeam")warnings.push("La sección I idealizada no incluye radios de laminación ni detalles reales de laminado; para diseño de un perfil comercial utiliza sus propiedades tabuladas.");
  if(section.type==="tube")warnings.push("El tubo rectangular se modela con esquinas vivas; no incluye radios de conformado ni reducciones de espesor propias del perfil comercial.");
+ if(["roundtube","angle","channel"].includes(section.type))warnings.push("Geometría idealizada sin radios ni tolerancias: área, Ix y Sx no son valores certificados por fabricante.");
+ if(["angle","channel"].includes(section.type))warnings.push("En perfiles abiertos el modelo de flexión en un solo plano no considera excentricidad del centro de cortante, torsión, acoplamiento flexión-torsión ni pandeo lateral; se requiere verificación de la orientación real.");
+ if(section.type==="roundtube")warnings.push("Tubería por cédula con diámetro y espesor nominal: confirmar espesor mínimo, tolerancias, especificación del material y condiciones de suministro.");
  if(section.type==="custom"&&section.source!=="AISC Shapes Database v16.0")warnings.push("Las propiedades de sección fueron introducidas manualmente; confirma eje de flexión, unidades y referencia del perfil.");
  return {
   section,geometry:{lengthMm:L,elasticModulusMPa:E,yieldStrengthMPa:Sy,targetSafetyFactor:FS,deflectionLimit:limit,allowableDeflectionMm},
