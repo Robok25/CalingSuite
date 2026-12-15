@@ -58,7 +58,7 @@ export function mountBeams(root,notify=()=>{}){
   rectangle:{widthMm:100,depthMm:150,measureId:"100x150"},ibeam:{depthMm:200,flangeWidthMm:100,webThicknessMm:6,flangeThicknessMm:10},tube:{widthMm:50.8,depthMm:25.4,thicknessMm:1.9,measureId:"R-200-14"},
   squaretube:{widthMm:50.8,depthMm:50.8,thicknessMm:1.9,measureId:extraPTRProfiles.find(p=>p.family==="square"&&p.widthMm===50.8&&p.thicknessMm===1.9)?.id||extraPTRProfiles.find(p=>p.family==="square")?.id},
   roundtube:{diameterMm:60.33,thicknessMm:3.91,measureId:roundPipeProfiles.find(p=>p.diameterMm===60.33&&p.thicknessMm===3.91)?.id},
-  angle:{widthMm:50.8,depthMm:50.8,thicknessMm:3.18,measureId:angleProfiles.find(p=>p.widthMm===50.8&&p.thicknessMm===3.18)?.id},
+  angle:{widthMm:50.8,depthMm:50.8,thicknessMm:angleProfiles.find(p=>p.widthMm===50.8&&p.thicknessMm<3.3)?.thicknessMm||3.18,measureId:angleProfiles.find(p=>p.widthMm===50.8&&p.thicknessMm<3.3)?.id},
   channel:{depthMm:101.6,flangeWidthMm:40,webThicknessMm:5,flangeThicknessMm:8,measureId:channelProfiles.find(p=>p.depthMm===101.6)?.id},
   circle:{diameterMm:100,measureId:"100"},custom:{depthMm:200,inertiaMm4:1e7,sectionModulusMm3:1e5,areaMm2:5000,customLabel:"Perfil personalizado"},catalog:{depthMm:207,inertiaMm4:25.8e6,sectionModulusMm3:249e3,areaMm2:3390,customLabel:"W8X18",profileId:"W8X18",source:"AISC Shapes Database v16.0"}
  };
