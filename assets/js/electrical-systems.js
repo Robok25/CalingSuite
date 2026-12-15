@@ -40,6 +40,7 @@ export function mountElectricalTool(root,notify=()=>{},id="cables"){
  const setMode=value=>{adv=value;root.querySelectorAll(".el-advanced").forEach(x=>x.hidden=!value);$("#elGuided").classList.toggle("active",!value);$("#elAdvanced").classList.toggle("active",value)};
  const stale=()=>{last=null;$("#elNext").disabled=true;drafts[id]=read();$("#elError").hidden=true;$("#elResult").innerHTML='<p class="hint">DATOS MODIFICADOS · Pulsa Calcular y verificar.</p>';};
  fields.forEach(k=>$("#el_"+k).addEventListener("input",stale,{signal}));
+ root.querySelectorAll(".el-fields input").forEach(input=>input.addEventListener("focus",()=>input.select(),{signal}));
  $("#elGuided").addEventListener("click",()=>setMode(false),{signal});$("#elAdvanced").addEventListener("click",()=>setMode(true),{signal});
  if(conf.import){const refresh=()=>{const d=conf.import.data();$("#elImport").disabled=!d;$("#elTransfer").textContent=d?d.source+" · Datos disponibles para importar.":"SIN TRANSFERENCIA · Calcula y envía desde "+conf.import.from+".";};refresh();$("#elImport").addEventListener("click",()=>{const d=conf.import.data();if(!d)return;for(const [fieldKey,sourceKey] of Object.entries(conf.import.map)){if(d[sourceKey]!=null&&fields.includes(fieldKey))$("#el_"+fieldKey).value=String(d[sourceKey]);}stale();$("#elTransfer").textContent="DATOS IMPORTADOS · "+d.source;notify("Datos de "+conf.import.from+" importados. Confirma su validez.");},{signal});}
  if(conf.alternateImport){
