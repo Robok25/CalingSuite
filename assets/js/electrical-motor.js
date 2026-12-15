@@ -36,6 +36,7 @@ export function mountElectricalMotor(root,notify=()=>{}){
  $("#emGuided").addEventListener("click",()=>mode(false),{signal});$("#emAdvanced").addEventListener("click",()=>mode(true),{signal});
  const invalidate=()=>{latest=null;$("#emSendE02").disabled=true;saved=read();$("#emError").hidden=true;$("#emResults").innerHTML='<p class="hint">DATOS MODIFICADOS · Pulsa Calcular y verificar.</p>';};
  for(const k of keys)$("#em_"+k).addEventListener("input",invalidate,{signal});
+ for(const input of root.querySelectorAll(".em-fields input"))input.addEventListener("focus",()=>input.select(),{signal});
  function calculate(){
   try{
    const r=calculateThreePhaseMotor(read());
