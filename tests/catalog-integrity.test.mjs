@@ -11,6 +11,7 @@ import {materialCatalog} from "../assets/js/materials.mjs";
 import {springMaterialCatalog} from "../assets/js/springs.mjs";
 import {GEAR_MATERIALS} from "../assets/js/gear-materials.js";
 import {boltPropertyClasses} from "../assets/js/specialized-materials.mjs";
+import {metricBoltSizes} from "../assets/js/bolt-sizes.mjs";
 
 const assertUnique=(arr,key,context)=>{
  const keys=arr.map(key);
@@ -57,4 +58,6 @@ test("Material grades, bearing manufacturer variants, belt part numbers and chai
  assertUnique(getVerifiedVBeltProducts("gates","hi-power-ii","A"),m=>m.part,"bandas");
  assertUnique(Object.values(GEAR_MATERIALS),m=>m.id,"aceros para engranes");
  assertUnique(Object.keys(boltPropertyClasses),x=>x,"clases tornillo");
+ assertUnique(metricBoltSizes,m=>m[0],"diámetros métricos compartidos");
+ assert.equal(metricBoltSizes.find(x=>x[0]==="M10")[1],58);
 });
