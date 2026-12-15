@@ -1,5 +1,6 @@
 import {calculatePneumaticCylinder,pneumaticBoresMm,suggestedRodMm,pneumaticReference} from "./pneumatic-cylinder.mjs";
 import {installFieldHelp} from "./field-help.js";
+import {publishPneumaticCylinder} from "./pneumatic-valve.mjs";
 const fmt=(n,d=2)=>Number.isFinite(n)?Number(n).toLocaleString("es-MX",{maximumFractionDigits:d,minimumFractionDigits:d}):"—";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function mountPneumatics(root,notify=()=>{}){
@@ -41,7 +42,8 @@ export function mountPneumatics(root,notify=()=>{}){
   $("#pnResult").innerHTML='<div class="result-title"><span class="eyebrow">COMPROBACIÓN ESTÁTICA / CONSUMO</span><h2 class="'+flag+'">'+esc(r.status)+'</h2></div><div class="result-metrics"><div><span>Avance efectivo</span><b>'+fmt(r.forces.effectiveExtensionN,1)+' N</b></div><div><span>Retroceso efectivo</span><b>'+fmt(r.forces.effectiveRetractionN,1)+' N</b></div><div><span>Consumo por ciclo</span><b>'+fmt(r.consumption.normalVolumePerCycleL,3)+' NL</b></div><div><span>Caudal promedio</span><b>'+fmt(r.consumption.normalFlowNLMin,2)+' NL/min</b></div></div>'+
   details("Áreas y fuerza teórica",[["Área avance",fmt(r.areas.extensionMm2,2)+" mm²"],["Área retroceso",fmt(r.areas.retractionMm2,2)+" mm²"],["Fuerza ideal avance",fmt(r.forces.extensionN,1)+" N"],["Fuerza ideal retroceso",fmt(r.forces.retractionN,1)+" N"]])+
   details("Verificaciones preliminares",[["FS avance",r.checks.extensionFS===null?"NO EVALUABLE":fmt(r.checks.extensionFS,2)],["FS retroceso",r.checks.retractionFS===null?"NO EVALUABLE":fmt(r.checks.retractionFS,2)],["Caudal disponible",r.input.availableNormalFlowNLMin===null?"NO EVALUABLE":fmt(r.input.availableNormalFlowNLMin,2)+" NL/min"],["Comparación de caudal",r.checks.flowPass===null?"NO EVALUABLE":r.checks.flowPass?"CUMPLE · PROMEDIO":"NO CUMPLE · PROMEDIO"]])+
-  '<div class="chain-warnings">'+r.warnings.map(w=>'<p>• '+esc(w)+'</p>').join("")+'</div>';
+  '<div class="chain-warnings">'+r.warnings.map(w=>'<p>• '+esc(w)+'</p>').join("")+'</div><div class="panel engineering-transfer"><h3>Enviar datos a N02 · Caudal y válvulas</h3><p class="hint">Comparte D, d, carrera y presión con N02. Ahí especificas los tiempos objetivo para estimar el caudal de aire. La transferencia es opcional y no valida una válvula real.</p><button type="button" class="subtle-btn" id="pnSendToFlow">ENVIAR DATOS A N02</button></div>';
+  $('#pnSendToFlow').addEventListener('click',()=>{publishPneumaticCylinder(r);$('#pnSendToFlow').textContent='DATOS ENVIADOS · ABRE N02';notify('Datos del cilindro enviados a N02. Abre Caudal y válvulas.');},{signal});
   $("#pnError").hidden=true;notify("Cilindro calculado · verificación preliminar.");
  }catch(e){$("#pnResult").innerHTML='<p class="hint">NO EVALUABLE · corrige los datos indicados.</p>';$("#pnError").textContent=e.message;$("#pnError").hidden=false;}}
  $("#pnCalculate").addEventListener("click",run,{signal});
