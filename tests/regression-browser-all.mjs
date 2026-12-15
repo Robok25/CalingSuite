@@ -414,6 +414,12 @@ try{
   await click("pvGoN03");
   await has("pdTransfer",/DATOS DISPONIBLES · N02/);
   await click("pdImport");
+  // Valores visibles de transferencia: máximo 4 decimales sin recortar
+  // el valor interno usado por el motor de ingeniería.
+  for(const id of ["pdPeak","pdAverage","pdPressure","pdAtmos"]){
+   const input=await value(id);
+   assert.match(input,/^-?\d+(?:\.\d{1,4})?$/,"Exceso de decimales importados en "+id+": "+input);
+  }
   await has("pdTransfer",/DATOS IMPORTADOS · N02/);
   await has("pdImportedNotice",/Importados desde N02/);
   assert.equal(await value("pdCount"),"2");assert.equal(await value("pdSim"),"1");
