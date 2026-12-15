@@ -35,7 +35,7 @@ export function calculateIO(d){
  const moduleDI=integer(d.diModulePoints,"Puntos por módulo DI",1),moduleDO=integer(d.doModulePoints,"Puntos por módulo DO",1);
  const moduleAI=integer(d.aiModulePoints,"Canales por módulo AI",1),moduleAO=integer(d.aoModulePoints,"Canales por módulo AO",1);
  const modules={di:Math.ceil(slots.di/moduleDI),do:Math.ceil(slots.do/moduleDO),ai:Math.ceil(slots.ai/moduleAI),ao:Math.ceil(slots.ao/moduleAO)};
- const available=optional(d.availableModules,"Módulos disponibles");
+ const available=d.availableModules==null||d.availableModules===""?null:integer(d.availableModules,"Módulos disponibles");
  const total=Object.values(modules).reduce((a,b)=>a+b,0);
  const checks={capacity:available===null?null:total<=available,ioAssignmentVerified:null,plcElectricalCompatibility:null};
  return {input:{di,doN,ai,ao,spare,available},metrics:{digitalInputsWithReserve:slots.di,digitalOutputsWithReserve:slots.do,analogInputsWithReserve:slots.ai,analogOutputsWithReserve:slots.ao,modulesDI:modules.di,modulesDO:modules.do,modulesAI:modules.ai,modulesAO:modules.ao,totalModules:total,availableMargin:available===null?null:available-total},checks,status:status(checks),handoff:{digitalInputs:slots.di,digitalOutputs:slots.do,analogInputs:slots.ai,analogOutputs:slots.ao,totalModules:total},notes:["La reserva se redondea hacia arriba por tipo de señal; los módulos se cuentan separadamente por DI, DO, AI y AO.","No se consideran módulos mixtos ni canales compartidos, señales de seguridad, direccionamiento, memoria, CPU, buses, alimentación o tarjetas específicas.","La asignación definitiva exige lista de instrumentos y ficha de PLC."]};
@@ -80,11 +80,11 @@ export function calculatePID(d){
  return {input:{kp,ki,kd,dt,setpoint,process,previous,integral,outMin,outMax},metrics:{error,proportional:p,integralContribution:i,derivativeContribution:deriv,rawOutput:unbounded,limitedOutput:output,nextIntegral:integ},checks,status:status(checks),handoff:{setpoint,processValue:process,error,command:output,outputMin:outMin,outputMax:outMax},notes:["Forma PID paralela discreta con derivada del error; cálculo de UNA iteración sin dinámica de planta.","El término integral no aplica anti-windup; la saturación identifica una limitación, no certifica un lazo inestable.","Al importar PV desde C04, comprueba que consigna y variable medida usan las mismas unidades.","No se evalúan estabilidad, sintonización, ruido derivativo, acción directa/inversa ni tiempo real del controlador."]};
 }
 export function calculateInterlocks(d){
- const start=String(d.startRequest??"yes")==="yes",stop=String(d.stopRequest??"no")==="yes";
- const guard=String(d.guardClosed??"yes")==="yes",air=String(d.airPressureOK??"yes")==="yes",sensor=String(d.sensorReady??"yes")==="yes";
- const fault=String(d.faultPresent??"no")==="yes",reset=String(d.resetCompleted??"yes")==="yes";
- const external=String(d.externalPermit??"yes")==="yes",maintenance=String(d.maintenanceMode??"no")==="yes";
- if(!["yes","no"].includes(d.externalPermit??"yes")||!["yes","no"].includes(d.maintenanceMode??"no"))throw Error("Estado de permisivos avanzados no reconocido.");
+ const bool=(v,name,defaultValue)=>{const state=String(v??defaultValue);if(!["yes","no"].includes(state))throw Error(name+" debe ser Sí o No.");return state==="yes";};
+ const start=bool(d.startRequest,"Solicitud de marcha","yes"),stop=bool(d.stopRequest,"Paro operativo","no");
+ const guard=bool(d.guardClosed,"Estado de resguardo","yes"),air=bool(d.airPressureOK,"Presión de aire","yes"),sensor=bool(d.sensorReady,"Sensor listo","yes");
+ const fault=bool(d.faultPresent,"Fallo operativo","no"),reset=bool(d.resetCompleted,"Reset","yes");
+ const external=bool(d.externalPermit,"Permiso externo","yes"),maintenance=bool(d.maintenanceMode,"Mantenimiento","no");
  const allowed=start&&!stop&&guard&&air&&sensor&&!fault&&reset&&external&&!maintenance;
  const blocks=[!start?"Sin solicitud de marcha":null,stop?"Paro solicitado":null,!guard?"Resguardo abierto":null,!air?"Presión insuficiente":null,!sensor?"Sensor no listo":null,fault?"Fallo activo":null,!reset?"Reset pendiente":null,!external?"Permiso externo ausente":null,maintenance?"Modo de mantenimiento activo":null].filter(Boolean);
  const checks={startPermitted:allowed,guardsSatisfied:guard&&!fault,realSafetyValidation:null,safetyPerformanceLevel:null};
