@@ -1,5 +1,6 @@
 import {analyzeFilletWeld,electrodes} from "./welds.mjs";
 import {installFieldHelp} from "./field-help.js";
+import {selectedCommercialComponent} from "./component-catalogs.mjs";
 const fmt=(n,d=2)=>Number(n).toLocaleString("es-MX",{maximumFractionDigits:d,minimumFractionDigits:d});
 const inp=(n)=>String(Number(Number(n).toFixed(4)));
 export function mountWelds(root,notify=()=>{}){
@@ -74,6 +75,8 @@ export function mountWelds(root,notify=()=>{}){
  $("#wdElectrode").addEventListener("change",electrode);
  $("#wdGuided").addEventListener("click",()=>setMode("guided"));$("#wdAdvanced").addEventListener("click",()=>setMode("advanced"));
  $("#wdMM").addEventListener("click",()=>changeUnit("mm"));$("#wdIN").addEventListener("click",()=>changeUnit("in"));
+ const selectedAporte=selectedCommercialComponent("welds");
+ if(selectedAporte){const id=selectedAporte.id.replace(/^weld-/,"");if(electrodes.some(e=>e.id===id)){$("#wdElectrode").value=id;electrode();}}
  $("#wdCalculate").addEventListener("click",calculate);
  draw();
 }
