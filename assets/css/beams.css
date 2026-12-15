@@ -247,3 +247,41 @@
 @media(max-width:420px){
  .shaft-grid .shaft-table tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
+
+/* Transferencia explícita de datos entre calculadoras: ocupa el ancho completo
+   del bloque de Ejes y distribuye la explicación en una segunda columna. */
+.engineering-transfer{min-width:0}
+.shaft-grid>.engineering-transfer-shaft{grid-column:1/-1}
+.engineering-transfer .section-head{gap:12px;flex-wrap:wrap}
+.engineering-transfer .section-head h2{margin:0}
+.engineering-transfer-intro{margin:0 0 15px;max-width:960px}
+.engineering-transfer-intro b{color:var(--text)}
+.engineering-transfer-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(230px,1fr);gap:16px;align-items:stretch}
+.engineering-transfer-main,.engineering-transfer-aside{min-width:0}
+.engineering-transfer-route{display:flex;gap:11px;flex-wrap:wrap;align-items:center;font-size:11px;color:var(--muted);margin-bottom:12px}
+.engineering-transfer-route strong{color:var(--orange2)}
+.engineering-transfer-source{padding:12px 13px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);display:grid;gap:5px;overflow-wrap:anywhere}
+.engineering-transfer-source b{font-size:10px;color:var(--orange2);letter-spacing:.5px}
+.engineering-transfer-source span{font-size:11px;line-height:1.55;color:var(--text)}
+.engineering-transfer-source small{font-size:10px;color:var(--muted);line-height:1.5}
+.engineering-transfer-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
+.engineering-transfer-fields label{min-width:0;display:grid;align-content:start;gap:6px;font-size:11px;color:var(--text)}
+.engineering-transfer-fields label>span{color:var(--muted);font-size:9px;line-height:1.5}
+.engineering-transfer-fields input,.engineering-transfer-fields select{width:100%;min-width:0;min-height:38px;padding:9px 10px;background:var(--field-bg);color:var(--text);border:1px solid var(--field-border);border-radius:7px;font-size:12px}
+.engineering-transfer-fields input:focus,.engineering-transfer-fields select:focus{outline:0;border-color:var(--orange)}
+.engineering-transfer-action{max-width:100%;white-space:normal;text-align:center}
+.engineering-transfer-action:disabled{opacity:.55;cursor:not-allowed}
+.engineering-transfer-aside{border:1px solid var(--line);background:var(--panel2);border-radius:9px;padding:14px}
+.engineering-transfer-aside b{display:block;font-size:11px;color:var(--text)}
+.engineering-transfer-aside p{margin:5px 0 13px;font-size:10px;color:var(--muted);line-height:1.65}
+.engineering-transfer-aside .engineering-transfer-next{margin-bottom:0}
+.engineering-transfer-aside .engineering-transfer-next b{display:inline;color:var(--orange2)}
+.engineering-transfer-export-note{margin:16px 0 10px}
+.engineering-transfer-compact{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.engineering-transfer-compact .engineering-transfer-route{margin:0}
+.engineering-transfer-compact .engineering-transfer-source{width:100%}
+.engineering-transfer-compact .hint{margin:0}
+.engineering-transfer-checkbox{display:flex;align-items:flex-start;gap:8px;max-width:680px;font-size:10px;color:var(--muted)}
+.engineering-transfer-checkbox input{flex:0 0 auto;margin:2px 0 0;width:15px;height:15px}
+@media(max-width:700px){.engineering-transfer-layout{grid-template-columns:minmax(0,1fr)}.engineering-transfer-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.engineering-transfer-fields{grid-template-columns:minmax(0,1fr)}}
