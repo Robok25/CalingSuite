@@ -17,6 +17,19 @@ test("E02: Cu cable R, reactance, voltage drop, ampacity and corrections indepen
  assert.equal(r.checks.voltageDropPass,true);
  assert.equal(r.checks.installationVerified,null);
 });
+test("E02: warnings reflect actual available manufacturer/installation data",()=>{
+ const complete=cable(c);
+ const fullText=complete.notes.join(" ");
+ assert.doesNotMatch(fullText,/Falta reactancia por km|Falta el límite térmico de terminal|Sin ampacidad tabulada aplicable/);
+ assert.match(fullText,/La reactancia ingresada/);
+ assert.match(fullText,/La ampacidad efectiva combina/);
+ const missing=cable({...c,reactanceOhmKm:"",tableAmpacityA:"",terminalLimitA:""});
+ const missingText=missing.notes.join(" ");
+ assert.match(missingText,/Falta reactancia por km/);
+ assert.match(missingText,/Sin ampacidad tabulada aplicable/);
+ const terminal=cable({...c,terminalLimitA:""});
+ assert.match(terminal.notes.join(" "),/Falta el límite térmico de terminal/);
+});
 test("E02: AC with no reactance does not approve full voltage drop; DC can evaluate",()=>{
  const a=cable({...c,reactanceOhmKm:""});
  assert.equal(a.checks.voltageDropPass,null);
