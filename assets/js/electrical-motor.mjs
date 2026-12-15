@@ -9,6 +9,14 @@ const positive=(value,label,allowZero=false)=>{
 };
 const nullable=(value,label)=>value==null||value===""?null:positive(value,label);
 const EPS=1e-9;
+let e01Published=null;
+const clone=x=>x===null?null:JSON.parse(JSON.stringify(x));
+export function publishE01Motor(result){
+ if(!result?.input||!result?.electrical?.lineCurrentA)throw Error("Calcula E01 antes de transferir.");
+ e01Published=clone({source:"E01 · Motor trifásico",ratedOutputKw:result.input.ratedOutputKw,lineVoltageV:result.input.lineVoltageV,lineCurrentA:result.electrical.lineCurrentA,powerFactor:result.input.powerFactor,frequencyHz:result.input.frequencyHz,ratedSpeedRpm:result.input.ratedSpeedRpm,requiredLoadKw:result.input.requiredLoadKw,startCurrentA:result.electrical.estimatedStartCurrentA,scope:"Corriente nominal idealizada; no es corriente tabulada para dimensionamiento normativo de circuitos de motor."});
+ return clone(e01Published);
+}
+export function importedE01Motor(){return clone(e01Published);}
 export function calculateThreePhaseMotor(d){
  const outputKw=positive(d.ratedOutputKw,"Potencia nominal mecánica");
  const lineVoltageV=positive(d.lineVoltageV,"Tensión entre líneas");
