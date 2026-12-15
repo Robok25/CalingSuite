@@ -1,6 +1,7 @@
 import {installFieldHelp} from './field-help.js';
 import {calculateSpurGearPair} from './gears.mjs';
 import {GEAR_MATERIALS} from './gear-materials.js';
+import {organizedSelectOptions} from './catalog-presentation.mjs';
 import {installTechnicalVisual} from './technical-visuals.js';
 import {deriveGuidedGearPair} from './gear-guided.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -10,6 +11,7 @@ const num=(root,id)=>Number(val(root,id));
 export function mountGears(root,notify=()=>{}){
  root._gearsController?.abort();const controller=new AbortController();root._gearsController=controller;const signal=controller.signal;
  const $=selector=>root.querySelector(selector);
+ for(const id of ['guideMaterial1','guideMaterial2','gMaterial1','gMaterial2'])organizedSelectOptions(root.querySelector('#'+id),{firstValues:['generic']});
  let mode='guided',lastInput=null;
  root.innerHTML=`
  <div class="shaft-head"><div><div class="eyebrow">INGENIERÍA MECÁNICA / TRANSMISIÓN DE POTENCIA</div><h1 class="view-title">Engranes cilíndricos rectos</h1><p class="view-copy">Geometría de evolvente estándar, cinemática, fuerzas transmitidas y revisión preliminar a flexión.</p></div><span class="banner-tag">MÓDULO 04</span></div>
