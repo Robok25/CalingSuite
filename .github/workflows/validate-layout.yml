@@ -7,6 +7,7 @@ on:
       - "index.html"
       - "tests/layout-browser.mjs"
       - "tests/navigation-browser.mjs"
+      - "tests/control-acceptance-browser.mjs"
       - "tests/interaction-browser.mjs"
       - "tests/regression-browser-all.mjs"
       - ".github/workflows/validate-layout.yml"
@@ -17,6 +18,7 @@ on:
       - "index.html"
       - "tests/layout-browser.mjs"
       - "tests/navigation-browser.mjs"
+      - "tests/control-acceptance-browser.mjs"
       - ".github/workflows/validate-layout.yml"
   workflow_dispatch:
 jobs:
@@ -38,5 +40,6 @@ jobs:
           sleep 2
           node tests/layout-browser.mjs
           node tests/navigation-browser.mjs
+          node tests/control-acceptance-browser.mjs
           node tests/interaction-browser.mjs
           node tests/regression-browser-all.mjs
