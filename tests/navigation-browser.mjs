@@ -33,6 +33,11 @@ try{
  await nav("control");
  await page.locator('[data-control-tool="control-sequence"]').click();
  await page.locator("#ctCalculate").click();
+ assert.equal(await page.locator(".ct-step").count(),4);
+ await page.locator("#ctGoN06").click();
+ assert.match(await page.locator("#breadcrumb").innerText(),/N06/);
+ await nav("control");
+ await page.locator('[data-control-tool="control-sequence"]').click();
  await page.locator("#ctNext").click();
  assert.match(await page.locator("#breadcrumb").innerText(),/C02/);
  await page.locator("#ctImport").click();
