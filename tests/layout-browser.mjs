@@ -34,8 +34,17 @@ try{
     if(await advanced.count()){await advanced.click();const adv=await check("advanced");if(adv.documentWidth>adv.viewport+3||adv.offenders.length)failures.push({viewport:viewport.width,module:n==="Cuatro barras"?"fourbar":id,mode:"advanced",...adv});}
    }
   }
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenCylinder").click();
+  for(const mode of ["guided","advanced"]){
+   if(mode==="advanced")await page.locator("#pnAdvanced").click();
+   const pn=await page.evaluate(()=>{const root=document.querySelector("#content"),w=document.documentElement.clientWidth,offenders=[];
+    for(const el of root.querySelectorAll("input,select,textarea")){if(el.getClientRects().length===0||el.disabled)continue;const b=el.getBoundingClientRect(),c=(el.closest(".panel")||root).getBoundingClientRect();if((!["checkbox","radio"].includes(el.type)&&b.width<35)||b.left<c.left-3||b.right>c.right+3||b.right>w+3)offenders.push({id:el.id,width:b.width,right:b.right});}
+    return{viewport:w,documentWidth:document.documentElement.scrollWidth,offenders};});
+   if(pn.documentWidth>pn.viewport+3||pn.offenders.length)failures.push({viewport:viewport.width,module:"pneumatic-cylinder",mode,...pn});
+  }
   if(runtimeErrors.length)failures.push({viewport:viewport.width,errors:runtimeErrors});
   await page.close();
  }
 }finally{await browser.close();}
-if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos + dos mecanismos · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
+if(failures.length){console.error(JSON.stringify(failures,null,2));process.exitCode=1;}else{console.log("PASS: 13 módulos mecánicos, dos mecanismos y 1 neumático · 4 anchos de pantalla · campos y controles visibles, sin desplazamiento horizontal.");}
