@@ -309,3 +309,12 @@ input,select,textarea,button{font-family:var(--font-ui)}
 .em-fields input{display:block;max-width:100%;width:100%;min-width:0;box-sizing:border-box}
 .em-fields>label[hidden]{display:none!important}
 @media(max-width:620px){.em-fields{grid-template-columns:minmax(0,1fr)}.em-fields>label{min-width:0}}
+
+/* Biblioteca eléctrica E02-E06: etiquetas y unidades legibles sin desbordamiento. */
+.el-fields{min-width:0}
+.el-fields>label{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;overflow-wrap:anywhere}
+.el-fields .el-name{display:block;color:var(--text);font-size:12px;font-weight:700;line-height:1.45}
+.el-fields .el-unit{display:block;color:var(--muted);font-size:10px;line-height:1.5;font-weight:500;letter-spacing:.035em}
+.el-fields input,.el-fields select{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.el-fields>label[hidden]{display:none!important}
+@media(max-width:620px){.el-fields{grid-template-columns:minmax(0,1fr)}.el-fields>label{min-width:0}}
