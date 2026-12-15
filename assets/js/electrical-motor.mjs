@@ -13,7 +13,7 @@ let e01Published=null;
 const clone=x=>x===null?null:JSON.parse(JSON.stringify(x));
 export function publishE01Motor(result){
  if(!result?.input||!result?.electrical?.lineCurrentA)throw Error("Calcula E01 antes de transferir.");
- e01Published=clone({source:"E01 · Motor trifásico",ratedOutputKw:result.input.ratedOutputKw,lineVoltageV:result.input.lineVoltageV,lineCurrentA:result.electrical.lineCurrentA,powerFactor:result.input.powerFactor,frequencyHz:result.input.frequencyHz,ratedSpeedRpm:result.input.ratedSpeedRpm,requiredLoadKw:result.input.requiredLoadKw,startCurrentA:result.electrical.estimatedStartCurrentA,scope:"Corriente nominal idealizada; no es corriente tabulada para dimensionamiento normativo de circuitos de motor."});
+ e01Published=clone({source:"E01 · Motor trifásico",ratedOutputKw:result.input.ratedOutputKw,lineVoltageV:result.input.lineVoltageV,lineCurrentA:result.electrical.lineCurrentA,ratedTorqueNm:result.mechanical.ratedTorqueNm,powerFactor:result.input.powerFactor,frequencyHz:result.input.frequencyHz,ratedSpeedRpm:result.input.ratedSpeedRpm,requiredLoadKw:result.input.requiredLoadKw,startCurrentA:result.electrical.estimatedStartCurrentA,scope:"Corriente nominal idealizada; no es corriente tabulada para dimensionamiento normativo de circuitos de motor."});
  return clone(e01Published);
 }
 export function importedE01Motor(){return clone(e01Published);}
