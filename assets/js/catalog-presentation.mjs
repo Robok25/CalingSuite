@@ -16,7 +16,7 @@ export function sortCatalog(items,category="name"){
  if(category==="chain")return copy.sort((a,b)=>by(a.pitchMm,b.pitchMm)||catalogNaturalCompare(a.model,b.model));
  if(category==="belt")return copy.sort((a,b)=>catalogNaturalCompare(a.part,b.part));
  if(category==="bolt")return copy.sort((a,b)=>by(Number(String(a[0]).slice(1)),Number(String(b[0]).slice(1))));
- if(category==="materials")return copy.sort((a,b)=>catalogNaturalCompare(a.family,b.family)||catalogNaturalCompare(a.name,b.name));
+ if(category==="materials"){const families=["Acero al carbono","Acero inoxidable","Aluminio","Polímeros de ingeniería","Personalizado"];return copy.sort((a,b)=>families.indexOf(a.family)-families.indexOf(b.family)||catalogNaturalCompare(a.name,b.name));}
  return copy.sort((a,b)=>catalogNaturalCompare(a.label||a.name||a.id,b.label||b.name||b.id));
 }
 const gauge=p=>String(p.label||"").match(/\bcal(?:ibre)?\s*(\d+)/i)?.[1];
