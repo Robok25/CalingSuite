@@ -3,6 +3,8 @@
 // Ejecutar después de iniciar servidor HTTP en http://127.0.0.1:8765/.
 import {chromium} from "playwright";
 import assert from "node:assert/strict";
+import {rectangularPTRProfiles} from "../assets/js/beams-catalog.mjs";
+import {profileGeometryKey} from "../assets/js/catalog-unique.mjs";
 const browser=await chromium.launch({headless:true,args:["--no-sandbox"]});
 const page=await browser.newPage({viewport:{width:390,height:844}});
 let moduleName="inicio";
@@ -126,8 +128,10 @@ try{
  await check("08 y 13 · catálogos sin medidas PTR duplicadas, girar 90° sin perder sección",async()=>{
   await open("beam");await select("bmSection","tube");
   const options=await page.locator("#bmMeasure option").evaluateAll(list=>list.map(el=>({value:el.value,label:el.textContent})));
-  const key=o=>{const m=o.label.match(/(\d+(?:\.\d+)?)\s*[×x]\s*(\d+(?:\.\d+)?).*cal\s*(\d+)/i);if(!m)return o.value;return [Number(m[1]),Number(m[2])].sort((a,b)=>a-b).join("x")+"-cal"+m[3];};
-  assert.equal(new Set(options.map(key)).size,options.length,"No duplicar medidas por 2×3 / 3×2 o calibre equivalente");
+  assert.equal(options.length,rectangularPTRProfiles.length,"El selector muestra una referencia por stock único");
+  assert.equal(new Set(options.map(o=>o.value)).size,options.length,"No hay referencias con el mismo ID");
+  assert.equal(new Set(options.map(o=>o.label)).size,options.length,"No hay etiquetas comerciales repetidas");
+  assert.equal(new Set(rectangularPTRProfiles.map(x=>profileGeometryKey(x))).size,rectangularPTRProfiles.length,"No se repiten dimensiones, giro ni calibre");
   await select("bmMeasure","R-300-2-14");
   const b=Number(await value("bmSec_widthMm")),h=Number(await value("bmSec_depthMm"));
   assert.notEqual(b,h,"Se comprueba con PTR rectangular");
