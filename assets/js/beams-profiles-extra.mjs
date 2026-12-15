@@ -111,3 +111,24 @@ export const flatBarProfiles=[
  sourceUrl:extendedSource.anglesChannels,sourceLabel:"Metric · solera / barra plana",family:"flat-bar"
  }))
 ];
+
+// Selección ampliada de geometrías tabuladas W según el listado de datos AISC v16.0.
+// A(mm²) se ESTIMA desde kg/m÷0.00785; NO es el área certificada del perfil.
+const extraWData=[
+ ["W6X9",13.5,150,6.83,91.1],["W6X12",18,153,9.2,120],["W6X15",22.5,152,12.1,159],["W6X20",29.8,157,17.2,220],
+ ["W8X10",15,200,12.8,128],["W8X13",19.3,203,16.5,162],["W8X15",22.5,206,20,193],["W8X21",31.3,210,31.3,298],["W8X24",35.9,201,34.4,342],["W8X31",46.1,203,45.8,451],
+ ["W10X12",17.9,251,22.4,179],["W10X15",22.3,254,28.7,226],["W10X17",25.3,257,34.1,265],["W10X19",28.4,259,40.1,308],["W10X26",38.5,262,59.9,457],["W10X30",44.8,267,70.8,531],["W10X33",49.1,247,71.2,574],
+ ["W12X14",21,302,36.9,244],["W12X16",23.8,305,42.9,280],["W12X19",28.3,310,54.1,349],["W12X22",32.7,312,64.9,416],["W12X30",44.5,312,99.1,633],["W12X35",52,318,119,747],["W12X40",60,302,128,844],
+ ["W14X22",32.9,348,82.8,475],["W14X26",39,353,102,578],["W14X30",44,351,121,688],["W14X34",51,356,142,796],
+ ["W16X26",38.8,399,125,629],["W16X31",46.1,404,156,773],["W16X36",53,404,186,926],["W16X40",60,406,216,1060],
+ ["W18X35",52,450,212,944],["W18X40",60,455,255,1120],["W18X46",68,460,296,1290],["W18X50",74,457,333,1460],
+ ["W21X44",66,526,351,1340],["W21X48",72,523,399,1520],["W21X50",74,528,410,1550]
+];
+export const extraAiscWProfiles=extraWData.map(([id,massKgPerM,depthMm,IxMillion,SxThousand])=>({
+ id,designation:id,depthMm,massKgPerM,
+ inertiaXmm4:IxMillion*1e6,sectionModulusXmm3:SxThousand*1e3,
+ areaMm2:Math.round(massKgPerM/.00785),
+ areaEstimated:true,
+ sourceUrl:"https://beamchart.com/wide-flange-beam-sizes-metric/",
+ sourceLabel:"Beamchart · tabla W referenciada a AISC v16.0 · verificar ficha AISC"
+}));
