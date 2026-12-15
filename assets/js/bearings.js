@@ -4,6 +4,7 @@ import {installTechnicalVisual} from './technical-visuals.js';
 import {isGuidedBearingLifeEvaluable} from './bearing-guided.mjs';
 import {calculateBearingDutyCycle} from './bearing-duty.mjs';
 import {getEngineeringLink,prepareBearingFromShaft} from './engineering-links.mjs';
+import {selectedCommercialComponent} from './component-catalogs.mjs';
 const $ = (root, selector) => root.querySelector(selector);
 const num = (root, id) => Number($(root, '#' + id).value);
 const fmt = (value, digits = 2) => Number(value).toLocaleString('es-MX', {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -134,8 +135,10 @@ export function mountBearings(root, notify = () => {}) {
   $(root,'#brBoreFilter').addEventListener('change',refreshCatalog);
   catalogSelect.addEventListener('change', () => loadBearing(catalogSelect.value));
   refreshCatalog();
-  catalogSelect.value = 'SKF-6205';
-  loadBearing(catalogSelect.value);
+  const choice=selectedCommercialComponent("bearings");
+  const selectedBearing=bearingCatalog.find(item=>item.id===choice?.id);
+  if(selectedBearing){brandSelect.value=selectedBearing.brand;catalogSearch.value=selectedBearing.designation;$(root,'#brBoreFilter').value=String(selectedBearing.d);refreshCatalog();catalogSelect.value=selectedBearing.id;loadBearing(selectedBearing.id);}
+  else{catalogSelect.value='SKF-6205';loadBearing(catalogSelect.value);}
 
   $(root,'#brFactorMode').addEventListener('change', () => { const auto = $(root,'#brFactorMode').value === 'auto'; ['brX','brY'].forEach(id => { $(root,'#'+id).readOnly = auto; }); });
   $(root,'#brFactorMode').dispatchEvent(new Event('change'));
