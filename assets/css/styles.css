@@ -318,3 +318,15 @@ input,select,textarea,button{font-family:var(--font-ui)}
 .el-fields input,.el-fields select{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box}
 .el-fields>label[hidden]{display:none!important}
 @media(max-width:620px){.el-fields{grid-template-columns:minmax(0,1fr)}.el-fields>label{min-width:0}}
+
+/* Auditoría visual transversal: navegación M/N/E con el mismo aspecto en todas las bibliotecas. */
+.cs-module-navigation{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:0 0 16px;min-width:0}
+.cs-module-navigation .subtle-btn{min-height:38px;max-width:100%;white-space:normal;text-align:left;overflow-wrap:anywhere}
+.cs-module-navigation .cs-module-id{color:var(--muted);font:600 10px/1.4 'DM Sans',sans-serif;letter-spacing:.09em;text-align:right}
+@media(max-width:440px){.cs-module-navigation{align-items:stretch}.cs-module-navigation .subtle-btn{flex:1 1 100%}.cs-module-navigation .cs-module-id{text-align:left}}
+/* Controles consistentes: evitar texto truncado o scroll horizontal involuntario. */
+#content .pneumatic-transfer-actions,#content .unit-toolbar,#content .beam-action{min-width:0}
+#content .pneumatic-transfer-actions{flex-wrap:wrap}
+#content .pneumatic-transfer-actions button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+#content input,#content select,#content textarea{max-width:100%;min-width:0}
+#content button:focus-visible,#sidebar button:focus-visible,#content a:focus-visible{outline:2px solid var(--orange2);outline-offset:3px}
