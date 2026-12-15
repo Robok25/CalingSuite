@@ -1,5 +1,6 @@
 import {calculateRollerChainDrive} from './chains.mjs';
 import {getTsubakiChainModels,getTsubakiChainModel,lookupTsubakiChainPower} from './chains-catalog.mjs';
+import {sortCatalog} from './catalog-presentation.mjs';
 import {publishEngineeringLink,invalidateEngineeringLink} from './engineering-links.mjs';
 import {selectedCommercialComponent} from './component-catalogs.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -90,8 +91,8 @@ export function mountChains(root,notify=()=>{}){
   }catch(error){lastResult=null;$('#chainResult').innerHTML='<div class="chain-error">'+error.message+'</div>';}
  }
  function populateChainModels(){
-  const family=$('#chFamily').value,models=getTsubakiChainModels(family);
-  $('#chModel').innerHTML=models.map(m=>'<option value="'+m.model+'">'+m.model+' · '+fmt(m.pitchMm,3)+' mm</option>').join('');
+  const family=$('#chFamily').value,models=sortCatalog(getTsubakiChainModels(family),'chain');
+  $('#chModel').innerHTML=models.map(m=>'<option value="'+m.model+'">'+fmt(m.pitchMm,3)+' mm · '+m.model+' · '+(family==='ansi'?'ANSI':'BS/DIN')+'</option>').join('');
   const preferred=family==='bs-din'?'RS08B':'RS40';
   if(models.some(m=>m.model===preferred))$('#chModel').value=preferred;
   syncCatalogModel();
