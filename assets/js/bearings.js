@@ -101,7 +101,7 @@ export function mountBearings(root, notify = () => {}) {
     const query = catalogSearch.value.trim().toLowerCase();
     const bore = $(root,'#brBoreFilter').value;
     const items = sortCatalog(bearingCatalog.filter(item => item.brand === brand && (!bore || item.d===Number(bore)) && (!query || [item.designation,item.description,String(item.d),String(item.D),String(item.B)].some(value => value.toLowerCase().includes(query)))),"bearing");
-    catalogSelect.innerHTML = '<option value="">'+(items.length ? 'Selecciona una referencia ('+items.length+')' : 'Sin coincidencias')+'</option>' + items.map(item => '<option value="'+esc(item.id)+'">'+esc(item.designation)+' · '+esc(item.description)+' · '+item.d+'×'+item.D+'×'+item.B+' mm</option>').join('');
+    catalogSelect.innerHTML = '<option value="">'+(items.length ? 'Selecciona una referencia ('+items.length+')' : 'Sin coincidencias')+'</option>' + items.map(item => '<option value="'+esc(item.id)+'">'+esc(item.designation)+' · '+item.d+'×'+item.D+'×'+item.B+' mm · '+esc(item.clearance)+' · '+esc(item.description)+'</option>').join('');
     if (!items.length) sourceNote.textContent = 'No hay coincidencias en este fabricante. Prueba otra designación o medida, o captura los datos manualmente.';
   }
   function updateFactorModeAvailability(item) {
