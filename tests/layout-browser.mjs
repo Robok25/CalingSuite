@@ -94,6 +94,24 @@ try{
     if(check.documentWidth>check.viewport+3||check.offenders.length)failures.push({viewport:viewport.width,module:id,mode,...check});
    }
   }
+  // Biblioteca C01-C06: campos, selectores, resultados y modos en cuatro tamaños.
+  for(const id of ["sequence","io","sensors","analog","pid","interlocks"]){
+   await page.evaluate(()=>document.querySelector('[data-nav="control"]').click());
+   await page.locator('[data-control-tool="control-'+id+'"]').click();
+   for(const mode of ["Guiado","Avanzado"]){
+    await page.locator(mode==="Guiado"?"#ctGuided":"#ctAdvanced").click();
+    const check=await page.evaluate(()=>{
+     const root=document.querySelector("#content"),w=document.documentElement.clientWidth,offenders=[];
+     for(const el of root.querySelectorAll("input,select,button")){
+      if(!el.getClientRects().length||el.disabled)continue;
+      const b=el.getBoundingClientRect(),c=(el.closest(".panel")||root).getBoundingClientRect();
+      if(b.right>w+3||b.left<-3||(el.matches("input,select")&&(b.width<35||b.left<c.left-3||b.right>c.right+3)))offenders.push({id:el.id,right:Math.round(b.right)});
+     }
+     return{viewport:w,documentWidth:document.documentElement.scrollWidth,offenders};
+    });
+    if(check.documentWidth>check.viewport+3||check.offenders.length)failures.push({viewport:viewport.width,module:"control-"+id,mode,...check});
+   }
+  }
   if(runtimeErrors.length)failures.push({viewport:viewport.width,errors:runtimeErrors});
   await page.close();
  }
