@@ -351,9 +351,9 @@ try{
   await has("pvSymbolArea",/Resorte/);
   assert.equal(await page.locator("#pvValveSchematic rect[x='245'][y='120']").count(),1);
   assert.equal(await page.locator("#pvValveSchematic rect[x='325'][y='120']").count(),1);
+  const valveLabels=await page.locator("#pvValveSchematic text").allTextContents();
   for(const port of ["1 (P)","2 (A)","4 (B)","3 (R)","5 (S)"])
-   await has("pvSymbolArea",new RegExp(port.replace(/[()]/g,"\\  await page.locator("#pnOpenFlow").click();
-  await has("pvTransfer",/DATOS DISPONIBLES · N01/);")));
+   assert.ok(valveLabels.some(label=>label.includes(port)),"Falta identificar puerto "+port);
   await select("pvActuation","bistable");
   await has("pvSymbolArea",/Y2/);
   await has("pvSymbolState",/Biestable · doble solenoide/);
