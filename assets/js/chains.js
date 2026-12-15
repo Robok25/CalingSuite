@@ -1,6 +1,6 @@
 import {calculateRollerChainDrive} from './chains.mjs';
 import {getTsubakiChainModels,getTsubakiChainModel,lookupTsubakiChainPower} from './chains-catalog.mjs';
-import {publishEngineeringLink} from './engineering-links.mjs';
+import {publishEngineeringLink,invalidateEngineeringLink} from './engineering-links.mjs';
 import {selectedCommercialComponent} from './component-catalogs.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountChains(root,notify=()=>{}){
@@ -78,6 +78,7 @@ export function mountChains(root,notify=()=>{}){
   return {powerKW:$('#chPower').value,inputRPM:$('#chRPM').value,pitchMm:$('#chPitch').value,smallTeeth:$('#chZ1').value,largeTeeth:$('#chZ2').value,centerDistanceMm:$('#chCenter').value,serviceFactor:mode==='guided'?$('#chGuidedDuty').value:$('#chService').value,strands,ratedPowerKW:manualRated?$('#chRated').value:(automatic?.ratedPowerKW??''),chainLinks:mode==='advanced'?$('#chLinks').value:'',measuredLengthMm:mode==='advanced'?$('#chMeasured').value:'',measuredLinks:mode==='advanced'?$('#chMeasuredLinks').value:100,maxElongationPercent:mode==='advanced'?$('#chWearLimit').value:'',wearSource:mode==='advanced'?$('#chWearSource').value:'',ratingSource:manualRated?$('#chSource').value:(automatic?.source??''),catalogRating:automatic,catalogModel:selectedModel};
  };
  function render(){
+  invalidateEngineeringLink('chain-load');
   try{
    const r=calculateRollerChainDrive(read());lastResult=r;
    const cap=r.wear.passes===false?'<span class="chain-state bad">NO CUMPLE · DESGASTE</span>':r.capacity.capacityEvaluable?(r.capacity.passes?'<span class="chain-state good">CAPACIDAD CUMPLE · VERIFICACIÓN PARCIAL</span>':'<span class="chain-state bad">CAPACIDAD NO CUMPLE</span>'):'<span class="chain-state warn">CAPACIDAD NO EVALUABLE</span>';
