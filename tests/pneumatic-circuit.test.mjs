@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {calculatePneumaticCircuit} from "../assets/js/pneumatic-circuit.mjs";
+import {calculatePneumaticCycles,publishN05CircuitData,importedN05CircuitData} from "../assets/js/pneumatic-cycles.mjs";
 const A={boreMm:40,rodMm:16,strokeMm:200,loadN:200,extendTimeS:1.5,retractTimeS:1.5,startDelayS:0};
 const B={boreMm:32,rodMm:12,strokeMm:150,loadN:120,extendTimeS:1.2,retractTimeS:1.2,startDelayS:0};
 const base={actuatorCount:1,sequence:"sequential",gaugePressureBar:6,atmosphericBar:1.01325,networkLossBar:.0542,effectiveFadNLMin:200,valveNominalFlowNLMin:"",flowReserveFactor:1.3,cyclePeriodS:20,cycleCount:20,receiverVolumeL:100,pressureHighBar:8,pressureLowBar:6.5,initialFillFraction:1,requiredSafetyFactor:1.5,mechanicalEfficiency:.85,actuators:[A,B]};
@@ -72,4 +73,16 @@ test("N06 reports no forced pressure approval for unknown distribution loss",()=
  assert.equal(r.input.pressureAtActuatorBar,null);
  assert.equal(r.checks.pressureEvaluable,false);
  assert.equal(r.reservoir.pressureAtLowBar,null);
+});
+
+test("N05 to N06 transfers only schedule and supply, not prior circuit demands",()=>{
+ const n05=calculatePneumaticCycles({peakNLMin:318.02,backgroundNLMin:150.04,effectiveFadNLMin:200,pulseDurationS:30,cyclePeriodS:120,cycleCount:20,receiverVolumeL:100,pressureHighBar:8,pressureLowBar:6.5,atmosphericBar:1.01325,initialFillFraction:1,requiredGaugePressureBar:6,networkLossBar:.0542});
+ const sent=publishN05CircuitData(n05);
+ assert.equal(sent.cyclePeriodS,120);
+ assert.equal(sent.effectiveFadNLMin,200);
+ assert.equal(sent.receiverVolumeL,100);
+ assert.equal("peakNLMin" in sent,false);
+ sent.cyclePeriodS=1;
+ assert.equal(importedN05CircuitData().cyclePeriodS,120);
+ assert.throws(()=>publishN05CircuitData({}),/Calcula N05/);
 });
