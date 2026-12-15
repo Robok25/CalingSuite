@@ -372,6 +372,7 @@ try{
   await has("pvTransfer",/DATOS IMPORTADOS · N01/);
   await click("pvGoToCylinder");
   await has("pnResult",/CUMPLE · MODELO PRELIMINAR/);
+  assert.equal(await value("pnBore"),"50");assert.equal(await value("pnStroke"),"300");
   await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
   await page.locator("#pnOpenFlow").click();
   await has("pvTransfer",/DATOS IMPORTADOS · N01/);
