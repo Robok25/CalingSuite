@@ -347,6 +347,22 @@ try{
   await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
   await page.locator("#pnOpenFlow").click();
   await has("pvTransfer",/DATOS DISPONIBLES · N01/);
+  await has("pvSymbolState",/Monoestable · retorno por resorte/);
+  await has("pvSymbolArea",/Resorte/);
+  assert.equal(await page.locator("#pvValveSchematic rect[x='245'][y='120']").count(),1);
+  assert.equal(await page.locator("#pvValveSchematic rect[x='325'][y='120']").count(),1);
+  for(const port of ["1 (P)","2 (A)","4 (B)","3 (R)","5 (S)"])
+   await has("pvSymbolArea",new RegExp(port.replace(/[()]/g,"\\  await page.locator("#pnOpenFlow").click();
+  await has("pvTransfer",/DATOS DISPONIBLES · N01/);")));
+  await select("pvActuation","bistable");
+  await has("pvSymbolArea",/Y2/);
+  await has("pvSymbolState",/Biestable · doble solenoide/);
+  await select("pvActuation","monostable");
+  await has("pvSymbolArea",/Resorte/);
+  await click("pvZoomSymbol");
+  assert.ok(await page.locator("#pvSymbolArea").evaluate(el=>el.classList.contains("is-expanded")));
+  await click("pvZoomSymbol");
+  assert.ok(!await page.locator("#pvSymbolArea").evaluate(el=>el.classList.contains("is-expanded")));
   await click("pvImport");
   assert.equal(await value("pvBore"),"50");assert.equal(await value("pvRod"),"20");
   await click("pvCalculate");await has("pvResult",/VERIFICACIÓN PARCIAL/);
