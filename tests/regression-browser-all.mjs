@@ -447,7 +447,7 @@ try{
   await page.locator("#pnOpenDistribution").click();
   await fill("pdPeak","318.02");await fill("pdAverage","75.02");
   await fill("pdCount","2");await fill("pdSim","1");
-  await fill("pdTube","10");await fill("pdPressure","6");
+  await select("pdTube","10");await fill("pdPressure","6");
   await click("pdCalculate");
   await has("pdResult",/VERIFICACIÓN PARCIAL · TUBERÍA PRELIMINAR/);
   await click("pdSendN04");
