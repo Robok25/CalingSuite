@@ -49,6 +49,31 @@ test("N04 rejects invalid and nonphysical operating inputs",()=>{
   assert.throws(()=>calculatePneumaticStorage({...base,...changes}),JSON.stringify(changes));
  }
 });
+test("N04 reports reserve sizing transparently and pressure at the actuator",()=>{
+ const r=calculatePneumaticStorage(base);
+ close(r.input.receiverVolumeL,100);
+ close(r.reserve.freeAirRequiredWithFactorNL,59.01*1.2);
+ close(r.reserve.freeAirMarginNL,r.reserve.freeAirAvailableNL-r.reserve.freeAirRequiredWithFactorNL);
+ close(r.checks.pressureAtActuatorBar,6.5-.0542);
+ close(r.supply.averageMarginNLMin,49.96);
+ assert.ok(r.warnings.some(w=>w.includes("misma condición de referencia")));
+ assert.ok(r.warnings.some(w=>w.includes("tiempo de recuperación")));
+});
+test("N04 rejects mean demand exceeding the nominal peak",()=>{
+ assert.throws(()=>calculatePneumaticStorage({...base,averageNLMin:320}),/promedio no puede superar/);
+});
+test("N04 pulse edge cases do not report false complete verification",()=>{
+ const noPulse=calculatePneumaticStorage({...base,pulseDurationS:0});
+ close(noPulse.reserve.freeAirNeededNL,0);
+ close(noPulse.reserve.receiverVolumeRequiredL,0);
+ close(noPulse.reserve.rechargeTimeS,0);
+ const noCompressor=calculatePneumaticStorage({...base,compressorFadNLMin:0});
+ assert.equal(noCompressor.checks.sustainable,false);
+ assert.equal(noCompressor.reserve.rechargeTimeS,null);
+ const unknownLoss=calculatePneumaticStorage({...base,networkLossBar:""});
+ assert.equal(unknownLoss.checks.pressurePass,null);
+ assert.equal(unknownLoss.checks.pressureAtActuatorBar,null);
+});
 test("N03 to N04 preserves exact demand and source; cannot certify upstream drop when N03 out of model",()=>{
  const n03=calculatePneumaticDistribution({peakPerActuatorNLMin:318.015622662382,averagePerActuatorNLMin:75.0190699613824,actuatorCount:2,simultaneousCount:1,gaugePressureBar:6,tubeInsideDiameterMm:10,tubeLengthM:5,minorLossK:2,allowedPressureDropBar:.2,maxVelocityMS:20});
  const sent=publishN03Supply(n03);
