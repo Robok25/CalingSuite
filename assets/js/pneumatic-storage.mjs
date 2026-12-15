@@ -19,6 +19,7 @@ export function importedN03Supply(){return clone(published);}
 export function calculatePneumaticStorage(d){
  const peak=requireN(d.peakNLMin,"Caudal pico de red");
  const avg=requireN(d.averageNLMin,"Consumo promedio de red",true);
+ if(avg>peak)throw Error("El consumo promedio no puede superar la demanda pico de la red.");
  const fad=requireN(d.compressorFadNLMin,"Caudal FAD real del compresor",true);
  const availability=requireN(d.availableFraction??1,"Fracción de disponibilidad");
  if(availability>1)throw Error("La fracción de disponibilidad no puede exceder 1.");
@@ -40,12 +41,14 @@ export function calculatePneumaticStorage(d){
  const pulseDeficitNL=peakDeficitNLmin*pulse/60;
  const reserveNL=volume*deltaPressure/ambient;
  const requiredVolumeL=pulseDeficitNL*ambient/deltaPressure*factor;
- const capacityMarginNL=reserveNL-pulseDeficitNL*factor;
+ const reserveRequiredNL=pulseDeficitNL*factor;
+ const capacityMarginNL=reserveNL-reserveRequiredNL;
+ const pressureAtActuatorBar=networkLoss===null?null:pressureLow-networkLoss;
  const sustainable=effective>=avg;
  const storagePass=volume>=requiredVolumeL-1e-9;
  const rechargeSurplusNLMin=effective-avg;
  const rechargeTimeS=pulseDeficitNL<=1e-12?0:rechargeSurplusNLMin>0?pulseDeficitNL/rechargeSurplusNLMin*60:null;
- const pressurePass=networkLoss==null?null:pressureLow-networkLoss>=pressureRequired;
+ const pressurePass=pressureAtActuatorBar===null?null:pressureAtActuatorBar+1e-9>=pressureRequired;
  const receiverRated=maxReceiverRating==null?null:maxReceiverRating>=pressureHigh;
  const compressorRated=maxCompPressure==null?null:maxCompPressure>=pressureHigh;
  const warnings=[
@@ -53,7 +56,9 @@ export function calculatePneumaticStorage(d){
   "El FAD debe ser caudal útil entregado por el compresor en las condiciones reales de presión; no usar desplazamiento geométrico como sustituto.",
   "Se supone compresor aportando aire durante todo el pulso. La fracción de disponibilidad es una hipótesis de servicio, no un ciclo de control certificado.",
   "El depósito es un recipiente a presión: la capacidad de almacenamiento NO valida su resistencia, espesor, válvula de alivio, inspecciones ni cumplimiento de NOM-020-STPS-2011. Consultar equipos certificados y personal competente.",
-  "No se evalúa tamaño de secador, potencia eléctrica, eficiencia energética, calidad del aire, fugas ni curva de fabricante."
+  "No se evalúa tamaño de secador, potencia eléctrica, eficiencia energética, calidad del aire, fugas ni curva de fabricante.",
+  "Los caudales NL/min se tratan como volúmenes equivalentes a la presión atmosférica absoluta introducida. Para valores normalizados de catálogo, confirmar que FAD y demanda usen la misma condición de referencia de presión y temperatura.",
+  "El tiempo de recuperación solo repone el déficit neto del pulso con FAD excedente sobre el promedio; no incluye el margen adicional ni los controles del compresor."
  ];
  if(networkLoss==null)warnings.push("Pérdida de presión de la red NO EVALUABLE: verificar presión mínima en el punto de consumo.");
  if(!sustainable)warnings.push("El compresor entrega menos que el consumo promedio: el depósito se agotará si este régimen se mantiene.");
@@ -64,7 +69,7 @@ export function calculatePneumaticStorage(d){
  const operationalFail=!sustainable||!storagePass||pressurePass===false||receiverRated===false||compressorRated===false;
  return {input:{peakNLMin:peak,averageNLMin:avg,compressorFadNLMin:fad,availableFraction:availability,pulseDurationS:pulse,receiverVolumeL:volume,pressureHighBar:pressureHigh,pressureLowBar:pressureLow,atmosphericBar:ambient,requiredGaugePressureBar:pressureRequired,networkLossBar:networkLoss,storageFactor:factor,receiverMaxWorkingPressureBar:maxReceiverRating,compressorMaxWorkingPressureBar:maxCompPressure},
  supply:{effectiveFadNLMin:effective,averageMarginNLMin:effective-avg,peakDeficitNLMin:peakDeficitNLmin},
- reserve:{pressureBandBar:deltaPressure,freeAirAvailableNL:reserveNL,freeAirNeededNL:pulseDeficitNL,receiverVolumeRequiredL:requiredVolumeL,freeAirMarginNL:capacityMarginNL,rechargeTimeS},
- checks:{sustainable,storagePass,pressurePass,receiverRated,compressorRated,vesselSafetyVerified:false,compressorSelectionVerified:false},
+ reserve:{pressureBandBar:deltaPressure,freeAirAvailableNL:reserveNL,freeAirNeededNL:pulseDeficitNL,freeAirRequiredWithFactorNL:reserveRequiredNL,receiverVolumeRequiredL:requiredVolumeL,freeAirMarginNL:capacityMarginNL,rechargeTimeS},
+ checks:{sustainable,storagePass,pressurePass,pressureAtActuatorBar,receiverRated,compressorRated,vesselSafetyVerified:false,compressorSelectionVerified:false},
  status:operationalFail?"NO CUMPLE · CONDICIONES OPERATIVAS":"VERIFICACIÓN PARCIAL · RESERVA PRELIMINAR",warnings};
 }
