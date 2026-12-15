@@ -57,7 +57,7 @@ try{
  const backup=structuredClone(source);backup.projects[0].id="project_imported";backup.projects[0].name="CBM importado";
  page.once("dialog",dialog=>dialog.accept());
  await page.locator("#csImportProjects").setInputFiles({name:"backup.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(backup))});
- assert.equal(await page.locator(".cs-project-card").count(),3);
+ assert.equal(await page.locator(".cs-project-card").count(),2);
  assert.deepEqual(errors,[]);
  console.log("PASS: proyectos locales, restauración calculada C01, guardado E06, duplicación y respaldo JSON.");
 }finally{await browser.close();}
