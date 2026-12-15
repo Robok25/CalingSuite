@@ -16,6 +16,7 @@ test("N06 single cylinder reuses N01 force and N02 volume exactly",()=>{
  assert.equal(r.checks.valveVerified,false);
  assert.equal(r.checks.serviceVerified,false);
  assert.equal(r.reservoir.pass,true);
+ assert.equal(r.checks.pressurePass,true);
  assert.match(r.status,/VERIFICACIÓN PARCIAL/);
 });
 test("N06 simultaneous cylinders sum overlapping flows and raise peak",()=>{
@@ -42,6 +43,7 @@ test("N06 no catalog data remains partial not certified",()=>{
  assert.equal(r.checks.valveNominalComparison,null);
  assert.equal(r.checks.supplyAveragePass,null);
  assert.equal(r.checks.pressureEvaluable,false);
+ assert.equal(r.checks.pressurePass,null);
  assert.equal(r.reservoir,null);
  assert.equal(r.checks.serviceVerified,false);
  assert.ok(r.warnings.some(x=>x.includes("NO EVALUABLE")));
@@ -53,6 +55,12 @@ test("N06 validates timing, geometry, pressures and input counts",()=>{
   {actuators:[{...A,rodMm:45}]},{actuators:[{...A,extendTimeS:0}]},
   {actuatorCount:2,sequence:"sequential",cyclePeriodS:4}
  ])assert.throws(()=>calculatePneumaticCircuit({...base,...adjustment}),JSON.stringify(adjustment));
+});
+test("N06 rejects an undersupplied pressure target even with sufficient force calculations",()=>{
+ const r=calculatePneumaticCircuit({...base,pressureLowBar:5.5});
+ assert.equal(r.checks.pressurePass,false);
+ assert.match(r.status,/NO CUMPLE/);
+ assert.match(r.warnings.join(" "),/inferior a la requerida/);
 });
 test("N06 reports no forced pressure approval for unknown distribution loss",()=>{
  const r=calculatePneumaticCircuit({...base,networkLossBar:""});
