@@ -78,7 +78,7 @@ test("curated expanded W list preserves original validated AISC profiles and tra
  for(const p of allAiscWProfiles){assert.ok(p.depthMm>0&&p.inertiaXmm4>0&&p.sectionModulusXmm3>0&&p.massKgPerM>0&&p.areaMm2>0);assert.ok(p.sourceUrl.startsWith("https://"));}
  for(const p of extraAiscWProfiles){assert.equal(p.areaEstimated,true);assert.ok(p.sourceLabel.includes("verificar"));}
  assert.ok(flatBarProfiles.length>=12);
- for(const p of flatBarProfiles){assert.ok(p.widthMm>0&&p.depthMm>p.widthMm);assert.ok(findCommercialComponents({category:"profiles",query:p.id}).length>=0);}
+ for(const p of flatBarProfiles){assert.ok(p.widthMm>0&&p.depthMm>p.widthMm);assert.ok(commercialComponentCatalog.some(x=>x.category==="profiles"&&x.id===p.id));}
  assert.ok(findCommercialComponents({category:"profiles",query:"W18X35"}).length>0);
  assert.ok(findCommercialComponents({category:"profiles",query:"Solera"}).length>=12);
 });
