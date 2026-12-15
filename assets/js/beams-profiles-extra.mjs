@@ -93,3 +93,21 @@ export const roundPipeProfiles=[
  sourceUrl:extendedSource.pipe,sourceLabel:"ASME B36.10M · dimensiones nominales",family:"schedule-pipe"
  })))
 ];
+
+// Soleras de acero: para la flexión de canto, h=ancho mayor y b=espesor.
+// La orientación puede modificarse manualmente en modo Avanzado.
+export const flatBarProfiles=[
+ ...[
+ ["1x1/8",1,.125,.63],["2x1/8",2,.125,1.27],["4x1/8",4,.125,2.62],
+ ["2x3/16",2,.1875,1.9],["4x3/16",4,.1875,3.93],
+ ["2x1/4",2,.25,2.53],["4x1/4",4,.25,5.06],["6x1/4",6,.25,7.6],
+ ["4x3/8",4,.375,7.6],["8x3/8",8,.375,15.19],
+ ["4x1/2",4,.5,10.13],["6x1/2",6,.5,15.19],
+ ["4x3/4",4,.75,15.19],["8x3/4",8,.75,30.99]
+ ].map(([size,width,thickness,mass])=>({
+ id:"MX-FLAT-"+size.replace(/[^\\dA-Za-z]/g,"-"),
+ label:"Solera "+size+" in · "+inch(width)+" × "+inch(thickness)+" mm · de canto",
+ widthMm:inch(thickness),depthMm:inch(width),massKgPerM:mass,
+ sourceUrl:extendedSource.anglesChannels,sourceLabel:"Metric · solera / barra plana",family:"flat-bar"
+ }))
+];
