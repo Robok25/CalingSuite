@@ -36,7 +36,7 @@ export function formatProfileOption(p,type){
 const groupOrder={W:0,PTR:1,angle:2,channel:3,pipe:4,flat:5};
 export function componentSortKey(item){
  const id=String(item.id||"");
- if(item.category==="bearings")return [0,Number((item.description.match(/d\s+(\d+(?:\.\d+)?)/)||[])[1]??0),item.label];
+ if(item.category==="bearings"){const brand=String(item.label).split(" ")[0],rank={SKF:0,FAG:1,NTN:2};const bore=Number((item.description.match(/d\\s+(\\d+(?:\\.\\d+)?)/)||[])[1]??0);return [0,rank[brand]??9,String(bore).padStart(4,"0")+" · "+item.label];}
  if(item.category==="chains")return [1,Number((item.description.match(/Paso\s+(\d+(?:\.\d+)?)/)||[])[1]??0),item.label];
  if(item.category==="belts")return [2,Number((id.match(/A(\d+)/)||[])[1]??0),item.label];
  const kind=id.startsWith("W")?0:id.startsWith("R-")||id.startsWith("MX-PTR")?1:id.startsWith("MX-L-")?2:id.startsWith("MX-CPS")?3:id.startsWith("ASME-PIPE")?4:id.startsWith("MX-FLAT")?5:6;
