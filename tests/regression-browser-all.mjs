@@ -396,7 +396,19 @@ try{
   moduleName="pneumatic-distribution";
   await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
   await page.locator("#pnOpenFlow").click();
+  // Cada caso debe partir de entradas físicas válidas, aunque otro ensayo
+  // haya dejado deliberadamente un vástago >= D para probar errores.
+  await fill("pvBore","50");
+  await fill("pvRod","20");
+  await fill("pvStroke","300");
+  await fill("pvPressure","6");
+  await fill("pvExtendTime","1");
+  await fill("pvRetractTime","1");
+  await fill("pvCycles","10");
+  await fill("pvReserve","1.3");
   await click("pvCalculate");
+  await has("pvResult",/VERIFICACIÓN PARCIAL · VÁLVULA NO EVALUABLE/);
+  assert.equal(await page.locator("#pvSendN03").count(),1,"N02 debe ofrecer enviar demanda después de un cálculo válido");
   await click("pvSendN03");
   await has("pvSendN03Status",/DATOS ENVIADOS A N03/);
   await click("pvGoN03");
