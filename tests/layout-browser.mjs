@@ -24,7 +24,7 @@ try{
      for(const el of root.querySelectorAll('input,select,textarea')){
       if(el.getClientRects().length===0||el.disabled)continue;
       const b=el.getBoundingClientRect(),container=el.closest(".panel")||root,box=container.getBoundingClientRect();
-      if(b.width<35||b.left<box.left-3||b.right>box.right+3||b.right>viewport+3)offenders.push({id:el.id,width:Math.round(b.width),left:Math.round(b.left),right:Math.round(b.right),parentRight:Math.round(box.right)});
+      if((!(['checkbox','radio'].includes(el.type))&&b.width<35)||b.left<box.left-3||b.right>box.right+3||b.right>viewport+3)offenders.push({id:el.id,width:Math.round(b.width),left:Math.round(b.left),right:Math.round(b.right),parentRight:Math.round(box.right)});
      }
      return{documentWidth:document.documentElement.scrollWidth,viewport,offenders};
     });
