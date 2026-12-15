@@ -92,7 +92,7 @@ export function calculateTransformer(d){
  const impedancePct=opt(d.impedancePct,"Impedancia porcentual");
  const faultKa=impedancePct===null||impedancePct===0?null:inSecondaryA/(impedancePct/100)/1000;
  const notes=["Modelo ideal de transformación a tensión de placa con carga equilibrada. No se calcula regulación real de tensión ni calentamiento.","Cortocircuito aproximado calculado como In / Zpu para fuente idealmente rígida; NO incluye impedancia aguas arriba ni componente asimétrica.","NO EVALUABLE: protección primaria/secundaria, capacidad de corte, corriente de energización, pérdidas de vacío, clase térmica, conexión delta/estrella ni puesta a tierra."];
- return {input:{phase,ratedKva,primaryV,secondaryV,loadKva,efficiencyPct,powerFactor,impedancePct},metrics:{ratio:primaryV/secondaryV,ratedPrimaryA:inPrimaryA,ratedSecondaryA:inSecondaryA,actualSecondaryA,loadPct,outputKw,lossKw,idealSecondaryFaultKa:faultKa},checks:{loadPass:loadKva<=ratedKva,protectionVerified:false,thermalVerified:false},handoff:{voltageV:secondaryV,phase,loadA:actualSecondaryA,loadKva},status:status({loadPass:loadKva<=ratedKva}),notes};
+ return {input:{phase,ratedKva,primaryV,secondaryV,loadKva,efficiencyPct,powerFactor,impedancePct},metrics:{ratio:primaryV/secondaryV,ratedPrimaryA:inPrimaryA,ratedSecondaryA:inSecondaryA,actualSecondaryA,loadPct,outputKw,lossKw,idealSecondaryFaultKa:faultKa},checks:{loadPass:loadKva<=ratedKva,protectionVerified:false,thermalVerified:false},handoff:{voltageV:secondaryV,phase,loadA:actualSecondaryA,loadKva,ratedKva},status:status({loadPass:loadKva<=ratedKva}),notes};
 }
 export function calculateElectricalLoads(d){
  const phase=d.phase||"three";if(!eq(phase,["single","three"]))throw Error("Sistema inválido.");
