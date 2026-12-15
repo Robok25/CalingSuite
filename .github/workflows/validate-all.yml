@@ -1,4 +1,4 @@
-name: Validación integral CalingSuite · 13 módulos
+name: Validación integral CalingSuite · Todas las especialidades
 on:
   push:
     paths:
