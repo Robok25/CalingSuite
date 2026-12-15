@@ -344,8 +344,8 @@ try{
   await page.locator("#pnOpenCylinder").click();
   await click("pnSendToFlow");
   await has("pnResult",/DATOS ENVIADOS · ABRE N02/);
-  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
-  await page.locator("#pnOpenFlow").click();
+  await has("pnTransferFeedback",/Diámetro del pistón: 50 mm/);
+  await click("pnGoToFlow");
   await has("pvTransfer",/DATOS DISPONIBLES · N01/);
   await has("pvSymbolState",/Monoestable · retorno por resorte/);
   await has("pvSymbolArea",/Resorte/);
@@ -365,6 +365,18 @@ try{
   assert.ok(!await page.locator("#pvSymbolArea").evaluate(el=>el.classList.contains("is-expanded")));
   await click("pvImport");
   assert.equal(await value("pvBore"),"50");assert.equal(await value("pvRod"),"20");
+  await has("pvTransfer",/DATOS IMPORTADOS · N01 · Cilindros/);
+  await has("pvTransfer",/Diámetro pistón: 50 mm · vástago: 20 mm · carrera: 300 mm · presión: 6,00 bar/);
+  await has("pvImportStatus",/Importados desde N01/);
+  await click("pvCalculate");
+  await has("pvTransfer",/DATOS IMPORTADOS · N01/);
+  await click("pvGoToCylinder");
+  await has("pnResult",/Cilindro calculado/);
+  await page.evaluate(()=>document.querySelector('[data-nav="pneumatic"]').click());
+  await page.locator("#pnOpenFlow").click();
+  await has("pvTransfer",/DATOS IMPORTADOS · N01/);
+  assert.equal(await value("pvStroke"),"300");
+
   await click("pvCalculate");await has("pvResult",/VERIFICACIÓN PARCIAL/);
   await fill("pvExtendTime","4");await fill("pvRetractTime","4");await fill("pvCycles","10");await click("pvCalculate");
   await has("pvResult",/NO CUMPLE · TIEMPOS/);
