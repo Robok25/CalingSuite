@@ -3,6 +3,7 @@ import {analyzeBeam} from "./beams.mjs";
 import {aiscWProfiles,allAiscWProfiles,ptrProfiles,rectangularPTRProfiles,squarePTRProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {extraPTRProfiles,angleProfiles,channelProfiles,roundPipeProfiles,flatBarProfiles,extendedSource} from "./beams-profiles-extra.mjs";
 import {selectedCommercialComponent} from "./component-catalogs.mjs";
+import {sortCatalog,formatProfileOption} from "./catalog-presentation.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 // Los input[type=number] requieren punto decimal y nunca separadores de miles.
@@ -35,7 +36,7 @@ export function mountBeams(root,notify=()=>{}){
   </div>
   <p class="hint">El límite de deflexión es un criterio de servicio propuesto para predimensionamiento. Debe ajustarse al uso, acabados, equipos y especificación del proyecto.</p>
  </div>
- <p class="hint">En Guiado puedes elegir PTR cuadrado/rectangular, tubo redondo, ángulo, canal U y perfiles AISC W mediante listas comerciales. En Guiado puedes elegir medidas habituales de referencia o un perfil AISC W del catálogo. En Avanzado puedes ajustar las dimensiones y propiedades. Confirma siempre la medida, espesor, masa y ficha del producto que realmente suministrará el proveedor.</p>
+ <p class="hint">En Guiado selecciona medidas comerciales ordenadas de menor a mayor, con el mismo formato de dimensiones, calibre y espesor. En Avanzado puedes ajustar propiedades según tu ficha técnica. En Avanzado puedes ajustar las dimensiones y propiedades. Confirma siempre la medida, espesor, masa y ficha del producto que realmente suministrará el proveedor.</p>
  </section>
  <section class="panel"><div class="section-head"><h2>02 · Apoyos y condiciones</h2><small>MODELO ESTÁTICO</small></div><p class="hint">Las posiciones se miden desde el extremo izquierdo. Usa dos apoyos simples para una viga biapoyada o un empotramiento para un voladizo.</p><div id="bmSupports"></div><button type="button" class="subtle-btn" id="bmAddSupport">＋ Agregar apoyo</button></section>
  <section class="panel"><div class="section-head"><h2>03 · Cargas aplicadas</h2><small>ENTRADAS</small></div><label class="beam-selfweight">Peso propio lineal de la viga <span>kg/m · 0 SI SE EXCLUYE</span><input id="bmSelfWeight" type="number" min="0" step="any" value="0"></label><div class="beam-load-group"><b>Cargas puntuales</b><div id="bmPoints"></div><button type="button" class="subtle-btn" id="bmAddPoint">＋ Agregar carga puntual</button></div><div class="beam-load-group"><b>Cargas distribuidas uniformes</b><div id="bmDistributed"></div><button type="button" class="subtle-btn" id="bmAddDistributed">＋ Agregar carga distribuida</button></div><p class="hint">Convención: las cargas verticales positivas actúan hacia abajo. La carga distribuida se introduce en kN/m. Los valores iniciales son un ejemplo editable; sustitúyelos por las condiciones reales de tu proyecto.</p></section>
@@ -65,12 +66,12 @@ export function mountBeams(root,notify=()=>{}){
  const sectionState={rectangle:{...sectionDefaults.rectangle}};
  let activeSectionType="rectangle",autoSelfWeightKgPerM=null;
  const guidedMeasures={
-  rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}},...flatBarProfiles.map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel}))],
-  tube:rectangularPTRProfiles.map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl||ptrCatalogSource,sourceLabel:p.sourceLabel||"PTR de referencia"})),
-  squaretube:squarePTRProfiles.map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
-  roundtube:roundPipeProfiles.map(p=>({id:p.id,label:p.label,values:{diameterMm:p.diameterMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
-  angle:angleProfiles.map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
-  channel:channelProfiles.map(p=>({id:p.id,label:p.label,values:{depthMm:p.depthMm,flangeWidthMm:p.flangeWidthMm,webThicknessMm:p.webThicknessMm,flangeThicknessMm:p.flangeThicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}},...sortCatalog(flatBarProfiles,"flat").map(p=>({id:p.id,label:formatProfileOption(p,"flat"),values:{widthMm:p.widthMm,depthMm:p.depthMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel}))],
+  tube:sortCatalog(rectangularPTRProfiles,"ptr").map(p=>({id:p.id,label:formatProfileOption(p,"tube"),values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl||ptrCatalogSource,sourceLabel:p.sourceLabel||"PTR de referencia"})),
+  squaretube:sortCatalog(squarePTRProfiles,"ptr").map(p=>({id:p.id,label:formatProfileOption(p,"squaretube"),values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  roundtube:sortCatalog(roundPipeProfiles,"pipe").map(p=>({id:p.id,label:formatProfileOption(p,"roundtube"),values:{diameterMm:p.diameterMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  angle:sortCatalog(angleProfiles,"angle").map(p=>({id:p.id,label:formatProfileOption(p,"angle"),values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  channel:sortCatalog(channelProfiles,"channel").map(p=>({id:p.id,label:formatProfileOption(p,"channel"),values:{depthMm:p.depthMm,flangeWidthMm:p.flangeWidthMm,webThicknessMm:p.webThicknessMm,flangeThicknessMm:p.flangeThicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
   circle:[{id:"25",label:"Ø 25 mm",values:{diameterMm:25}},{id:"32",label:"Ø 32 mm",values:{diameterMm:32}},{id:"38",label:"Ø 38 mm",values:{diameterMm:38}},{id:"50",label:"Ø 50 mm",values:{diameterMm:50}},{id:"63",label:"Ø 63 mm",values:{diameterMm:63}},{id:"75",label:"Ø 75 mm",values:{diameterMm:75}},{id:"100",label:"Ø 100 mm",values:{diameterMm:100}}]
  };
  function renderSectionFields(){
@@ -90,11 +91,11 @@ export function mountBeams(root,notify=()=>{}){
   const lengthKeys=["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"];
   const measureOptions=guidedMeasures[type]||[];
   const commercialSize=["tube","squaretube","roundtube","angle","channel","rectangle"].includes(type);
-  const searchMeasure=measureOptions.length>10&&mode==="guided"?'<label>Buscar medida comercial <span>FILTRO POR DIMENSIÓN / CALIBRE</span><input id="bmMeasureSearch" type="search" placeholder="Ej. 2x2, cal 14, cédula 40..."></label>':"";
+  const searchMeasure=measureOptions.length>10&&mode==="guided"?'<label>Buscar medida comercial <span>FILTRO POR DIMENSIÓN / CALIBRE</span><input id="bmMeasureSearch" type="search" placeholder="Ej. 2 × 2, cal 14, cédula 40..."></label>':"";
   const measureSelect=measureOptions.length&&mode==="guided"?'<label>'+(["tube","squaretube","roundtube","angle","channel"].includes(type)?"Perfil comercial · medida y espesor":"Medida de referencia")+' <span>SELECCIONA UNA DIMENSIÓN</span><select id="bmMeasure">'+measureOptions.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState[type].measureId?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>':"";
   const tubeOrientation=type==="tube"&&mode==="guided"?'<label>Orientación del PTR <span>DEFINE EL PERALTE DE FLEXIÓN</span><select id="bmPTRRotation"><option value="normal" '+(sectionState.tube.rotation==="rotated"?"":"selected") +'>Medida original del catálogo</option><option value="rotated" '+(sectionState.tube.rotation==="rotated"?"selected":"")+'>Girar perfil 90° · intercambiar B/H</option></select></label>':"";
   const profileSearch=type==="catalog"?'<label>Buscar perfil W <span>DESIGNACIÓN</span><input id="bmProfileSearch" type="search" placeholder="W12, W18X..."></label>':"";
-  const profileSelect=type==="catalog"?'<label>Perfil comercial AISC W <span>SELECCIÓN DE CATÁLOGO</span><select id="bmProfile">'+allAiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+p.designation+'</option>').join("")+'</select></label>':"";
+  const profileSelect=type==="catalog"?'<label>Perfil comercial AISC W <span>SELECCIÓN DE CATÁLOGO</span><select id="bmProfile">'+allAiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+formatProfileOption(p,"catalog")+'</option>').join("")+'</select></label>':"";
   const fieldsHtml=fields.map(([label,key,unitLabel])=>{
    const lengthKey=lengthKeys.includes(key),isText=key==="customLabel",value=lengthKey?fromMM(sectionState[type][key]??0):sectionState[type][key];
    const suffix=unitLabel==="REFERENCIA"?"NOMBRE / IDENTIFICADOR":unitLabel||(lengthKey?unit:"PROPIEDAD DE CATÁLOGO");
@@ -228,7 +229,7 @@ export function mountBeams(root,notify=()=>{}){
   // Conservar el material explícitamente seleccionado desde la biblioteca central.
   if(!$("#bmMaterial").value.startsWith("lib:")){$("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;lastMaterialSelection="a992";}
  }
- $("#bmSectionFields").addEventListener("input",e=>{if(e.target.id!=="bmProfileSearch")return;const term=e.target.value.toUpperCase().replace(/\s/g,""),target=$("#bmProfile"),chosen=sectionState.catalog.profileId;target.innerHTML=allAiscWProfiles.filter(p=>p.id.includes(term)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.designation)+'</option>').join("");if([...target.options].some(o=>o.value===chosen))target.value=chosen;},{signal});
+ $("#bmSectionFields").addEventListener("input",e=>{if(e.target.id!=="bmProfileSearch")return;const term=e.target.value.toUpperCase().replace(/\s/g,""),target=$("#bmProfile"),chosen=sectionState.catalog.profileId;target.innerHTML=allAiscWProfiles.filter(p=>p.id.includes(term)).map(p=>'<option value="'+esc(p.id)+'">'+esc(formatProfileOption(p,"catalog"))+'</option>').join("");if([...target.options].some(o=>o.value===chosen))target.value=chosen;},{signal});
  $("#bmSectionFields").addEventListener("input",e=>{
   if(e.target.id!=="bmMeasureSearch")return;
   const type=$("#bmSection").value,items=guidedMeasures[type]||[],search=e.target.value.toLocaleLowerCase("es").trim(),choice=$("#bmMeasure"),selected=sectionState[type]?.measureId;
