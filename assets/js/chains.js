@@ -1,6 +1,7 @@
 import {calculateRollerChainDrive} from './chains.mjs';
 import {getTsubakiChainModels,getTsubakiChainModel,lookupTsubakiChainPower} from './chains-catalog.mjs';
 import {publishEngineeringLink} from './engineering-links.mjs';
+import {selectedCommercialComponent} from './component-catalogs.mjs';
 const fmt=(v,d=2)=>Number(v).toLocaleString('es-MX',{minimumFractionDigits:d,maximumFractionDigits:d});
 export function mountChains(root,notify=()=>{}){
  root._chainsController?.abort();const controller=new AbortController();root._chainsController=controller;const signal=controller.signal;
@@ -116,5 +117,8 @@ export function mountChains(root,notify=()=>{}){
  $('#chainCalculate').addEventListener('click',()=>{render();if(lastResult)notify('Cálculo de transmisión por cadena actualizado.');},{signal});
  root.addEventListener('change',e=>{if(e.target.matches('input,select')&&!['chManufacturer','chFamily','chModel'].includes(e.target.id))render();},{signal});
  root.addEventListener('input',e=>{if(e.target.matches('input'))render();},{signal});
- render();
+ const commercialChoice=selectedCommercialComponent("chains");
+ const commercialChain=commercialChoice?.id.startsWith("chain-")?getTsubakiChainModel(commercialChoice.id.slice(6)):null;
+ if(commercialChain){$('#chManufacturer').value='tsubaki';$('#chFamily').value=commercialChain.family;populateChainModels();$('#chModel').value=commercialChain.model;syncCatalogModel();}
+ else render();
 }
