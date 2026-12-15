@@ -11,7 +11,7 @@ export function importedControl(code){return clone(transfers[code]??null);}
 const limit01=(v,name)=>{const n=required(v,name);if(n>1)throw Error(name+" debe ser ≤ 1.");return n;};
 export function calculateSequence(d){
  const count=integer(d.cylinders,"Cilindros",1);if(count>4)throw Error("Se admiten de 1 a 4 cilindros para esta secuencia didáctica.");
- const steps=String(d.sequence??"").toUpperCase().replace(/\s+/g,"").split(/[,;→]+/).filter(Boolean);
+ const steps=String(d.sequence??"").toUpperCase().replace(/[−–—]/g,"-").replace(/＋/g,"+").replace(/\s+/g,"").split(/[,;→]+/).filter(Boolean);
  if(!steps.length||steps.length>24)throw Error("La secuencia debe contener de 1 a 24 movimientos separados por comas.");
  const positions=Array(count).fill(false),events=[],used=new Set();let conflict=false;
  for(let i=0;i<steps.length;i++){const m=/^([A-D])([+-])$/.exec(steps[i]);if(!m)throw Error("Movimiento "+(i+1)+" inválido. Ejemplo: A+, B+, B-, A-.");
@@ -25,7 +25,7 @@ export function calculateSequence(d){
  const requireHome=(d.requireHome??"yes")==="yes";
  if(!["yes","no"].includes(d.requireHome??"yes"))throw Error("Criterio de fin de secuencia no reconocido.");
  const checks={validTransitions:!conflict,returnsHome:requireHome?closed:null,allCylindersUsed:allUsed,stepsWithinLimit:steps.length<=maxPlannedSteps,physicalCircuitValidated:null};
- return {input:{count,sequence:steps.join(", "),maxPlannedSteps,requireHome},metrics:{steps:steps.length,cylinders:count,distinctCylinders:used.size,returnHome:closed?1:0,stepLimitMargin:maxPlannedSteps-steps.length},checks,status:status(checks),events,handoff:{cylinders:count,sequence:steps.join(", "),steps:steps.length,requiredInputs:count*2,requiredOutputs:count*2},notes:["Se asume inicio con todos los cilindros retraídos (A0, B0...). Se comprueban posiciones discretas, no tiempos ni colisiones.","Cada paso exige confirmación del fin de carrera correspondiente. La máquina requiere definir reset, paro, fallos, temporizadores y enclavamientos reales.","Si no se exige retorno, el estado final es informativo y el criterio de vuelta a origen queda NO EVALUABLE.","La simulación no valida la selección de válvulas, seguridad funcional, señales eléctricas o programación PLC."]};
+ return {input:{count,sequence:steps.join(", "),maxPlannedSteps,requireHome},metrics:{steps:steps.length,cylinders:count,distinctCylinders:used.size,returnHome:closed?1:0,stepLimitMargin:maxPlannedSteps-steps.length},checks,status:status(checks),events,handoff:{cylinders:count,sequence:steps.join(", "),steps:steps.length,requiredInputs:count*2,requiredOutputs:count*2},notes:["Se asume inicio con todos los cilindros retraídos (A0, B0...). Se comprueban posiciones discretas, no tiempos ni colisiones.","La transferencia a C02 supone dos sensores de extremo y dos salidas de mando por cilindro; la electroválvula real puede requerir otra cantidad.","Cada paso exige confirmación del fin de carrera correspondiente. La máquina requiere definir reset, paro, fallos, temporizadores y enclavamientos reales.","Si no se exige retorno, el estado final es informativo y el criterio de vuelta a origen queda NO EVALUABLE.","La simulación no valida la selección de válvulas, seguridad funcional, señales eléctricas o programación PLC."]};
 }
 export function calculateIO(d){
  const di=integer(d.digitalInputs,"Entradas digitales"),doN=integer(d.digitalOutputs,"Salidas digitales");
@@ -41,7 +41,7 @@ export function calculateIO(d){
  return {input:{di,doN,ai,ao,spare,available},metrics:{digitalInputsWithReserve:slots.di,digitalOutputsWithReserve:slots.do,analogInputsWithReserve:slots.ai,analogOutputsWithReserve:slots.ao,modulesDI:modules.di,modulesDO:modules.do,modulesAI:modules.ai,modulesAO:modules.ao,totalModules:total,availableMargin:available===null?null:available-total},checks,status:status(checks),handoff:{digitalInputs:slots.di,digitalOutputs:slots.do,analogInputs:slots.ai,analogOutputs:slots.ao,totalModules:total},notes:["La reserva se redondea hacia arriba por tipo de señal; los módulos se cuentan separadamente por DI, DO, AI y AO.","No se consideran módulos mixtos ni canales compartidos, señales de seguridad, direccionamiento, memoria, CPU, buses, alimentación o tarjetas específicas.","La asignación definitiva exige lista de instrumentos y ficha de PLC."]};
 }
 export function calculateSensor(d){
- const type=d.sensorType??"proximity";if(!["proximity","photoelectric","encoder"].includes(type))throw Error("Tipo de sensor no reconocido.");
+ const type=d.sensorType??"proximity";if(!["proximity","photoelectric"].includes(type))throw Error("Tipo de sensor no reconocido.");
  const supply=required(d.supplyV,"Alimentación",1),minV=required(d.minSupplyV,"Voltaje mínimo del sensor",1),maxV=required(d.maxSupplyV,"Voltaje máximo del sensor",1);
  if(maxV<minV)throw Error("Rango del sensor invertido.");
  const sensing=required(d.detectionDistanceMm,"Distancia útil",0);
@@ -77,7 +77,7 @@ export function calculatePID(d){
  const unbounded=p+i+deriv,output=Math.min(outMax,Math.max(outMin,unbounded));
  const maxDt=optional(d.maxSampleTimeS,"Periodo máximo");
  const checks={sampleTime:maxDt===null?null:dt<=maxDt,notSaturated:unbounded>=outMin&&unbounded<=outMax,stableTuning:null,fieldValidated:null};
- return {input:{kp,ki,kd,dt,setpoint,process,previous,integral,outMin,outMax},metrics:{error,proportional:p,integralContribution:i,derivativeContribution:deriv,rawOutput:unbounded,limitedOutput:output,nextIntegral:integ},checks,status:status(checks),handoff:{setpoint,processValue:process,error,command:output,outputMin:outMin,outputMax:outMax},notes:["Forma PID paralela discreta con derivada del error; cálculo de UNA iteración sin dinámica de planta.","El término integral no aplica anti-windup; la saturación identifica una limitación, no certifica un lazo inestable.","No se evalúan estabilidad, sintonización, ruido derivativo, acción directa/inversa ni tiempo real del controlador."]};
+ return {input:{kp,ki,kd,dt,setpoint,process,previous,integral,outMin,outMax},metrics:{error,proportional:p,integralContribution:i,derivativeContribution:deriv,rawOutput:unbounded,limitedOutput:output,nextIntegral:integ},checks,status:status(checks),handoff:{setpoint,processValue:process,error,command:output,outputMin:outMin,outputMax:outMax},notes:["Forma PID paralela discreta con derivada del error; cálculo de UNA iteración sin dinámica de planta.","El término integral no aplica anti-windup; la saturación identifica una limitación, no certifica un lazo inestable.","Al importar PV desde C04, comprueba que consigna y variable medida usan las mismas unidades.","No se evalúan estabilidad, sintonización, ruido derivativo, acción directa/inversa ni tiempo real del controlador."]};
 }
 export function calculateInterlocks(d){
  const start=String(d.startRequest??"yes")==="yes",stop=String(d.stopRequest??"no")==="yes";
