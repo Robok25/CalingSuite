@@ -3,6 +3,10 @@ import {installFieldHelp} from "./field-help.js";
 const num=(v,n=2)=>Number.isFinite(v)?v.toLocaleString("es-MX",{maximumFractionDigits:n,minimumFractionDigits:n}):"—";
 const clean=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let draft=null,received=null;
+// Los campos muestran hasta cuatro decimales; los cálculos conservan el valor
+// completo transferido mientras el usuario no modifique manualmente ese campo.
+const importedExact=Object.create(null);
+const fieldDisplay=n=>Number(Number(n).toFixed(4)).toString();
 const jump=id=>window.dispatchEvent(new CustomEvent("calingsuite:open-tool",{detail:{id}}));
 export function mountPneumaticDistribution(root,notify=()=>{}){
  root._pneumaticDistributionController?.abort();
@@ -66,12 +70,16 @@ export function mountPneumaticDistribution(root,notify=()=>{}){
  $("#pdGoN02").addEventListener("click",()=>{draft=values();jump("pneumatic-flow");},{signal});
  $("#pdImport").addEventListener("click",()=>{
   const v=importedN02Demand();if(!v)return;
-  $("#pdPeak").value=String(v.peakNLMin);$("#pdAverage").value=String(v.averageNLMin);$("#pdPressure").value=String(v.pressureBar);$("#pdAtmos").value=String(v.ambientPressureBar);
+  for(const [id,raw] of [["pdPeak",v.peakNLMin],["pdAverage",v.averageNLMin],["pdPressure",v.pressureBar],["pdAtmos",v.ambientPressureBar]]){
+   importedExact[id]=Number(raw);
+   $("#"+id).value=fieldDisplay(raw);
+  }
   received=JSON.parse(JSON.stringify(v));renderTransfer();stale();notify("Demanda recibida desde N02. Revisa simultaneidad y tubería.");
  },{signal});
- ids.forEach(id=>$("#"+id).addEventListener("input",stale,{signal}));
+ ids.forEach(id=>$("#"+id).addEventListener("input",()=>{delete importedExact[id];stale();},{signal}));
+ const field=id=>Object.hasOwn(importedExact,id)?importedExact[id]:$("#"+id).value;
  function run(){try{
-  const r=calculatePneumaticDistribution({peakPerActuatorNLMin:$("#pdPeak").value,averagePerActuatorNLMin:$("#pdAverage").value,actuatorCount:$("#pdCount").value,simultaneousCount:$("#pdSim").value,gaugePressureBar:$("#pdPressure").value,atmosphericPressureBar:$("#pdAtmos").value,tubeInsideDiameterMm:$("#pdTube").value,tubeLengthM:$("#pdLength").value,minorLossK:$("#pdK").value,allowedPressureDropBar:$("#pdAllowed").value,maxVelocityMS:$("#pdVmax").value,roughnessMm:$("#pdRough").value,temperatureC:$("#pdTemp").value,extraReserve:$("#pdReserve").value,frlRatedNLMin:$("#pdFRL").value});
+  const r=calculatePneumaticDistribution({peakPerActuatorNLMin:field("pdPeak"),averagePerActuatorNLMin:field("pdAverage"),actuatorCount:$("#pdCount").value,simultaneousCount:$("#pdSim").value,gaugePressureBar:field("pdPressure"),atmosphericPressureBar:field("pdAtmos"),tubeInsideDiameterMm:$("#pdTube").value,tubeLengthM:$("#pdLength").value,minorLossK:$("#pdK").value,allowedPressureDropBar:$("#pdAllowed").value,maxVelocityMS:$("#pdVmax").value,roughnessMm:$("#pdRough").value,temperatureC:$("#pdTemp").value,extraReserve:$("#pdReserve").value,frlRatedNLMin:$("#pdFRL").value});
   const details=rows=>'<div class="beam-detail-grid">'+rows.map(([k,v])=>'<div><span>'+k+'</span><b>'+v+'</b></div>').join("")+'</div>';
   $("#pdResult").innerHTML='<div class="result-title"><h2>'+clean(r.status)+'</h2></div><div class="result-metrics"><div><span>Caudal pico conjunto</span><b>'+num(r.demand.peakTotalNLMin,2)+' NL/min</b></div><div><span>Consumo promedio total</span><b>'+num(r.demand.averageTotalNLMin,2)+' NL/min</b></div><div><span>Velocidad de aire en tubo</span><b>'+num(r.pipe.velocityInletMS,2)+' m/s</b></div><div><span>Caída de presión calculada</span><b>'+(r.pipe.pressureDropBar===null?"NO EVALUABLE":num(r.pipe.pressureDropBar,4)+" bar")+'</b></div></div><h3>Comprobaciones</h3>'+details([["Presión estimada a la salida",r.pipe.outletPressureGaugeBar===null?"NO EVALUABLE":num(r.pipe.outletPressureGaugeBar,3)+" bar"],["Reynolds",num(r.pipe.reynolds,0)],["Factor Darcy f",num(r.pipe.frictionFactor,5)],["Velocidad límite",r.checks.velocityPass?"CUMPLE · CRITERIO":"NO CUMPLE"],["Caída objetivo",r.checks.withinModel?(r.checks.pressurePass?"CUMPLE · CRITERIO":"NO CUMPLE"):"NO EVALUABLE"],["Caudal nominal FRL",r.input.frlRatedNLMin===null?"NO EVALUABLE":num(r.input.frlRatedNLMin,2)+" NL/min · COMPARACIÓN ÚNICAMENTE"],["Validación FRL","NO EVALUABLE · REQUIERE CURVA DE FABRICANTE"]])+'<h3>Limitaciones</h3><div class="chain-warnings">'+r.warnings.map(x=>'<p>• '+clean(x)+'</p>').join("")+'</div>';
   $("#pdError").hidden=true;draft=values();notify("Distribución calculada · verificar advertencias.");
