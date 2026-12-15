@@ -59,7 +59,9 @@ export function calculatePneumaticCycles(data){
  const pressurePass=pressureAtLow==null?null:pressureAtLow+1e-9>=required;
  const cyclicBalancePass=averageBalance>=-1e-9;
  const reservePass=firstFailedCycle===null;
- const operationalPass=cyclicBalancePass&&reservePass&&pressurePass!==false;
+ // Una comparación estática en el corte bajo no garantiza presión durante un pulso con reserva agotada.
+ const servicePressurePass=reservePass?pressurePass:false;
+ const operationalPass=cyclicBalancePass&&reservePass&&servicePressurePass!==false;
  const warnings=[
   "Análisis de pulsos rectangulares periódicos, FAD constante e isotermia idealizada. No modela arranques, parada por presostato, caudales transitorios ni tiempos mínimos del compresor.",
   "La presión se calcula dentro de la banda de reserva; al agotarla se señala déficit, pero no se simula la presión real por debajo del corte bajo.",
@@ -67,8 +69,9 @@ export function calculatePneumaticCycles(data){
   "No se verifica resistencia ni certificación de recipientes, válvulas de seguridad, FRL, calidad de aire ni vida de equipos."
  ];
  if(!cyclicBalancePass)warnings.push("El FAD útil es inferior al consumo promedio del ciclo: ninguna reserva finita sostiene ciclos indefinidamente.");
- if(!reservePass)warnings.push("La reserva cae hasta el corte bajo durante la secuencia simulada.");
+ if(!reservePass)warnings.push("La reserva cae hasta el corte bajo durante la secuencia simulada. La presión requerida no puede garantizarse durante todo el ciclo, aunque la comparación estática al corte bajo sea favorable.");
+ if(overdraw>0)warnings.push("El déficit acumulado suma faltantes teóricos por tramo bajo el corte bajo; no representa volumen almacenado negativo ni una demanda de reposición simultánea.");
  if(loss===null)warnings.push("No se conoce la pérdida de red: presión mínima en actuador NO EVALUABLE.");
  if(pressurePass===false)warnings.push("La presión en el actuador al corte bajo es inferior a la requerida.");
- return {input:{peakNLMin:peak,backgroundNLMin:background,effectiveFadNLMin:fad,pulseDurationS:duration,cyclePeriodS:period,cycleCount:cycles,receiverVolumeL:volume,pressureHighBar:high,pressureLowBar:low,atmosphericBar:atmosphere,initialFillFraction:fill,requiredGaugePressureBar:required,networkLossBar:loss},demand:{averageCycleNLMin:averageDemand,averageBalanceNLMin:averageBalance,peakDeltaNL:peakDelta,restDeltaNL:restDelta},reserve:{capacityNL:reserveMax,initialNL:reserveMax*fill,minimumNL:minimum,finalNL:reserve,overdrawNL:overdraw,overflowNL:overflow,firstFailedCycle,firstFailedTimeS,minimumGaugePressureBar:low+minimum*atmosphere/volume},checks:{cyclicBalancePass,reservePass,pressurePass,pressureAtLowBar:pressureAtLow,operationalPass,certificationVerified:false},status:operationalPass?"VERIFICACIÓN PARCIAL · CICLOS SIMULADOS":"NO CUMPLE · SERVICIO CICLICO",warnings,samples};
+ return {input:{peakNLMin:peak,backgroundNLMin:background,effectiveFadNLMin:fad,pulseDurationS:duration,cyclePeriodS:period,cycleCount:cycles,receiverVolumeL:volume,pressureHighBar:high,pressureLowBar:low,atmosphericBar:atmosphere,initialFillFraction:fill,requiredGaugePressureBar:required,networkLossBar:loss},demand:{averageCycleNLMin:averageDemand,averageBalanceNLMin:averageBalance,peakDeltaNL:peakDelta,restDeltaNL:restDelta},reserve:{capacityNL:reserveMax,initialNL:reserveMax*fill,minimumNL:minimum,finalNL:reserve,overdrawNL:overdraw,overflowNL:overflow,firstFailedCycle,firstFailedTimeS,minimumGaugePressureBar:low+minimum*atmosphere/volume},checks:{cyclicBalancePass,reservePass,pressurePass,servicePressurePass,pressureAtLowBar:pressureAtLow,operationalPass,certificationVerified:false},status:operationalPass?"VERIFICACIÓN PARCIAL · CICLOS SIMULADOS":"NO CUMPLE · SERVICIO CÍCLICO",warnings,samples};
 }
