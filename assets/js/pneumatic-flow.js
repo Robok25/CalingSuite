@@ -3,6 +3,9 @@ import {installFieldHelp} from "./field-help.js";
 import {pneumaticSchematicSvg,PNEUMATIC_ACTUATIONS,PNEUMATIC_PORTS} from "./pneumatic-symbols.mjs";
 const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let draftN02=null;
+let lastImportedN01=null;
+const goCylinder=()=>window.dispatchEvent(new CustomEvent('calingsuite:open-tool',{detail:{id:'pneumatic-cylinder'}}));
 export function mountPneumaticFlow(root,notify=()=>{}){
  root._pneumaticFlowController?.abort();const ctrl=new AbortController();root._pneumaticFlowController=ctrl;const signal=ctrl.signal;
  const $=s=>root.querySelector(s);let guided=true;
@@ -12,7 +15,7 @@ export function mountPneumaticFlow(root,notify=()=>{}){
  <div class="unit-toolbar"><span>Nivel de cálculo</span><div class="unit-switch"><button id="pvGuided" class="unit-option active" type="button">Guiado</button><button id="pvAdvanced" class="unit-option" type="button">Avanzado</button></div><small>mm · bar · s · NL/min</small></div>
  <section class="panel"><div class="section-head"><h2>01 · Dimensiones del cilindro</h2><small>DATOS NOMINALES</small></div>
  <p class="hint"><b>Transferencia opcional:</b> puedes traer diámetro, vástago, carrera y presión del N01 · Cilindros. En N01 pulsa «Enviar datos a Caudal y válvulas», luego vuelve aquí y pulsa «Importar cilindro».</p>
- <div id="pvTransfer" class="engineering-transfer-source" role="status"></div><button class="subtle-btn engineering-transfer-action" id="pvImport" type="button">IMPORTAR CILINDRO DESDE N01</button>
+ <div id="pvTransfer" class="engineering-transfer-source" role="status"></div><div class="pneumatic-transfer-actions"><button class="subtle-btn engineering-transfer-action" id="pvImport" type="button">IMPORTAR CILINDRO DESDE N01</button><button class="subtle-btn engineering-transfer-action" id="pvGoToCylinder" type="button">IR A N01 · CILINDROS ↗</button><span id="pvImportStatus" class="pneumatic-transfer-inline-status" role="status" aria-live="polite"></span></div>
  <div class="field-grid bearing-fields" style="margin-top:15px">
  <label>Diámetro del pistón (D) <span>mm</span><input id="pvBore" type="number" min="1" step="any" value="50"></label>
  <label>Diámetro del vástago (d) <span>mm</span><input id="pvRod" type="number" min="1" step="any" value="20"></label>
@@ -58,10 +61,28 @@ export function mountPneumaticFlow(root,notify=()=>{}){
  const vals=id=>$("#"+id).value;
  const ids=["pvBore","pvRod","pvStroke","pvPressure","pvExtendTime","pvRetractTime","pvCycles","pvReserve","pvAmbient","pvRatedFlow"];
  const imported=importedPneumaticCylinder();
- $("#pvImport").disabled=!imported;
- $("#pvTransfer").innerHTML=imported?'<b>DATOS DISPONIBLES · '+esc(imported.source)+'</b><span>Ø'+imported.boreMm+' × '+imported.rodMm+' mm · carrera '+imported.strokeMm+' mm · '+imported.gaugePressureBar+' bar</span>':'<b>SIN DATOS RECIBIDOS</b><span>Calcula un cilindro en N01 y pulsa «Enviar datos a N02».</span>';
- $("#pvImport").addEventListener("click",()=>{const d=importedPneumaticCylinder();if(!d)return;for(const [id,key] of [["pvBore","boreMm"],["pvRod","rodMm"],["pvStroke","strokeMm"],["pvPressure","gaugePressureBar"],["pvAmbient","ambientPressureBar"]])$("#"+id).value=d[key];$("#pvTransfer").innerHTML='<b>DATOS IMPORTADOS · N01 · CILINDROS</b><span>Dimensiones y presión cargadas. Ahora confirma los tiempos objetivo de ambas carreras.</span>';stale();notify("Datos de N01 importados; confirma tiempos y caudal.");},{signal});
- const stale=()=>{$("#pvResult").innerHTML='<p class="hint">DATOS MODIFICADOS · pulsa Calcular y verificar.</p>';$("#pvError").hidden=true;};
+ const renderTransfer=()=>{
+  const latest=importedPneumaticCylinder();
+  $("#pvImport").disabled=!latest;
+  const shown=lastImportedN01||latest;
+  const source=shown?'<b>'+(lastImportedN01?'DATOS IMPORTADOS · ':'DATOS DISPONIBLES · ')+esc(shown.source)+'</b><span>Diámetro pistón: '+fmt(shown.boreMm,0)+' mm · vástago: '+fmt(shown.rodMm,0)+' mm · carrera: '+fmt(shown.strokeMm,0)+' mm · presión: '+fmt(shown.gaugePressureBar,2)+' bar.</span><small>'+(lastImportedN01?'Estos son los valores importados desde N01. Siguen visibles aunque recalcules o cambies a otra calculadora.':'Pulsa Importar para aplicar estos valores en los campos de N02.')+'</small>':'<b>SIN DATOS RECIBIDOS</b><span>Calcula un cilindro en N01 y pulsa «Enviar datos a N02».</span>';
+  $("#pvTransfer").innerHTML=source;
+  $("#pvImportStatus").textContent=lastImportedN01?'Importados desde N01 · Cilindros':'';
+ };
+ const saveDraft=()=>{draftN02=Object.fromEntries(ids.map(id=>[id,$("#"+id).value]));};
+ if(draftN02)for(const id of ids)if(Object.hasOwn(draftN02,id))$("#"+id).value=draftN02[id];
+ renderTransfer();
+ $("#pvGoToCylinder").addEventListener("click",()=>{saveDraft();goCylinder();},{signal});
+ $("#pvImport").addEventListener("click",()=>{
+  const d=importedPneumaticCylinder();if(!d)return;
+  for(const [id,key] of [["pvBore","boreMm"],["pvRod","rodMm"],["pvStroke","strokeMm"],["pvPressure","gaugePressureBar"],["pvAmbient","ambientPressureBar"]])$("#"+id).value=d[key];
+  lastImportedN01=JSON.parse(JSON.stringify(d));
+  saveDraft();
+  renderTransfer();
+  stale();
+  notify("Datos importados desde N01 · Cilindros. Revisa los tiempos y el caudal.");
+ },{signal});
+ const stale=()=>{$("#pvResult").innerHTML='<p class="hint">DATOS MODIFICADOS · pulsa Calcular y verificar.</p>';$("#pvError").hidden=true;saveDraft();};
  ids.forEach(id=>$("#"+id).addEventListener("input",stale,{signal}));
  function run(){try{const r=calculatePneumaticValve({boreMm:vals("pvBore"),rodMm:vals("pvRod"),strokeMm:vals("pvStroke"),gaugePressureBar:vals("pvPressure"),ambientPressureBar:vals("pvAmbient"),extendTimeS:vals("pvExtendTime"),retractTimeS:vals("pvRetractTime"),cyclesPerMin:vals("pvCycles"),reserveFactor:vals("pvReserve"),catalogFlowNLMin:vals("pvRatedFlow")});
  const v=(items)=>'<div class="beam-detail-grid">'+items.map(([k,a])=>'<div><span>'+k+'</span><b>'+a+'</b></div>').join("")+'</div>';
