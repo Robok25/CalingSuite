@@ -10,7 +10,7 @@ const record=o=>o&&typeof o==="object"&&!Array.isArray(o);
 const allowedTypes=new Set(["input","select","textarea"]);
 export const moduleCategory=id=>id.startsWith("control-")?"Control":id.startsWith("electrical-")?"Eléctrica":id.startsWith("pneumatic-")?"Neumática":"Mecánica";
 export function validateSnapshot(s){
- if(!record(s)||!safeId(s.id)||!safeId(s.moduleId)||!string(s.title,160)||!record(s.fields)||!iso(s.createdAt))throw Error("Cálculo guardado con formato inválido.");
+ if(!record(s)||!safeId(s.id)||!(/^[a-z][a-z0-9-]{1,60}$/.test(s.moduleId))||!string(s.title,160)||!record(s.fields)||!iso(s.createdAt))throw Error("Cálculo guardado con formato inválido.");
  const entries=Object.entries(s.fields);if(entries.length>180)throw Error("El cálculo contiene demasiados campos.");
  for(const [id,field] of entries)if(!/^[a-zA-Z][\w:-]{0,100}$/.test(id)||!record(field)||!allowedTypes.has(field.kind)||typeof field.value!=="string"||field.value.length>6000)throw Error("Campo de cálculo inválido.");
  if(s.mode!=null&&!["Guiado","Avanzado"].includes(s.mode))throw Error("Modo de cálculo inválido.");
