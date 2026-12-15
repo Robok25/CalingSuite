@@ -209,6 +209,32 @@ try{
   await open("shaft");
   assert.equal(await value("shMaterial"),"lib:a572");
  });
+ await check("Catálogos comerciales · búsqueda trazable y salto al motor",async()=>{
+  await open("materials");await select("mtComponentCategory","bearings");await fill("mtComponentSearch","6205");
+  await has("mtComponentDetail",/6205/);await has("mtComponentSource",/SKF|FAG|NTN/);
+  await click("mtComponentOpen");assert.equal(await page.locator("#brCatalog").count(),1);
+  await select("brBoreFilter","25");assert.ok((await page.locator("#brCatalog option").allTextContents()).every((text,i)=>i===0||text.includes("25×")));
+ });
+ await check("01 → 02 · reacción calculada, confirmación necesaria y unidades",async()=>{
+  await open("shaft");await click("runShaft");await click("shaftSendBearings");
+  await open("bearings");assert.ok(await page.locator("#brImportSupport option").count()>=2);
+  await click("brImportFromShaft");assert.ok(Math.abs(Number(await value("brFr"))-250)<.001);
+  await click("bearingCalculate");await has("bearingResults",/NO EVALUABLE/);
+  await page.locator("#brConfirmTransfer").check();await click("bearingCalculate");
+  await has("bearingResults",/Vida nominal|Carga radial|Verificaciones/);
+ });
+ await check("05 → 01 · carga de cadena añadida como componente independiente",async()=>{
+  await open("chains");await click("chSendShaft");await open("shaft");
+  await click("shImportDrive");assert.equal(await page.locator('[data-load="1"][data-key="fy"]').count(),1);
+  assert.ok(Number(await page.locator('[data-load="1"][data-key="fy"]').inputValue())<0);
+  await click("runShaft");await has("shaftResults",/Reacciones en apoyos/);
+ });
+ await check("06 → 01 · banda ideal con advertencia de reacción radial incompleta",async()=>{
+  await open("belts");await click("beltCalculate");await click("btSendShaft");
+  await open("shaft");await has("shIncomingTransfer",/NO equivale a carga radial total/);
+  await select("shIncomingAxis","z");await click("shImportDrive");
+  assert.ok(Number(await page.locator('[data-load="1"][data-key="fz"]').inputValue())<0);
+ });
  assert.deepEqual(exceptions,[],"No hay excepciones Javascript al alternar entre todos los módulos.");
  console.log("PASS: "+validated.length+" módulos con casos positivos, cambios de modo y controles negativos en Chromium móvil.");
 }finally{await browser.close();}
