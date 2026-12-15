@@ -300,3 +300,12 @@ input,select,textarea,button{font-family:var(--font-ui)}
 
 /* Diferenciar calculadora accesible de módulo con cobertura integral */
 .tool-card .tool-coverage{margin:-4px 0 12px;padding:6px 8px;align-self:flex-start;max-width:100%;border:1px solid #715335;border-radius:6px;background:#2c261f;color:#e4bd8b;font-size:9px;line-height:1.45;overflow-wrap:anywhere}
+
+/* E01 · campos legibles y responsivos, sin desbordamientos horizontales. */
+.em-fields{min-width:0}
+.em-fields>label{display:flex;flex-direction:column;align-items:stretch;gap:7px;min-width:0;overflow-wrap:anywhere}
+.em-fields .em-field-label{display:block;font-size:12px;line-height:1.45;font-weight:700;color:var(--text)}
+.em-fields .em-field-unit{display:block;font-size:10px;line-height:1.5;letter-spacing:.035em;color:var(--muted);font-weight:500}
+.em-fields input{display:block;max-width:100%;width:100%;min-width:0;box-sizing:border-box}
+.em-fields>label[hidden]{display:none!important}
+@media(max-width:620px){.em-fields{grid-template-columns:minmax(0,1fr)}.em-fields>label{min-width:0}}
