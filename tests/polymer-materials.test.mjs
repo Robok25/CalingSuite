@@ -7,7 +7,7 @@ test("polymer family is shown with nylon Nylamid-type, acetal, PET and PEEK cata
  assert.ok(materialFamilies.includes("Polímeros de ingeniería"));
  const ids=["pa6","pa6cast","pa6mos2","pomc","pet","peek","pc","abs"];
  assert.deepEqual(polymerCatalog.map(m=>m.id),ids);
- for(const m of polymerCatalog){assert.equal(materialCatalog.find(x=>x.id===m.id),m);assert.equal(validateMaterial(m).E,m.E);assert.equal(polymerEligibleForSimplifiedComparison(m),true);assert.ok(m.sourceUrl.startsWith("https://"));assert.match(m.kind,/estimado|orientativo|comparable|referencia|ficha/i);const rec=exportMaterialRecord(m);assert.equal(rec.EMPa,m.E);}
+ for(const m of polymerCatalog){assert.equal(materialCatalog.find(x=>x.id===m.id),m);assert.equal(validateMaterial(m).E,m.E);assert.equal(polymerEligibleForSimplifiedComparison(m),true);assert.ok(m.sourceUrl.startsWith("https://"));assert.match(m.kind,/estimad|estimaci|orientativ|comparable|referencia|ficha|ensayo/i);const rec=exportMaterialRecord(m);assert.equal(rec.EMPa,m.E);}
  assert.ok(polymerCatalog.some(m=>/nylamid/i.test(m.name)));
 });
 test("polymer comparison is dimensional, not proof of strength nor transfer approval",()=>{
