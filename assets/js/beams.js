@@ -3,7 +3,7 @@ import {analyzeBeam} from "./beams.mjs";
 import {aiscWProfiles,allAiscWProfiles,ptrProfiles,rectangularPTRProfiles,squarePTRProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {extraPTRProfiles,angleProfiles,channelProfiles,roundPipeProfiles,flatBarProfiles,extendedSource} from "./beams-profiles-extra.mjs";
 import {selectedCommercialComponent} from "./component-catalogs.mjs";
-import {sortCatalog,formatProfileOption} from "./catalog-presentation.mjs";
+import {sortCatalog,formatProfileOption,normalizeCatalogSearch} from "./catalog-presentation.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 // Los input[type=number] requieren punto decimal y nunca separadores de miles.
@@ -66,12 +66,12 @@ export function mountBeams(root,notify=()=>{}){
  const sectionState={rectangle:{...sectionDefaults.rectangle}};
  let activeSectionType="rectangle",autoSelfWeightKgPerM=null;
  const guidedMeasures={
-  rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}},...sortCatalog(flatBarProfiles,"flat").map(p=>({id:p.id,label:formatProfileOption(p,"flat"),values:{widthMm:p.widthMm,depthMm:p.depthMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel}))],
-  tube:sortCatalog(rectangularPTRProfiles,"ptr").map(p=>({id:p.id,label:formatProfileOption(p,"tube"),values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl||ptrCatalogSource,sourceLabel:p.sourceLabel||"PTR de referencia"})),
-  squaretube:sortCatalog(squarePTRProfiles,"ptr").map(p=>({id:p.id,label:formatProfileOption(p,"squaretube"),values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
-  roundtube:sortCatalog(roundPipeProfiles,"pipe").map(p=>({id:p.id,label:formatProfileOption(p,"roundtube"),values:{diameterMm:p.diameterMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
-  angle:sortCatalog(angleProfiles,"angle").map(p=>({id:p.id,label:formatProfileOption(p,"angle"),values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
-  channel:sortCatalog(channelProfiles,"channel").map(p=>({id:p.id,label:formatProfileOption(p,"channel"),values:{depthMm:p.depthMm,flangeWidthMm:p.flangeWidthMm,webThicknessMm:p.webThicknessMm,flangeThicknessMm:p.flangeThicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}},...sortCatalog(flatBarProfiles,"flat").map(p=>({id:p.id,label:formatProfileOption(p,"flat"),rawLabel:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel}))],
+  tube:sortCatalog(rectangularPTRProfiles,"ptr").map(p=>({id:p.id,label:formatProfileOption(p,"tube"),rawLabel:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl||ptrCatalogSource,sourceLabel:p.sourceLabel||"PTR de referencia"})),
+  squaretube:sortCatalog(squarePTRProfiles,"ptr").map(p=>({id:p.id,label:formatProfileOption(p,"squaretube"),rawLabel:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  roundtube:sortCatalog(roundPipeProfiles,"pipe").map(p=>({id:p.id,label:formatProfileOption(p,"roundtube"),rawLabel:p.label,values:{diameterMm:p.diameterMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  angle:sortCatalog(angleProfiles,"angle").map(p=>({id:p.id,label:formatProfileOption(p,"angle"),rawLabel:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
+  channel:sortCatalog(channelProfiles,"channel").map(p=>({id:p.id,label:formatProfileOption(p,"channel"),rawLabel:p.label,values:{depthMm:p.depthMm,flangeWidthMm:p.flangeWidthMm,webThicknessMm:p.webThicknessMm,flangeThicknessMm:p.flangeThicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
   circle:[{id:"25",label:"Ø 25 mm",values:{diameterMm:25}},{id:"32",label:"Ø 32 mm",values:{diameterMm:32}},{id:"38",label:"Ø 38 mm",values:{diameterMm:38}},{id:"50",label:"Ø 50 mm",values:{diameterMm:50}},{id:"63",label:"Ø 63 mm",values:{diameterMm:63}},{id:"75",label:"Ø 75 mm",values:{diameterMm:75}},{id:"100",label:"Ø 100 mm",values:{diameterMm:100}}]
  };
  function renderSectionFields(){
@@ -232,9 +232,9 @@ export function mountBeams(root,notify=()=>{}){
  $("#bmSectionFields").addEventListener("input",e=>{if(e.target.id!=="bmProfileSearch")return;const term=e.target.value.toUpperCase().replace(/\s/g,""),target=$("#bmProfile"),chosen=sectionState.catalog.profileId;target.innerHTML=allAiscWProfiles.filter(p=>p.id.includes(term)).map(p=>'<option value="'+esc(p.id)+'">'+esc(formatProfileOption(p,"catalog"))+'</option>').join("");if([...target.options].some(o=>o.value===chosen))target.value=chosen;},{signal});
  $("#bmSectionFields").addEventListener("input",e=>{
   if(e.target.id!=="bmMeasureSearch")return;
-  const type=$("#bmSection").value,items=guidedMeasures[type]||[],search=e.target.value.toLocaleLowerCase("es").trim(),choice=$("#bmMeasure"),selected=sectionState[type]?.measureId;
+  const type=$("#bmSection").value,items=guidedMeasures[type]||[],search=normalizeCatalogSearch(e.target.value),choice=$("#bmMeasure"),selected=sectionState[type]?.measureId;
   if(!choice)return;
-  choice.innerHTML=items.filter(p=>!search||p.label.toLocaleLowerCase("es").includes(search)||p.id.toLocaleLowerCase("es").includes(search)||String(p.massKgPerM).includes(search)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+'</option>').join("");
+  choice.innerHTML=items.filter(p=>!search||normalizeCatalogSearch([p.label,p.rawLabel,p.id,String(p.massKgPerM)].join(" ")).includes(search)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+'</option>').join("");
   if(items.some(p=>p.id===selected)&&[...choice.options].some(o=>o.value===selected))choice.value=selected;
  },{signal});
  $("#bmSectionFields").addEventListener("change",e=>{
