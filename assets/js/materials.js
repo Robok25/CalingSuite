@@ -1,6 +1,6 @@
 import {materialCatalog,materialFamilies,materialMetrics,compareMaterials,materialUnits,exportMaterialRecord} from "./materials.mjs";
 import {installFieldHelp} from "./field-help.js";
-import {setSharedMaterial,getSharedMaterial} from "./material-link.mjs";
+import {setSharedMaterial,getSharedMaterial,materialModuleCoverage} from "./material-link.mjs";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt=(n,d=2)=>Number(n).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
 const raw=n=>Number.isFinite(n)?String(Number(n.toFixed(8))):"";
@@ -50,6 +50,7 @@ export function mountMaterials(root,notify=()=>{}){
  <p><b>Constantes isotrópicas:</b> G = E/[2(1+ν)] y K = E/[3(1−2ν)]. <b>Masa:</b> m = ρV. <b>Dilatación libre:</b> ΔL = α·L·ΔT, con α en 1/°C. <b>Índice comparativo de resistencia específica:</b> Fy/ρ; no es factor de seguridad.</p>
  <p><b>Aplicabilidad:</b> valores de referencia a temperatura ambiente, material idealizado isótropo y lineal hasta fluencia. No se evalúan fatiga, corrosión, soldabilidad, tratamientos, concentraciones de esfuerzo, costo, propiedades a temperatura elevada ni modos de falla de una pieza real.</p>
  <p class="hint">Fuentes individuales y condición de referencia se muestran dentro de la ficha del material. Los mínimos normativos dependen de especificación y espesor. Los valores típicos no son propiedades garantizadas. Verifica siempre certificado y edición del documento de fabricación.</p>
+  <details class="hint"><summary><b>Compatibilidad con las 13 calculadoras</b> · ver transferencias permitidas</summary><div class="beam-detail-grid">${materialModuleCoverage.map(entry=>'<div><span>'+esc(entry.id+' · '+entry.module)+'</span><b>'+esc(entry.status==='linked'?'VINCULADO · '+entry.properties.join(', '):entry.status==='structural-only'?'SOLO A36 / A572 / A992 · '+entry.properties.join(', '):entry.status==='source'?'BIBLIOTECA CENTRAL':entry.status==='not-applicable'?'NO APLICA AL CÁLCULO ACTUAL':'CATÁLOGO ESPECIALIZADO · NO VINCULADO')+'</b></div>').join('')}</div><p>Una transferencia de propiedades no constituye aprobación normativa ni verificación integral. Los módulos especializados conservan sus propios datos y fuentes.</p></details>
  </section>`;
  const $=id=>root.querySelector(id);
  const stresses=id=>["mtFy","mtFu"].includes(id),convert=(id,number,toUS)=>id==="mtE"?(toUS?number/6894.757293168361:number*6894.757293168361):stresses(id)?(toUS?number*materialUnits.MPaToKsi:number/materialUnits.MPaToKsi):id==="mtRho"?(toUS?number*materialUnits.kgm3ToLbIn3:number/materialUnits.kgm3ToLbIn3):number;
