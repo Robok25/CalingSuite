@@ -1,7 +1,7 @@
-// CalingSuite PWA · v159
+// CalingSuite PWA · v160
 // La navegación y los módulos JS usan red primero para evitar mezclas de versiones.
 // El modo offline usa únicamente copias válidas del recurso solicitado, nunca HTML como JS.
-const CACHE="calingsuite-v159";
+const CACHE="calingsuite-v160";
 const CORE=["./","./index.html","./manifest.webmanifest","./assets/icon.svg","./assets/css/styles.css","./assets/css/chains.css","./assets/css/belts.css","./assets/css/springs.css","./assets/css/beams.css","./assets/js/app.js","./assets/js/data.js","./assets/js/shaft.js","./assets/js/bearings.js","./assets/js/bearing-guided.mjs","./assets/js/bearing-duty.mjs","./assets/js/fasteners.js","./assets/js/bolt-group.mjs","./assets/js/fastener-joint.js","./assets/js/fastener-stiffness.mjs","./assets/js/bearing-catalog.js","./assets/js/gears.js","./assets/js/chains.js","./assets/js/chains.mjs","./assets/js/chains-catalog.mjs","./assets/js/belts.js","./assets/js/belts.mjs","./assets/js/belts-catalog.mjs","./assets/js/springs.js","./assets/js/springs.mjs","./assets/js/beams.js","./assets/js/beams.mjs","./assets/js/beams-catalog.mjs","./assets/js/welds.js","./assets/js/welds.mjs","./assets/js/mechanisms.js","./assets/js/mechanisms.mjs","./assets/js/mechanisms-hub.js","./assets/js/fourbar.js","./assets/js/fourbar.mjs","./assets/js/columns.js","./assets/js/columns.mjs","./assets/js/plates.js","./assets/js/plates.mjs","./assets/js/materials.js","./assets/js/materials.mjs","./assets/js/component-catalogs.mjs","./assets/js/engineering-links.mjs","./assets/js/polymer-catalog.mjs","./assets/js/specialized-materials.mjs","./assets/js/material-link.mjs","./assets/js/gear-guided.mjs","./assets/js/gears.mjs","./assets/js/gear-materials.js","./assets/js/field-help.js","./assets/js/technical-visuals.js"];
 self.addEventListener("install",event=>event.waitUntil((async()=>{
  const cache=await caches.open(CACHE);
