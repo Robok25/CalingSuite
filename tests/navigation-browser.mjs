@@ -34,6 +34,7 @@ try{
  assert.match(await page.locator("#breadcrumb").innerText(),/E03/);
  await page.locator("#elImport").click();
  assert.equal(await page.locator("#el_loadA").inputValue(),"20");
+ await page.locator("#elCalculate").click();
  await page.locator("#elNext").click();
  assert.match(await page.locator("#breadcrumb").innerText(),/E04/);
  await page.locator("#elNext").click();
