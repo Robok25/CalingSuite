@@ -123,6 +123,16 @@ try{
   await fill("bmMeasureSearch","4x4");
   assert.ok((await page.locator("#bmMeasure option").count())>0);
  });
+ await check("08 Vigas · W ampliados y soleras seleccionables",async()=>{
+  await open("beam");await select("bmSection","catalog");
+  assert.ok((await page.locator("#bmProfile option").count())>30);
+  await fill("bmProfileSearch","W18");assert.ok((await page.locator("#bmProfile option").count())>=3);
+  await select("bmProfile","W18X35");await click("bmCalculate");await has("bmResult",/Inercia Ix/);
+  await select("bmSection","rectangle");await fill("bmMeasureSearch","Solera");
+  assert.ok((await page.locator("#bmMeasure option").count())>=12);
+  await page.locator("#bmMeasure").selectOption({index:0});await page.locator("#bmMeasure").dispatchEvent("change");
+  await click("bmCalculate");await has("bmResult",/Inercia Ix/);
+ });
  await check("09 Soldaduras · esfuerzo con y sin Mz y representación",async()=>{
   await open("welds");await showMode("Avanzado");
   await fill("wdMoment",100);await fill("wdSpacing",50);
