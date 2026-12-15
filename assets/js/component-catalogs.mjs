@@ -5,7 +5,7 @@ import {getTsubakiChainModels,chainCatalogMetadata} from "./chains-catalog.mjs";
 import {getVerifiedVBeltProducts,vBeltCatalogMetadata} from "./belts-catalog.mjs";
 import {aiscWProfiles,allAiscWProfiles,allPTRProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
 import {extraPTRProfiles,angleProfiles,channelProfiles,roundPipeProfiles,flatBarProfiles} from "./beams-profiles-extra.mjs";
-import {sortCatalog,formatProfileOption,sortedCommercialEntries} from "./catalog-presentation.mjs";
+import {sortCatalog,formatProfileOption,sortedCommercialEntries,normalizeCatalogSearch} from "./catalog-presentation.mjs";
 import {electrodes} from "./welds.mjs";
 const item=(id,category,label,description,sourceName,sourceUrl,moduleId,capacityStatus="NO EVALUABLE sin condiciones de diseño")=>({id,category,label,description,sourceName,sourceUrl,moduleId,capacityStatus});
 export const componentCategories=Object.freeze([
@@ -28,8 +28,8 @@ export const commercialComponentCatalog=Object.freeze([
  ...electrodes.map(m=>item("weld-"+m.id,"welds",m.label,`FEXX nominal ${m.fexxMPa} MPa · clasificación de resistencia, NO SKU de consumible`,"ANSI/AISC 360-22 J2 · clase de resistencia de aporte","https://www.aisc.org/globalassets/aisc/publications/standards/a360-22-spec-and-commentary.pdf","welds","No representa un producto comercial o procedimiento soldado aprobado"))
 ]);
 export function findCommercialComponents({category="",query=""}={}){
- const q=String(query).trim().toLocaleLowerCase("es");
- return sortedCommercialEntries(commercialComponentCatalog.filter(m=>(!category||m.category===category)&&(!q||[m.label,m.description,m.sourceName,m.id].join(" ").toLocaleLowerCase("es").includes(q))));
+ const q=normalizeCatalogSearch(query);
+ return sortedCommercialEntries(commercialComponentCatalog.filter(m=>(!category||m.category===category)&&(!q||normalizeCatalogSearch([m.label,m.description,m.sourceName,m.id].join(" ")).includes(q))));
 }
 
 let selectedCommercialId=null;
