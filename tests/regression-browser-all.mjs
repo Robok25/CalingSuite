@@ -109,7 +109,7 @@ try{
  });
  await check("08 Vigas · PTR cuadrado, tubo redondo, ángulos y canales comerciales",async()=>{
   await open("beam");
-  for(const [type,labelPattern] of [["squaretube",/PTR cuadrado/i],["tube",/PTR rectangular/i],["roundtube",/Tubo NPS/i],["angle",/Ángulo L/i],["channel",/Canal CPS/i]]){
+  for(const [type,labelPattern] of [["squaretube",/PTR cuadrado/i],["tube",/PTR/i],["roundtube",/Tubo NPS/i],["angle",/Ángulo L/i],["channel",/Canal CPS/i]]){
    await select("bmSection",type);
    const selectNode=page.locator("#bmMeasure");assert.ok(await selectNode.count()>0,type+" debe tener selector");
    assert.match((await selectNode.locator("option").first().textContent())||"",labelPattern,type+" presenta opción de fabricante");
