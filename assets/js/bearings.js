@@ -3,6 +3,7 @@ import {bearingCatalog, bearingBrands} from './bearing-catalog.js';
 import {installTechnicalVisual} from './technical-visuals.js';
 import {isGuidedBearingLifeEvaluable} from './bearing-guided.mjs';
 import {calculateBearingDutyCycle} from './bearing-duty.mjs';
+import {getEngineeringLink,prepareBearingFromShaft} from './engineering-links.mjs';
 const $ = (root, selector) => root.querySelector(selector);
 const num = (root, id) => Number($(root, '#' + id).value);
 const fmt = (value, digits = 2) => Number(value).toLocaleString('es-MX', {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -36,6 +37,7 @@ export function mountBearings(root, notify = () => {}) {
   '<section class="panel shaft-inputs"><div class="section-head"><h2>02 · Selección del rodamiento</h2><small>CATÁLOGO DEL FABRICANTE</small></div><div class="field-grid bearing-fields">',
   '<label><span>Fabricante</span><select id="brBrand">'+bearingBrands.map(b=>'<option value="'+b+'">'+b+'</option>').join('')+'</select></label>',
   '<label><span>Buscar por modelo o diámetro del eje</span><input id="brCatalogSearch" type="search" placeholder="Ej. 6205 o diámetro 25 mm"></label>',
+  '<label><span>Diámetro del eje d (mm)</span><select id="brBoreFilter"><option value="">Todos los diámetros</option>'+[...new Set(bearingCatalog.map(item=>item.d))].sort((a,b)=>a-b).map(d=>'<option value="'+d+'">'+d+' mm</option>').join('')+'</select></label>',
   '<label><span>Designación de catálogo</span><select id="brCatalog"><option value="">Selecciona una referencia</option></select></label>',
   '<label class="bearing-advanced-only"><span>Familia de rodamiento</span><select id="brFamily"><option value="ball">Bolas · ranura profunda</option></select></label>',
   '<label class="bearing-advanced-only"><span>Juego radial</span><select id="brClearance"><option value="CN">Normal (CN)</option><option value="C3">C3</option><option value="C4">C4</option></select></label>',
@@ -55,6 +57,13 @@ export function mountBearings(root, notify = () => {}) {
   '<div class="field-note"><b>Importante</b><span>Los factores X/Y dependen del fabricante, tipo, juego y relación de cargas. La automatización solo se habilita cuando existe una tabla documentada para la referencia.</span></div><div class="field-note" id="brFactorNote"><b>Factores</b><span>Selecciona una referencia para conocer el método disponible.</span></div><label><span>Fuente de factores manuales</span><input id="brFactorSource" type="text" placeholder="Fabricante, catálogo, tabla y página"></label></div></section>',
   '<section class="panel shaft-action"><div><b>Verificación del rodamiento</b><p>Calcula vida nominal, seguridad estática y límite de velocidad.</p></div><button type="button" class="primary-btn" id="bearingCalculate">CALCULAR Y VERIFICAR ↗</button></section></div><div id="bearingResults" aria-live="polite"></div>'
   ].join('');
+  const transferPanel=document.createElement('section');transferPanel.className='panel';transferPanel.id='brEngineeringTransfer';transferPanel.innerHTML='<div class="section-head"><h2>Reacciones recibidas de Ejes</h2><small>TRANSFERENCIA CON REVISIÓN</small></div><p id="brImportNote" class="hint">No hay análisis de eje publicado en esta sesión.</p><div class="field-grid bearing-fields"><label>Apoyo / reacción calculada <span>SELECCIÓN DE ORIGEN</span><select id="brImportSupport"></select></label></div><button type="button" class="subtle-btn" id="brImportFromShaft">IMPORTAR REACCIÓN RADIAL</button><p class="hint">Se transfiere la magnitud resultante Fr = √(Ry² + Rz²); la carga axial Fa, velocidad real, disposición fijo/flotante, ajustes y vida deben confirmarse antes de declarar cumplimiento.</p>';
+  root.querySelector('.bearing-guided-intro').after(transferPanel);
+  const linkedShaft=getEngineeringLink();const shaftRows=linkedShaft?.kind==='shaft-reactions'?linkedShaft.reactions:[];
+  $(root,'#brImportSupport').innerHTML=shaftRows.length?shaftRows.map((r,i)=>'<option value="'+i+'">Apoyo '+r.index+' · '+r.xMm.toFixed(2)+' mm · '+r.frN.toFixed(2)+' N</option>').join(''):'<option value="">Sin apoyos publicados</option>';
+  $(root,'#brImportFromShaft').disabled=!shaftRows.length;
+  if(shaftRows.length)$(root,'#brImportNote').textContent='Datos disponibles: '+shaftRows.length+' apoyos calculados. Se requiere RPM real y confirmación de carga axial.';
+  $(root,'#brImportFromShaft').addEventListener('click',()=>{try{const d=prepareBearingFromShaft(linkedShaft,Number($(root,'#brImportSupport').value));setLoadUnit('N');$(root,'#brFr').value=String(Number(d.frN.toFixed(4)));$(root,'#brFa').value='0';if(d.rpm!=null)$(root,'#brRpm').value=String(d.rpm);$(root,'#brImportNote').textContent='Apoyo '+d.support+': Fr = '+d.frN.toFixed(2)+' N. '+d.scope+' El valor Fa=0 es provisional y la RPM se conserva si no fue proporcionada.';$(root,'#bearingResults').innerHTML='';notify('Reacción importada. Confirma Fa, RPM y catálogo; vuelve a calcular.');}catch(e){notify(e.message);} });
   installTechnicalVisual(root,'bearing');
   let experienceMode='guided';
   const guidedButton=$(root,'#bearingGuidedMode'), advancedButton=$(root,'#bearingAdvancedMode'), guidedIntro=$(root,'#bearingGuidedIntro');
@@ -87,7 +96,8 @@ export function mountBearings(root, notify = () => {}) {
   function refreshCatalog() {
     const brand = brandSelect.value;
     const query = catalogSearch.value.trim().toLowerCase();
-    const items = bearingCatalog.filter(item => item.brand === brand && (!query || [item.designation,item.description,String(item.d),String(item.D),String(item.B)].some(value => value.toLowerCase().includes(query))));
+    const bore = $(root,'#brBoreFilter').value;
+    const items = bearingCatalog.filter(item => item.brand === brand && (!bore || item.d===Number(bore)) && (!query || [item.designation,item.description,String(item.d),String(item.D),String(item.B)].some(value => value.toLowerCase().includes(query))));
     catalogSelect.innerHTML = '<option value="">'+(items.length ? 'Selecciona una referencia ('+items.length+')' : 'Sin coincidencias')+'</option>' + items.map(item => '<option value="'+esc(item.id)+'">'+esc(item.designation)+' · '+esc(item.description)+' · '+item.d+'×'+item.D+'×'+item.B+' mm</option>').join('');
     if (!items.length) sourceNote.textContent = 'No hay coincidencias en este fabricante. Prueba otra designación o medida, o captura los datos manualmente.';
   }
@@ -120,6 +130,7 @@ export function mountBearings(root, notify = () => {}) {
   }
   brandSelect.addEventListener('change', () => { refreshCatalog(); updateFactorModeAvailability(null); $('#brFactorSource').value=''; });
   catalogSearch.addEventListener('input', refreshCatalog);
+  $(root,'#brBoreFilter').addEventListener('change',refreshCatalog);
   catalogSelect.addEventListener('change', () => loadBearing(catalogSelect.value));
   refreshCatalog();
   catalogSelect.value = 'SKF-6205';
