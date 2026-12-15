@@ -141,7 +141,7 @@ export function mountBeams(root,notify=()=>{}){
  }
  function readSection(){
   const type=$("#bmSection").value;saveSection(type);
-  const source=type==="catalog"?"AISC Shapes Database v16.0":"manual";
+  const source=type==="catalog"?(sectionState.catalog.source||"AISC Shapes Database v16.0"):"manual";
   return {type:type==="catalog"?"custom":type==="squaretube"?"tube":type,...sectionState[type],customLabel:sectionState[type].customLabel,source};
  }
  function syncMaterialSelection(){
@@ -222,7 +222,7 @@ export function mountBeams(root,notify=()=>{}){
  });
  function applyWProfile(id){
   const p=allAiscWProfiles.find(x=>x.id===id)||aiscWProfiles[0];
-  sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:"AISC Shapes Database v16.0"};
+  sectionState.catalog={depthMm:p.depthMm,inertiaMm4:p.inertiaXmm4,sectionModulusMm3:p.sectionModulusXmm3,areaMm2:p.areaMm2,customLabel:p.id,profileId:p.id,source:p.sourceLabel||"AISC Shapes Database v16.0"};
   $("#bmSelfWeight").value=p.massKgPerM;autoSelfWeightKgPerM=p.massKgPerM;
   // Conservar el material explícitamente seleccionado desde la biblioteca central.
   if(!$("#bmMaterial").value.startsWith("lib:")){$("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;lastMaterialSelection="a992";}
@@ -242,6 +242,7 @@ export function mountBeams(root,notify=()=>{}){
    if(p){
     sectionState[type]={...sectionState[type],...p.values,measureId:p.id};
     if(Number.isFinite(p.massKgPerM)){autoSelfWeightKgPerM=p.massKgPerM;$("#bmSelfWeight").value=autoSelfWeightKgPerM.toFixed(3);}
+    else if(autoSelfWeightKgPerM!==null){autoSelfWeightKgPerM=null;$("#bmSelfWeight").value="0";}
     renderSectionFields();invalidate();renderDiagram();
    }
   }
