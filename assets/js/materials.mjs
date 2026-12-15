@@ -1,3 +1,4 @@
+import {polymerCatalog} from "./polymer-catalog.mjs";
 // Materiales de referencia para predimensionamiento. NO sustituyen certificado, norma de producto ni ficha de lote.
 // Fy/Fu de aceros estructurales: mínimos indicativos dependientes de producto/espesor;
 // propiedades del aluminio y aceros inoxidables: condiciones orientativas declaradas.
@@ -7,9 +8,10 @@ export const materialCatalog = Object.freeze([
  {id:"a992",name:"Acero ASTM A992",family:"Acero al carbono",condition:"Perfil estructural W · confirmar certificado",E:200000,Fy:345,Fu:450,nu:.30,rho:7850,alpha:12,kind:"valores mínimos de referencia según forma de producto",sourceName:"AISC · FAQ de grados estructurales",sourceUrl:"https://www.aisc.org/aisc/solutions-center/engineering-faqs/1-mill-production-and-tolerances/"},
  {id:"304",name:"Acero inoxidable 304",family:"Acero inoxidable",condition:"Recocido · chapa o placa de referencia",E:193000,Fy:205,Fu:515,nu:.30,rho:8000,alpha:17.2,kind:"valores típicos, NO mínimos garantizados del lote",sourceName:"Outokumpu · familias Core 304/4301; confirmar forma y condición",sourceUrl:"https://www.outokumpu.com/en/products/product-ranges/core"},
  {id:"316",name:"Acero inoxidable 316",family:"Acero inoxidable",condition:"Recocido · chapa o placa de referencia",E:193000,Fy:205,Fu:515,nu:.30,rho:8000,alpha:16,kind:"valores típicos, NO mínimos garantizados del lote",sourceName:"Outokumpu · familia Core 316/4401; confirmar forma y condición",sourceUrl:"https://www.outokumpu.com/en/products/product-ranges/core"},
- {id:"6061t6",name:"Aluminio 6061-T6",family:"Aluminio",condition:"Temple T6 · producto y espesor por confirmar",E:68900,Fy:276,Fu:310,nu:.33,rho:2700,alpha:23.6,kind:"valores típicos de referencia, NO mínimos garantizados",sourceName:"ASM/MatWeb · 6061-T6, valores típicos AA",sourceUrl:"https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061T6"}
+ {id:"6061t6",name:"Aluminio 6061-T6",family:"Aluminio",condition:"Temple T6 · producto y espesor por confirmar",E:68900,Fy:276,Fu:310,nu:.33,rho:2700,alpha:23.6,kind:"valores típicos de referencia, NO mínimos garantizados",sourceName:"ASM/MatWeb · 6061-T6, valores típicos AA",sourceUrl:"https://asm.matweb.com/search/SpecificMaterial.asp?bassnum=MA6061T6"},
+ ...polymerCatalog
 ]);
-export const materialFamilies=["Todas","Acero al carbono","Acero inoxidable","Aluminio","Personalizado"];
+export const materialFamilies=["Todas","Acero al carbono","Acero inoxidable","Aluminio","Polímeros de ingeniería","Personalizado"];
 const required=(v,key)=>{if(v===null||v===undefined||v===""||!Number.isFinite(Number(v)))throw Error("Introduce un valor válido para "+key+".");return Number(v);};
 export function validateMaterial(item){
  if(!item||typeof item!=="object")throw Error("Selecciona un material válido.");
