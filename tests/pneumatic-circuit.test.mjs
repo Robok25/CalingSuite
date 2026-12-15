@@ -21,6 +21,19 @@ test("N06 single cylinder reuses N01 force and N02 volume exactly",()=>{
  assert.equal(r.checks.servicePressurePass,true);
  assert.match(r.status,/VERIFICACIÓN PARCIAL/);
 });
+test("N06 3/2 pilot and exhaust regulators are documented without inventing valve capacity",()=>{
+ const normal=calculatePneumaticCircuit(base);
+ const pilot=calculatePneumaticCircuit({...base,controlType:"pilot32",speedControl:"meterOut"});
+ near(normal.flow.peakNLMin,pilot.flow.peakNLMin);
+ near(normal.flow.cycleConsumptionNL,pilot.flow.cycleConsumptionNL);
+ assert.equal(pilot.input.controlType,"pilot32");
+ assert.equal(pilot.input.speedControl,"meterOut");
+ assert.equal(pilot.checks.valveVerified,false);
+ assert.ok(pilot.warnings.some(w=>w.includes("Mando 3/2")));
+ assert.ok(pilot.warnings.some(w=>w.includes("Estrangulación en escape")));
+ assert.throws(()=>calculatePneumaticCircuit({...base,controlType:"unknown"}),/mando válido/);
+ assert.throws(()=>calculatePneumaticCircuit({...base,speedControl:"unknown"}),/regulación/);
+});
 test("N06 simultaneous cylinders sum overlapping flows and raise peak",()=>{
  const seq=calculatePneumaticCircuit({...base,actuatorCount:2,sequence:"sequential"});
  const par=calculatePneumaticCircuit({...base,actuatorCount:2,sequence:"simultaneous"});
