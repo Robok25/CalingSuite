@@ -1,7 +1,7 @@
 import {addLibraryOptions,linkedMaterial,sharedSelectionFor,setSharedMaterial,linkedTrace,materialInputNumber} from "./material-link.mjs";
 import {analyzeBeam} from "./beams.mjs";
 import {aiscWProfiles,ptrProfiles,ptrCatalogSource} from "./beams-catalog.mjs";
-import {extraPTRProfiles,angleProfiles,channelProfiles,roundPipeProfiles,extendedSource} from "./beams-profiles-extra.mjs";
+import {extraPTRProfiles,angleProfiles,channelProfiles,roundPipeProfiles,flatBarProfiles,extendedSource} from "./beams-profiles-extra.mjs";
 import {selectedCommercialComponent} from "./component-catalogs.mjs";
 import {installFieldHelp} from "./field-help.js";
 const fmt=(v,d=2)=>Number(v).toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d});
@@ -65,7 +65,7 @@ export function mountBeams(root,notify=()=>{}){
  const sectionState={rectangle:{...sectionDefaults.rectangle}};
  let activeSectionType="rectangle",autoSelfWeightKgPerM=null;
  const guidedMeasures={
-  rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}}],
+  rectangle:[{id:"50x100",label:"50 × 100 mm",values:{widthMm:50,depthMm:100}},{id:"50x150",label:"50 × 150 mm",values:{widthMm:50,depthMm:150}},{id:"100x150",label:"100 × 150 mm",values:{widthMm:100,depthMm:150}},{id:"100x200",label:"100 × 200 mm",values:{widthMm:100,depthMm:200}},{id:"150x200",label:"150 × 200 mm",values:{widthMm:150,depthMm:200}},...flatBarProfiles.map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel}))],
   tube:[...ptrProfiles,...extraPTRProfiles.filter(p=>p.family==="rectangular")].map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl||ptrCatalogSource,sourceLabel:p.sourceLabel||"PTR de referencia"})),
   squaretube:extraPTRProfiles.filter(p=>p.family==="square").map(p=>({id:p.id,label:p.label,values:{widthMm:p.widthMm,depthMm:p.depthMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
   roundtube:roundPipeProfiles.map(p=>({id:p.id,label:p.label,values:{diameterMm:p.diameterMm,thicknessMm:p.thicknessMm},massKgPerM:p.massKgPerM,sourceUrl:p.sourceUrl,sourceLabel:p.sourceLabel})),
@@ -89,7 +89,7 @@ export function mountBeams(root,notify=()=>{}){
   sectionState[type]??={...sectionDefaults[type]};
   const lengthKeys=["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"];
   const measureOptions=guidedMeasures[type]||[];
-  const commercialSize=["tube","squaretube","roundtube","angle","channel"].includes(type);
+  const commercialSize=["tube","squaretube","roundtube","angle","channel","rectangle"].includes(type);
   const searchMeasure=measureOptions.length>10&&mode==="guided"?'<label>Buscar medida comercial <span>FILTRO POR DIMENSIÓN / CALIBRE</span><input id="bmMeasureSearch" type="search" placeholder="Ej. 2x2, cal 14, cédula 40..."></label>':"";
   const measureSelect=measureOptions.length&&mode==="guided"?'<label>'+(["tube","squaretube","roundtube","angle","channel"].includes(type)?"Perfil comercial · medida y espesor":"Medida de referencia")+' <span>SELECCIONA UNA DIMENSIÓN</span><select id="bmMeasure">'+measureOptions.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState[type].measureId?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>':"";
   const profileSelect=type==="catalog"?'<label>Perfil comercial AISC W <span>SELECCIÓN DE CATÁLOGO</span><select id="bmProfile">'+aiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+p.designation+'</option>').join("")+'</select></label>':"";
@@ -213,7 +213,7 @@ export function mountBeams(root,notify=()=>{}){
   sectionState[type]??={...sectionDefaults[type]};
   if(type==="catalog")applyWProfile(sectionState.catalog.profileId||"W8X18");
   renderSectionFields();
-  if(["tube","squaretube","roundtube","angle","channel"].includes(type)){
+  if(["tube","squaretube","roundtube","angle","channel","rectangle"].includes(type)){
    const selected=(guidedMeasures[type]||[]).find(p=>p.id===sectionState[type].measureId);
    if(selected&&Number.isFinite(selected.massKgPerM)){autoSelfWeightKgPerM=selected.massKgPerM;$("#bmSelfWeight").value=selected.massKgPerM.toFixed(3);}
   }
@@ -282,7 +282,7 @@ export function mountBeams(root,notify=()=>{}){
    extraPTRProfiles.some(p=>p.id===id&&p.family==="square")?"squaretube":
    roundPipeProfiles.some(p=>p.id===id)?"roundtube":
    angleProfiles.some(p=>p.id===id)?"angle":
-   channelProfiles.some(p=>p.id===id)?"channel":null;
+   channelProfiles.some(p=>p.id===id)?"channel":flatBarProfiles.some(p=>p.id===id)?"rectangle":null;
   if(sectionType){$("#bmSection").value=sectionType;$("#bmSection").dispatchEvent(new Event("change"));
    const select=$("#bmSectionFields").querySelector(sectionType==="catalog"?"#bmProfile":"#bmMeasure");
    if(select&&[...select.options].some(o=>o.value===id)){select.value=id;select.dispatchEvent(new Event("change",{bubbles:true}));}
