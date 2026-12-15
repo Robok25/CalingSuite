@@ -1,5 +1,6 @@
 import {calculatePneumaticValve,calculateRodEuler,importedPneumaticCylinder} from "./pneumatic-valve.mjs";
 import {installFieldHelp} from "./field-help.js";
+import {pneumaticSchematicSvg,PNEUMATIC_ACTUATIONS,PNEUMATIC_PORTS} from "./pneumatic-symbols.mjs";
 const fmt=(x,d=2)=>Number.isFinite(x)?x.toLocaleString("es-MX",{minimumFractionDigits:d,maximumFractionDigits:d}):"—";
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export function mountPneumaticFlow(root,notify=()=>{}){
@@ -29,7 +30,17 @@ export function mountPneumaticFlow(root,notify=()=>{}){
  <label>Presión atmosférica absoluta <span>bar abs.</span><input id="pvAmbient" type="number" min=".01" step="any" value="1.01325"></label>
  <label>Caudal nominal de catálogo <span>NL/min · OPCIONAL</span><input id="pvRatedFlow" type="number" min="0" step="any" placeholder="Ej. 250"></label>
  </div><p class="hint">El caudal nominal solo se compara numéricamente. NO se evalúan C, b, m, Δp, presión diferencial ni curvas ISO 6358. No se recomienda una válvula automáticamente.</p></div></section>
- <section class="panel"><div class="section-head"><h2>03 · Esquema de flujo</h2><small>IDEALIZADO · NO A ESCALA</small></div><svg viewBox="0 0 650 155" style="display:block;width:100%;height:auto" role="img" aria-label="Red de aire comprimido, válvula direccional y cilindro de doble efecto"><rect x="20" y="52" width="126" height="56" rx="8" stroke="#91a1b0" fill="none"/><text x="83" y="75" fill="currentColor" font-size="14" text-anchor="middle">Aire</text><text x="83" y="92" fill="currentColor" font-size="12" text-anchor="middle">comprimido</text><path d="M146 80 H242" stroke="#f07832" stroke-width="3"/><path d="M233 74 L243 80 L233 86" fill="none" stroke="#f07832" stroke-width="2"/><rect x="244" y="42" width="148" height="77" rx="6" stroke="#f07832" fill="none" stroke-width="2"/><line x1="318" y1="42" x2="318" y2="119" stroke="#f07832"/><text x="318" y="74" text-anchor="middle" fill="currentColor" font-size="13">Válvula</text><text x="318" y="94" text-anchor="middle" fill="currentColor" font-size="12">5/2 ideal</text><path d="M392 65 H445 V40 H479 M392 98 H432 V118 H479" stroke="#92bcc6" fill="none" stroke-width="2.5"/><rect x="480" y="34" width="118" height="94" rx="5" fill="none" stroke="#91a1b0" stroke-width="2"/><rect x="542" y="37" width="12" height="88" fill="#f07832"/><path d="M554 80 H635" stroke="#b6c5d3" stroke-width="17"/><text x="320" y="144" text-anchor="middle" fill="currentColor" font-size="12">Caudal requerido en avance y retroceso</text></svg></section>
+ <section class="panel pneumatic-diagram-panel">
+ <div class="section-head"><h2>03 · Esquema neumático del circuito</h2><small>SIMBOLOGÍA ISO 1219-1 · NO A ESCALA</small></div>
+ <p class="hint">La <b>válvula distribuidora 5/2</b> se representa con <b>dos cuadros (dos posiciones)</b> y cinco vías. Cambiar su accionamiento aquí solo cambia la simbología: <b>no altera el cálculo de caudal ni selecciona una válvula comercial</b>.</p>
+ <div class="field-grid bearing-fields"><label>Tipo de accionamiento <span>SÍMBOLO REPRESENTATIVO · NO SELECCIÓN DE FABRICANTE</span><select id="pvActuation">${PNEUMATIC_ACTUATIONS.map(a=>'<option value="'+a.id+'">'+a.label+'</option>').join("")}</select></label></div>
+ <div class="pneumatic-symbol-area" id="pvSymbolArea">${pneumaticSchematicSvg("monostable")}</div>
+ <div class="pneumatic-symbol-state" id="pvSymbolState"><b>Monoestable · retorno por resorte</b><span>En reposo: 1(P) → 4(B) y 2(A) → 3(R). Al energizar Y1: 1(P) → 2(A) y 4(B) → 5(S).</span></div>
+ <div class="pneumatic-symbol-port-list" aria-label="Leyenda de los puertos del distribuidor">
+ ${PNEUMATIC_PORTS.map(p=>'<div><b>'+p.label+'</b><span>'+p.meaning+'</span></div>').join("")}
+ </div>
+ <p class="hint">El dibujo enseña un circuito de ejemplo: alimentación, 5/2 y cilindro de doble efecto. No representa reguladores, silenciadores, unidades FRL, velocidad, contrapresión o accesorios reales. Una válvula 5/2 puede ser monoestable o biestable según su accionamiento.</p>
+ </section>
  <section class="panel beam-action"><div><b>Demanda teórica del actuador</b><p>La verificación de tiempos no sustituye una simulación neumática ni datos de fábrica.</p></div><button type="button" class="primary-btn" id="pvCalculate">CALCULAR Y VERIFICAR ↗</button><div class="chain-error" id="pvError" hidden></div></section>
  <section class="panel result-panel"><div class="section-head"><h2>04 · Resultados</h2><small>ALCANCE PARCIAL</small></div><div id="pvResult" aria-live="polite"></div></section>
  <section class="panel"><div class="section-head"><h2>05 · Estabilidad del vástago</h2><small>AVANZADO · EULER PRELIMINAR</small></div><p class="hint">Análisis independiente del pandeo elástico del vástago comprimido. Necesita longitud libre y condición de extremos reales; no sustituye la ficha de cilindro del fabricante.</p>
@@ -41,6 +52,8 @@ export function mountPneumaticFlow(root,notify=()=>{}){
  <label>FS Euler objetivo <span>—</span><input id="pvRodFS" type="number" min="1" value="2"></label>
  </div><button type="button" class="subtle-btn" id="pvCalculateRod">VERIFICAR PANDEO EULER</button><div id="pvRodResult" aria-live="polite"></div></div></section>
  <section class="panel"><div class="section-head"><h2>06 · Método y referencias</h2><small>TRAZABILIDAD</small></div><p class="hint">Se emplea QN = volumen de cámara × razón de presiones absolutas × 60 / tiempo. La comparación de caudal nominal no valida una válvula real: ISO 6358 exige características de flujo y condiciones de ensayo.</p><a target="_blank" rel="noopener noreferrer" href="https://www.iso.org/standard/56612.html">ISO 6358-1 · ensayo de características de flujo de componentes</a></section>`;
+ const setActuation=()=>{const value=$("#pvActuation").value;$("#pvSymbolArea").innerHTML=pneumaticSchematicSvg(value);$("#pvSymbolState").innerHTML=value==="monostable"?'<b>Monoestable · retorno por resorte</b><span>En reposo: 1(P) → 4(B) y 2(A) → 3(R). Al energizar Y1: 1(P) → 2(A) y 4(B) → 5(S).</span>':'<b>Biestable · doble solenoide</b><span>Y1 conmuta a 1(P) → 2(A), 4(B) → 5(S); Y2 conmuta a 1(P) → 4(B), 2(A) → 3(R). Sin orden no se presupone posición de reposo.</span>';};
+ $("#pvActuation").addEventListener("change",setActuation,{signal});
  const vals=id=>$("#"+id).value;
  const ids=["pvBore","pvRod","pvStroke","pvPressure","pvExtendTime","pvRetractTime","pvCycles","pvReserve","pvAmbient","pvRatedFlow"];
  const imported=importedPneumaticCylinder();
