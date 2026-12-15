@@ -28,6 +28,7 @@ try{
  assert.match(await page.locator("#ctResult").innerText(),/NO CUMPLE/);
  await nav("electrical");
  await page.locator('[data-electrical-tool="electrical-loads"]').click();
+ await page.locator("#elAdvanced").click();
  await page.locator("#el_sourceKva").fill("15");
  await page.locator("#elCalculate").click();
  await page.locator("#csSaveCalculation").click();
