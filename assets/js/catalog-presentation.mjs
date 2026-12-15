@@ -27,8 +27,8 @@ export function formatProfileOption(p,type){
   return "PTR "+(square?"cuadrado":"rectangular")+" · "+inches(a)+" × "+inches(b)+" in · "+rounded(a)+" × "+rounded(b)+" mm · "+gaugeText+" · t "+rounded(p.thicknessMm)+" mm";
  }
  if(type==="angle")return "Ángulo L "+(p.family==="unequal-angle"?"desigual":"igual")+" · "+inches(p.widthMm)+" × "+inches(p.depthMm)+" in · "+rounded(p.widthMm)+" × "+rounded(p.depthMm)+" × "+rounded(p.thicknessMm)+" mm";
- if(type==="channel")return "Canal U / CPS · "+inches(p.depthMm)+" in · h "+rounded(p.depthMm)+" × b "+rounded(p.flangeWidthMm)+" mm · "+rounded(p.massKgPerM)+" kg/m";
- if(type==="roundtube")return "Tubo redondo · "+String(p.label).match(/NPS\s+([^·]+)/)?.[1].trim()+" · cédula "+String(p.label).match(/cédula\s+(\d+)/)?.[1]+" · Ø"+rounded(p.diameterMm)+" × "+rounded(p.thicknessMm)+" mm";
+ if(type==="channel")return "Canal CPS / U · "+inches(p.depthMm)+" in · h "+rounded(p.depthMm)+" × b "+rounded(p.flangeWidthMm)+" mm · "+rounded(p.massKgPerM)+" kg/m";
+ if(type==="roundtube")return "Tubo NPS "+String(p.label).match(/NPS\s+([^·]+)/)?.[1].trim()+" · cédula "+String(p.label).match(/cédula\s+(\d+)/)?.[1]+" · Ø"+rounded(p.diameterMm)+" × "+rounded(p.thicknessMm)+" mm";
  if(type==="flat"||type==="rectangle")return "Solera · "+inches(p.depthMm)+" × "+inches(p.widthMm)+" in · "+rounded(p.depthMm)+" × "+rounded(p.widthMm)+" mm · de canto";
  if(type==="catalog")return "Perfil W · "+p.id+" · h "+rounded(p.depthMm)+" mm · "+rounded(p.massKgPerM,2)+" kg/m";
  return p.label||p.designation||p.name||p.id;
