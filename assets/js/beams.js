@@ -89,6 +89,8 @@ export function mountBeams(root,notify=()=>{}){
   sectionState[type]??={...sectionDefaults[type]};
   const lengthKeys=["depthMm","widthMm","diameterMm","flangeWidthMm","webThicknessMm","flangeThicknessMm","thicknessMm"];
   const measureOptions=guidedMeasures[type]||[];
+  const commercialSize=["tube","squaretube","roundtube","angle","channel"].includes(type);
+  const searchMeasure=measureOptions.length>10&&mode==="guided"?'<label>Buscar medida comercial <span>FILTRO POR DIMENSIÓN / CALIBRE</span><input id="bmMeasureSearch" type="search" placeholder="Ej. 2x2, cal 14, cédula 40..."></label>':"";
   const measureSelect=measureOptions.length&&mode==="guided"?'<label>'+(["tube","squaretube","roundtube","angle","channel"].includes(type)?"Perfil comercial · medida y espesor":"Medida de referencia")+' <span>SELECCIONA UNA DIMENSIÓN</span><select id="bmMeasure">'+measureOptions.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState[type].measureId?"selected":"")+'>'+p.label+'</option>').join("")+'</select></label>':"";
   const profileSelect=type==="catalog"?'<label>Perfil comercial AISC W <span>SELECCIÓN DE CATÁLOGO</span><select id="bmProfile">'+aiscWProfiles.map(p=>'<option value="'+p.id+'" '+(p.id===sectionState.catalog.profileId?"selected":"")+'>'+p.designation+'</option>').join("")+'</select></label>':"";
   const fieldsHtml=fields.map(([label,key,unitLabel])=>{
@@ -96,8 +98,12 @@ export function mountBeams(root,notify=()=>{}){
    const suffix=unitLabel==="REFERENCIA"?"NOMBRE / IDENTIFICADOR":unitLabel||(lengthKey?unit:"PROPIEDAD DE CATÁLOGO");
    return '<label>'+label+' <span class="'+(lengthKey?"beam-unit":"")+'">'+suffix+'</span><input '+(isText?'type="text"':'type="number"')+' id="bmSec_'+key+'" '+(lengthKey?"data-length ":"")+(type==="catalog"?"readonly ":"")+'value="'+esc(value??"")+'" '+(isText?"":"min=0 step=any")+'></label>';
   }).join("");
-  $("#bmSectionFields").innerHTML=profileSelect+measureSelect+fieldsHtml;
+  $("#bmSectionFields").innerHTML=profileSelect+searchMeasure+measureSelect+fieldsHtml;
   if(measureOptions.length&&mode==="guided")$("#bmSectionFields").insertAdjacentHTML("beforeend",["tube","squaretube","roundtube","angle","channel"].includes(type)?'<p class="hint beam-field-note">Medidas comerciales de referencia: propiedades Ix/Sx calculadas con geometría idealizada sin radios ni tolerancias. Peso lineal según tabla de origen, no necesariamente igual al área idealizada. Confirma ficha, norma, orientación y disponibilidad.</p>':'<p class="hint beam-field-note">Dimensiones de barra de referencia para predimensionamiento; no representan un catálogo universal. Confirma disponibilidad, tolerancias y masa con tu proveedor.</p>');
+  if(commercialSize&&mode==="guided"){
+   const selected=measureOptions.find(p=>p.id===sectionState[type].measureId);
+   if(selected){$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note"><b>Peso de referencia: '+fmt(selected.massKgPerM,3)+' kg/m.</b> Fuente: <a href="'+esc(selected.sourceUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(selected.sourceLabel)+'</a>. Ix/Sx se calculan con geometría simplificada, no de la tabla comercial.</p>');}
+  }
   if(type==="custom")$("#bmSectionFields").insertAdjacentHTML("beforeend",'<p class="hint beam-field-note">Ix y Sx deben corresponder al eje fuerte o débil que realmente trabaja. Las propiedades no se deducen del nombre del perfil.</p>');
   if(type==="catalog"){
    const p=aiscWProfiles.find(x=>x.id===sectionState.catalog.profileId)||aiscWProfiles[0];
@@ -220,6 +226,13 @@ export function mountBeams(root,notify=()=>{}){
   // Conservar el material explícitamente seleccionado desde la biblioteca central.
   if(!$("#bmMaterial").value.startsWith("lib:")){$("#bmMaterial").value="a992";$("#bmE").value=200;$("#bmFy").value=345;lastMaterialSelection="a992";}
  }
+ $("#bmSectionFields").addEventListener("input",e=>{
+  if(e.target.id!=="bmMeasureSearch")return;
+  const type=$("#bmSection").value,items=guidedMeasures[type]||[],search=e.target.value.toLocaleLowerCase("es").trim(),choice=$("#bmMeasure"),selected=sectionState[type]?.measureId;
+  if(!choice)return;
+  choice.innerHTML=items.filter(p=>!search||p.label.toLocaleLowerCase("es").includes(search)||p.id.toLocaleLowerCase("es").includes(search)||String(p.massKgPerM).includes(search)).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.label)+'</option>').join("");
+  if(items.some(p=>p.id===selected)&&[...choice.options].some(o=>o.value===selected))choice.value=selected;
+ },{signal});
  $("#bmSectionFields").addEventListener("change",e=>{
   if(e.target.id==="bmProfile"){applyWProfile(e.target.value);renderSectionFields();invalidate();renderDiagram();}
   if(e.target.id==="bmMeasure"){
