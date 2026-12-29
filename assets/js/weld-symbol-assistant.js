@@ -41,6 +41,7 @@ export function mountWeldSymbolAssistant(root) {
       $("wsaResult").innerHTML = '<div class="wsa-summary"><b>'+r.status+'</b><h3>'+r.type+'</h3>'+symbolSvg({...r,sideLabel:r.accessLabel,processShort:r.processLabel==="Sin especificar"?"—":r.processLabel.split(" · ")[0]})+'<div class="wsa-spec">'+specs.map(([name,value])=>'<div><span>'+name+'</span><b>'+value+'</b></div>').join("")+'</div></div><ul class="wsa-notes">'+r.notes.map(note=>"<li>"+note+"</li>").join("")+'</ul>';
     } catch (error) { $("wsaResult").innerHTML = '<p class="chain-error" role="alert">'+error.message+'</p>'; }
   };
+  root.append(panel);
   panel.addEventListener("input", render);
   panel.addEventListener("change", render);
   render();
