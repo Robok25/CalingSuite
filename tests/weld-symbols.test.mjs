@@ -41,3 +41,25 @@ test("invalid thickness is rejected",()=>{
  assert.throws(()=>recommendWeld({thicknessMm:0}),/espesor/);
  assert.throws(()=>recommendWeld({thicknessMm:501}),/espesor/);
 });
+
+test("piece type, base material and service labels are returned for live symbol details",()=>{
+ const r=recommendWeld({joint:"tee",partType:"plate-hollow",material:"stainless",loading:"cyclic",thicknessMm:2.5});
+ assert.equal(r.partLabel,"Placa con tubo o perfil hueco");
+ assert.equal(r.materialLabel,"Acero inoxidable");
+ assert.equal(r.loadingLabel,"Repetitiva / vibración");
+ assert.ok(r.notes.some(n=>n.includes("espesor de pared")));
+ assert.ok(r.notes.some(n=>n.includes("resistencia a la corrosión")));
+});
+test("symbol callouts include size, length, pitch, contour and process",()=>{
+ const r=recommendWeld({sizeMm:6,lengthMm:80,pitchMm:160,contour:"flat",process:"gmaw"});
+ assert.equal(r.sizeMm,6);
+ assert.equal(r.lengthMm,80);
+ assert.equal(r.pitchMm,160);
+ assert.equal(r.contourLabel,"Plano");
+ assert.equal(r.processLabel,"GMAW · MIG/MAG");
+});
+test("symbol dimensions reject incomplete or impossible pitch",()=>{
+ assert.throws(()=>recommendWeld({pitchMm:100}),/Indica la longitud/);
+ assert.throws(()=>recommendWeld({lengthMm:80,pitchMm:60}),/no puede ser menor/);
+ assert.throws(()=>recommendWeld({sizeMm:-1}),/mayor que cero/);
+});
