@@ -1,5 +1,5 @@
 import {analyzeFilletWeld,electrodes} from "./welds.mjs";
-import {mountWeldSymbolAssistant} from "./weld-symbol-assistant.js";
+import {mountWeldSymbolAssistant} from "./weld-symbol-assistant.js?v=193";
 import {installFieldHelp} from "./field-help.js";
 import {selectedCommercialComponent} from "./component-catalogs.mjs";
 const fmt=(n,d=2)=>Number(n).toLocaleString("es-MX",{maximumFractionDigits:d,minimumFractionDigits:d});
