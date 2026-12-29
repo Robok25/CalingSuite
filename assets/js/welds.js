@@ -1,4 +1,5 @@
 import {analyzeFilletWeld,electrodes} from "./welds.mjs";
+import {mountWeldSymbolAssistant} from "./weld-symbol-assistant.js";
 import {installFieldHelp} from "./field-help.js";
 import {selectedCommercialComponent} from "./component-catalogs.mjs";
 const fmt=(n,d=2)=>Number(n).toLocaleString("es-MX",{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -44,6 +45,7 @@ export function mountWelds(root,notify=()=>{}){
  <ul class="chain-ref-list"><li><a href="https://www.aisc.org/globalassets/aisc/publications/standards/a360-22-spec-and-commentary.pdf" target="_blank" rel="noopener noreferrer">ANSI/AISC 360-22 · Capítulo J2</a> — requisitos y resistencia de uniones soldadas.</li><li><a href="https://www.aisc.org/globalassets/aisc/university-programs/teaching-aids/first-semester-design-examples---v15.1.pdf" target="_blank" rel="noopener noreferrer">AISC · Design Examples</a> — ejercicios de capacidad de filetes.</li></ul>
  <p class="hint">El momento torsor Mz en el plano se calcula en Avanzado para cordones paralelos iguales. No incluye momentos de flexión fuera del plano, grupos de diferente longitud u orientación, diseño por fatiga, resistencia o fractura del metal base, ni requisitos de fabricación e inspección. La selección de procedimiento, detalles y criterios definitivos depende del proyecto y normas aplicables.</p>
  </section>`;
+ mountWeldSymbolAssistant(root);
  const $=selector=>root.querySelector(selector),fromMM=v=>unit==="in"?v/25.4:v,toMM=v=>unit==="in"?Number(v)*25.4:Number(v);
  function draw(){
   const count=Number($("#wdCount").value),l=Number($("#wdLength").value),s=Number($("#wdLeg").value);
