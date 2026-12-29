@@ -46,12 +46,3 @@ export function mountWeldSymbolAssistant(root) {
   render();
 }
 
-if (typeof MutationObserver !== "undefined") {
-  const observer = new MutationObserver(() => {
-    const root = document.getElementById("content");
-    if (root?.querySelector(".view-title")?.textContent.trim() === "Uniones soldadas") mountWeldSymbolAssistant(root);
-  });
-  observer.observe(document.documentElement, { childList: true, subtree: true });
-  const current = document.getElementById("content");
-  if (current?.querySelector(".view-title")?.textContent.trim() === "Uniones soldadas") mountWeldSymbolAssistant(current);
-}
