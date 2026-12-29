@@ -4,9 +4,12 @@ on:
     paths:
       - "assets/js/welds.mjs"
       - "assets/js/welds.js"
+      - "assets/js/weld-symbol-assistant.js"
+      - "assets/js/weld-symbols.mjs"
       - "assets/js/app.js"
       - "assets/js/data.js"
       - "tests/welds.test.mjs"
+      - "tests/weld-symbols.test.mjs"
       - "sw.js"
       - ".github/workflows/validate-welds.yml"
   pull_request:
@@ -30,6 +33,6 @@ jobs:
             node --input-type=module --check < "$file"
           done
       - name: Ejecutar pruebas de soldaduras
-        run: node --test tests/welds.test.mjs
+        run: node --test tests/welds.test.mjs tests/weld-symbols.test.mjs
       - name: Ejecutar pruebas de regresión de vigas
         run: node --test tests/beams.test.mjs
