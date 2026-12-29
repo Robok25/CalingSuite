@@ -6,12 +6,9 @@ on:
       - "assets/js/welds.js"
       - "assets/js/weld-symbol-assistant.js"
       - "assets/js/weld-symbols.mjs"
-      - "assets/js/weld-symbol-assistant.js"
-      - "assets/js/weld-symbols.mjs"
       - "assets/js/app.js"
       - "assets/js/data.js"
       - "tests/welds.test.mjs"
-      - "tests/weld-symbols.test.mjs"
       - "tests/weld-symbols.test.mjs"
       - "sw.js"
       - ".github/workflows/validate-welds.yml"
@@ -19,7 +16,10 @@ on:
     paths:
       - "assets/js/welds.mjs"
       - "assets/js/welds.js"
+      - "assets/js/weld-symbol-assistant.js"
+      - "assets/js/weld-symbols.mjs"
       - "tests/welds.test.mjs"
+      - "tests/weld-symbols.test.mjs"
       - ".github/workflows/validate-welds.yml"
   workflow_dispatch:
 jobs:
