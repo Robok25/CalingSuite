@@ -1,16 +1,16 @@
 import { recommendWeld } from "./weld-symbols.mjs";
 function symbolSvg(result) {
-  const below = result.side === "arrow" || result.side === "both";
-  const above = result.side === "both";
   const line = '<path d="M28 55 H375" stroke="#dbe6ec" stroke-width="2"/><path d="M28 55 L8 80" stroke="#dbe6ec" stroke-width="2"/><path d="M8 80 L18 75 L14 69 Z" fill="#dbe6ec"/>';
-  const shapes = (y) => {
-    if (result.symbol === "fillet") return '<path d="M180 '+y+' v-20 h25 z" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
-    if (result.symbol === "v") return '<path d="M180 '+(y-18)+' l14 18 14 -18" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
-    if (result.symbol === "double-v") return '<path d="M180 '+(y-18)+' l14 18 14 -18 M180 '+(y+18)+' l14 -18 14 18" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
-    if (result.symbol === "square") return '<path d="M184 '+(y-18)+' v18 h20 v-18" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
-    return '<path d="M185 '+(y-18)+' v18 h20" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
+  const shapes = (above) => {
+    const y = 55, dir = above ? -1 : 1;
+    if (result.symbol === "fillet") return '<path d="M180 '+y+' v'+(dir*20)+' h25 z" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
+    if (result.symbol === "v" || result.symbol === "double-v") return '<path d="M180 '+(y+dir*18)+' l14 '+(dir*18)+' 14 '+(-dir*18)+'" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
+    if (result.symbol === "square") return '<path d="M184 '+(y+dir*18)+' v'+(dir*18)+' h20 v'+(-dir*18)+'" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
+    return '<path d="M185 '+(y+dir*18)+' v'+(dir*18)+' h20" fill="none" stroke="#ff9a5c" stroke-width="3"/>';
   };
-  return '<svg viewBox="0 0 400 108" role="img" aria-label="Representación esquemática: '+result.symbolName+', '+(result.side === "both" ? "ambos lados" : "lado de la flecha")+'" style="display:block;width:100%;max-width:520px;height:auto">'+line+(above?shapes(36):"")+(below?shapes(74):"")+'<text x="235" y="91" fill="#aebdca" font-size="11">SÍMBOLO ESQUEMÁTICO · '+result.symbolName.toUpperCase()+'</text></svg>';
+  const above = result.side === "both";
+  const below = result.side === "arrow" || result.side === "both";
+  return '<svg viewBox="0 0 400 108" role="img" aria-label="Representación esquemática: '+result.symbolName+', '+(result.side === "both" ? "ambos lados" : "lado de la flecha")+'" style="display:block;width:100%;max-width:520px;height:auto">'+line+(above?shapes(true):"")+(below?shapes(false):"")+'<text x="235" y="91" fill="#aebdca" font-size="11">SÍMBOLO ESQUEMÁTICO · '+result.symbolName.toUpperCase()+'</text></svg>';
 }
 
 export function mountWeldSymbolAssistant(root) {
