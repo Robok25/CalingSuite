@@ -7,7 +7,7 @@ import {mountChains} from './chains.js';
 import {mountBelts} from './belts.js';
 import {mountSprings} from './springs.js';
 import {mountBeams} from './beams.js';
-import {mountWelds} from './welds.js';
+import {mountWelds} from './welds.js?v=193';
 import {mountMechanismsHub} from './mechanisms-hub.js';
 import {mountColumns} from './columns.js';
 import {mountPlates} from './plates.js';
