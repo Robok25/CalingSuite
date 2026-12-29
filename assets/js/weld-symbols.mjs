@@ -56,14 +56,18 @@ export function recommendWeld({ joint = "tee", thicknessMm = 3, partType = "plat
   const pitch = optionalPositive(pitchMm, "El paso");
   if (pitch !== null && length === null) throw new Error("Indica la longitud del cordón para poder mostrar el paso.");
   if (pitch !== null && pitch < length) throw new Error("El paso entre centros no puede ser menor que la longitud indicada.");
-  const symbol = { fillet: "Filete", groove: "Ranura", square: "Ranura cuadrada", v: "Ranura en V", "double-v": "Ranura en doble V", edge: "Borde" }[symbol];
+  const symbolKey = symbol;
+  const symbolName = { fillet: "Filete", groove: "Ranura", square: "Ranura cuadrada", v: "Ranura en V", "double-v": "Ranura en doble V", edge: "Borde" }[symbolKey];
   const status = loading === "cyclic" || material === "unknown" || joint === "edge" || (penetration === "unknown" && joint === "butt") ? "ORIENTACIÓN PRELIMINAR · REVISAR DETALLE" : "PROPUESTA GEOMÉTRICA PRELIMINAR";
   return {
-    joint: rule.name, type, symbolName: symbol, symbol: Object.keys({ fillet: 1, groove: 1, square: 1, v: 1, "double-v": 1, edge: 1 }).find(key => ({ fillet: "Filete", groove: "Ranura", square: "Ranura cuadrada", v: "Ranura en V", "double-v": "Ranura en doble V", edge: "Borde" }[key]) === symbol),
-    side, notes, partLabel: PART_LABELS[partType] || PART_LABELS.unknown, materialLabel: MATERIAL_LABELS[material] || MATERIAL_LABELS.unknown,
-    loadingLabel: LOADING_LABELS[loading] || "No especificada", accessLabel: access === "one" ? "Un lado (flecha)" : "Ambos lados",
-    penetrationLabel: PENETRATION_LABELS[penetration] || PENETRATION_LABELS.unknown, thicknessMm: t, sealed: Boolean(sealed),
-    sizeMm: size, lengthMm: length, pitchMm: pitch, contourLabel: CONTOUR_LABELS[contour] || CONTOUR_LABELS.unspecified,
+    joint: rule.name, type, symbol: symbolKey, symbolName, side, notes,
+    partLabel: PART_LABELS[partType] || PART_LABELS.unknown,
+    materialLabel: MATERIAL_LABELS[material] || MATERIAL_LABELS.unknown,
+    loadingLabel: LOADING_LABELS[loading] || "No especificada",
+    accessLabel: access === "one" ? "Un lado (flecha)" : "Ambos lados",
+    penetrationLabel: PENETRATION_LABELS[penetration] || PENETRATION_LABELS.unknown,
+    thicknessMm: t, sealed: Boolean(sealed), sizeMm: size, lengthMm: length, pitchMm: pitch,
+    contourLabel: CONTOUR_LABELS[contour] || CONTOUR_LABELS.unspecified,
     processLabel: PROCESS_LABELS[process] || PROCESS_LABELS.unspecified, status
   };
 }
